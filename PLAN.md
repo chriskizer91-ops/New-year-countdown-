@@ -1,0 +1,65 @@
+# The 10-minute film
+
+**What Christopher asked for (27 December 2026)**
+
+- About 10 minutes at 1080p. In several pieces if needed, as long as the change from one to the next isn't jarring.
+- **Only the grand finale in 4K**, because that is where the fine detail is. The rest looks right in 1080p.
+- On YouTube as a playlist, cast to a large TV. Meant for the kids before midnight, so the exact start doesn't matter. It should also show what can be made this way.
+- A slow show, then a real countdown, then a short exciting finale. Like something filmed in real life, a step beyond drone shows, "like reality is putting on a show": lanterns, the whale, birds, sky and water.
+- The truck may start things; the film is not about the truck. Its spray becomes lanterns and slowly becomes the numbers.
+- What he is after is **the picture landing on the beat of the song**. He picks the songs.
+- Better 3D models, made by sub-agents: the little family first, then anything else that is used.
+
+## The four parts
+
+Lengths follow the songs he picks. Everything happens in one place on one night, so the parts belong together.
+
+| Part | Song | What happens |
+|---|---|---|
+| **1 Still Water**, about 2:20 | to come | The last light goes. One star falls on the water for each note. Far away two headlights. The truck stops, the engine goes quiet, the family steps out onto the mirror. The smallest one lights the first lantern. Then theirs, then more than they brought |
+| **2 Every Night of the Year**, about 2:30 | to come | A lantern for every night of the year, each with its real moon (see `sketches/the_other_year`). They fill month by month, find their places, and turn as one wheel over the family. In the hush one goes out, and the smallest relights it |
+| **3 The Guests**, about 2:20 | to come | Word gets round. Shapes under the mirror, wings in the dark. New guests arrive one after another, each on its own sound in the song, each a small surprise. The whale is only heard, and seen once as a shadow, so that part 4 keeps its leap |
+| **4 Reality Puts On A Show**, 2:45 | *8-Bit Évasion* | The finished film in `film/`, filmed again with the better models: time stands still, the whale, the count, midnight |
+
+## Cuts that don't jar
+
+- **Every part ends and begins on the same picture:** dark still water, the Milky Way in it, the same camera (`cam=((0,2.6,0),(0,4,-60),48)`), nothing else. The last 3 seconds settle into it, the first 3 rise out of it. Sound: only a fade to and from silence. A pause between two YouTube videos then lands in stillness.
+- **Never put a break inside part 4.** Playlists can pause or show an ad between two videos, and between "1" and midnight that would ruin everything. So part 4 is one video, and since one video has one size, it is a 4K file: the finale filmed in 4K, everything before it enlarged from 1080p. `film/mix4k.py` does exactly that.
+- If all four parts together fit into one file that can be handed over, also make the whole film as one video: no pauses at all.
+
+## Order of work
+
+Something good must be ready to watch at every step. New Year's Eve is a Thursday.
+
+1. **Models.** One sub-agent for each job below. The lead shows Christopher pictures of each, in the film's own light, before any filming.
+2. **Part 4 again**, with the new models. Rough film, checks, then 1080p, then the finale in 4K. From here on there is a countdown better than the finished one.
+3. **Part 1, 2, 3**, as his songs arrive. For each: listen, tell him the idea in a few lines, 4 to 6 pictures, rough film, film.
+4. **Hand over** each part as one file, ready for YouTube, with the order for the playlist.
+
+Filming time on 2 processors: all 10 minutes at 1080p about 3 hours, the finale in 4K about 40 minutes.
+
+## Jobs for sub-agents
+
+Each works in its own folder `models/<name>/`, touches nothing else, and hands back: the model, a function that gives it a pose for a second `T`, five pictures (front, back, side, close, and at its real size in the film), and the time one picture takes. The lead alone puts models into the painter and keeps the look the same: warm light from lanterns, violet and rose air, dark water.
+
+He likes models sculpted very fine (a million triangles or more) and then baked onto a simpler one.
+
+| Job | Now | What is wanted | Size in the film |
+|---|---|---|---|
+| **The family** (first) | `nightshow/engine/folk.py`: five soft figures in winter coats, only from behind | Real people: faces that can be seen from the side and lit by lanterns, hair and cloth that move, hands. Poses: standing, looking up, pointing, holding hands, a child on shoulders, sitting on the roof rack, lighting a lantern, cheering | 100 dots high in 1080p, up to half the picture in part 1 |
+| **The whale** | 107,000 triangles, night sky in her skin | Finer close up: eye, lip, grooves, barnacles, water running off. A calf | half to all of the picture |
+| **Birds** | feathered, one kind | A crane or heron for close shots: takes off from the water, lands on it. Keep the small ones for flocks | 20 to 900 dots |
+| **The truck** | a light version of the crawler from Hollow Creek | The full one from the Hollow Creek repo: open doors, light inside, wet body | up to the whole picture |
+| **Fire** | sparks and shells made of streaks | For the 4K finale: glitter, long willow trails, sparks that light the smoke and the water | the whole picture |
+| **Water close up** | mirror, rings, wake | Boots and wheels in two centimetres of water, drops that carry the sky, salt under it | the lower half |
+| **New guests** (part 3) | none | Two or three creatures that belong to night and water, surprising and kind. Suggest five to Christopher as pictures, he picks | varies |
+
+## Checks before anything is sent
+
+1. `python3 nightshow/engine/listen.py` on every song, and look at the picture it draws.
+2. Full-size stills of the busiest moments.
+3. A rough film, `check`: every jump is a cut or a beat, no single dark pictures.
+4. Light against sound on the big moments: within one picture (33 ms).
+5. `nightshow/tests/flash.py`: 3 flashes a second at most.
+6. All pictures counted.
+7. Then ask him where it felt right. He can hear it and see it move.
