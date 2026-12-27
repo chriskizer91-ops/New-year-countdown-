@@ -1,0 +1,11 @@
+--- a/nightshow/engine/paint.ispc
++++ b/nightshow/engine/paint.ispc
+@@ -344,7 +344,7 @@
+     float q_[16];for(uniform int j=0;j<16;j++){
+       #pragma ignore warning(perf)
+       q_[j]=pr[id*16+j];}
+-    float rough=max(q_[0],.05f);float spec=q_[1];float sheen=q_[2];float soft=q_[3];float thru=q_[4];float wet=q_[5];float star=q_[6];float rimk=q_[7];int gk=(int)q_[11];float gf=q_[12];float gd=q_[13];float silk=q_[14];float metal=q_[15];
++    float rough=max(q_[0],.05f);float spec=q_[1];float sheen=q_[2];float soft=q_[3];float thru=q_[4];float wet=q_[5];float star=q_[6];float rimk=q_[7];int gk=(int)q_[11];float gf=q_[12];float gd=q_[13];float silk=q_[14];float metal=q_[15];thru=thru*(1+min(e_,0.f));
+     f3 V={P.x-c.px,P.y-under*c.py,P.z-c.pz};float dist=len(V);V=norm(V);float nv=-dot(N,V);if(nv<0){N=N*-1.f;nv=-nv;}
+     f3 up={0,1,0};if(abs(N.y)>.96f){up.x=1;up.y=0;}f3 T1={up.y*N.z-up.z*N.y,up.z*N.x-up.x*N.z,up.x*N.y-up.y*N.x};T1=norm(T1);f3 T2={N.y*T1.z-N.z*T1.y,N.z*T1.x-N.x*T1.z,N.x*T1.y-N.y*T1.x};
+     float px=dist/c.f;float gv=0;
