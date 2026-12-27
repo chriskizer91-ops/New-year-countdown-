@@ -21,6 +21,8 @@ Lengths follow the songs he picks. Everything happens in one place on one night,
 | **3 The Guests**, 2:40 | *The Guests*, arrived | Word gets round. Shapes under the mirror, wings in the dark. **Christopher picked three: the Choir** (seven glowing frogs, each its own note), **Umbrella** (a jellyfish as big as a building, in the air) **and Old Salt** (a turtle the size of an island, under the water). They arrive one after another, each on its own sound in the song, each a small surprise. The whale is only heard, and seen once as a shadow, so that part 4 keeps its leap |
 | **4 Reality Puts On A Show**, 2:45 | *8-Bit Évasion* | The finished film in `film/`, filmed again with the better models: time stands still, the whale, the count, midnight |
 
+**The stories of parts 1 to 3 are approved** (Christopher, 27 December 2026: "these are all good stories"). They stand shot by shot in `part1/STORY.md`, `part2/STORY.md`, `part3/STORY.md`, the same as data in `shots.json`. A fallen star lights the first lantern, the dark night of 12 August is lit again from its own reflection, the ground under the family is Old Salt. Still to be seen by Christopher before filming: the family, the whale and the truck, then test pictures of the scenes.
+
 ## The three songs (27 December 2026)
 
 Christopher made them in Suno as covers of *8-Bit Évasion*. All four together: 11:33, kept whole. What `listen.py` heard is in `part1/song.json`, `part2/song.json`, `part3/song.json`; the songs themselves never go into the repo.
