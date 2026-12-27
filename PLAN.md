@@ -21,6 +21,16 @@ Lengths follow the songs he picks. Everything happens in one place on one night,
 | **3 The Guests**, about 2:20 | to come | Word gets round. Shapes under the mirror, wings in the dark. New guests arrive one after another, each on its own sound in the song, each a small surprise. The whale is only heard, and seen once as a shadow, so that part 4 keeps its leap |
 | **4 Reality Puts On A Show**, 2:45 | *8-Bit Évasion* | The finished film in `film/`, filmed again with the better models: time stands still, the whale, the count, midnight |
 
+## Credits, at the very end of part 4
+
+Christopher asked for these (27 December 2026). They come up slowly, one under the other, over the dark water after the last note, while the embers of 2027 sink:
+
+> NOIZY STUDIO PRODUCTIONS
+> a film by noiz and Claude
+> music made with Suno
+
+noiz is Christopher's artist name; Noizy Studio Productions is the name for the work the two do together. The finished 2:45 film carries only the first line, so its ending needs a few seconds more of quiet picture after the song.
+
 ## Cuts that don't jar
 
 - **Every part ends and begins on the same picture:** dark still water, the Milky Way in it, the same camera (`cam=((0,2.6,0),(0,4,-60),48)`), nothing else. The last 3 seconds settle into it, the first 3 rise out of it. Sound: only a fade to and from silence. A pause between two YouTube videos then lands in stillness.
