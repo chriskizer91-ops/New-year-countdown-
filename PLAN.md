@@ -42,6 +42,8 @@ Filming time on 2 processors: all 10 minutes at 1080p about 3 hours, the finale 
 
 Each works in its own folder `models/<name>/`, touches nothing else, and hands back: the model, a function that gives it a pose for a second `T`, five pictures (front, back, side, close, and at its real size in the film), and the time one picture takes. The lead alone puts models into the painter and keeps the look the same: warm light from lanterns, violet and rose air, dark water.
 
+Before building anything, look through the Digital Studio repo (`catalog/catalog.html`, `PARTS.md`): some of it may already be there. The full truck is in the Hollow Creek repo.
+
 He likes models sculpted very fine (a million triangles or more) and then baked onto a simpler one.
 
 | Job | Now | What is wanted | Size in the film |
