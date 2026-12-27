@@ -1,8 +1,8 @@
-# The 10-minute film
+# The film, 11:33
 
 **What Christopher asked for (27 December 2026)**
 
-- About 10 minutes at 1080p. In several pieces if needed, as long as the change from one to the next isn't jarring.
+- About 10 minutes at 1080p. (The four songs came to 11:33, and Christopher said that is fine: do not trim them.) In several pieces if needed, as long as the change from one to the next isn't jarring.
 - **Only the grand finale in 4K**, because that is where the fine detail is. The rest looks right in 1080p.
 - On YouTube as a playlist, cast to a large TV. Meant for the kids before midnight, so the exact start doesn't matter. It should also show what can be made this way.
 - A slow show, then a real countdown, then a short exciting finale. Like something filmed in real life, a step beyond drone shows, "like reality is putting on a show": lanterns, the whale, birds, sky and water.
@@ -18,12 +18,12 @@ Lengths follow the songs he picks. Everything happens in one place on one night,
 |---|---|---|
 | **1 Still Water**, 3:05 | *Still Water*, arrived | The last light goes. One star falls on the water for each note. Far away two headlights. The truck stops, the engine goes quiet, the family steps out onto the mirror. The smallest one lights the first lantern. Then theirs, then more than they brought |
 | **2 Every Night of the Year**, 3:03 | *Every Night of the Year*, arrived | A lantern for every night of the year, each with its real moon (see `sketches/the_other_year`). They fill month by month, find their places, and turn as one wheel over the family. In the hush one goes out, and the smallest relights it |
-| **3 The Guests**, 2:40 | *The Guests*, arrived | Word gets round. Shapes under the mirror, wings in the dark. New guests arrive one after another, each on its own sound in the song, each a small surprise. The whale is only heard, and seen once as a shadow, so that part 4 keeps its leap |
+| **3 The Guests**, 2:40 | *The Guests*, arrived | Word gets round. Shapes under the mirror, wings in the dark. **Christopher picked three: the Choir** (seven glowing frogs, each its own note), **Umbrella** (a jellyfish as big as a building, in the air) **and Old Salt** (a turtle the size of an island, under the water). They arrive one after another, each on its own sound in the song, each a small surprise. The whale is only heard, and seen once as a shadow, so that part 4 keeps its leap |
 | **4 Reality Puts On A Show**, 2:45 | *8-Bit Évasion* | The finished film in `film/`, filmed again with the better models: time stands still, the whale, the count, midnight |
 
 ## The three songs (27 December 2026)
 
-Christopher made them in Suno as covers of *8-Bit Évasion*. All four together: 11:33. What `listen.py` heard is in `part1/song.json`, `part2/song.json`, `part3/song.json`; the songs themselves never go into the repo.
+Christopher made them in Suno as covers of *8-Bit Évasion*. All four together: 11:33, kept whole. What `listen.py` heard is in `part1/song.json`, `part2/song.json`, `part3/song.json`; the songs themselves never go into the repo.
 
 | Song | Length | Speed | Key | Lands hardest at |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Something good must be ready to watch at every step. New Year's Eve is a Thursda
 3. **Part 1, 2, 3**, as his songs arrive. For each: listen, tell him the idea in a few lines, 4 to 6 pictures, rough film, film.
 4. **Hand over** each part as one file, ready for YouTube, with the order for the playlist.
 
-Filming time on 2 processors: all 10 minutes at 1080p about 3 hours, the finale in 4K about 40 minutes.
+Filming time on 2 processors: the whole film at 1080p about 3 hours and a half, the finale in 4K about 40 minutes.
 
 ## Jobs for sub-agents
 
@@ -76,7 +76,7 @@ He likes models sculpted very fine (a million triangles or more) and then baked 
 | **The truck** | a light version of the crawler from Hollow Creek | The full one from the Hollow Creek repo: open doors, light inside, wet body | up to the whole picture |
 | **Fire** | sparks and shells made of streaks | For the 4K finale: glitter, long willow trails, sparks that light the smoke and the water | the whole picture |
 | **Water close up** | mirror, rings, wake | Boots and wheels in two centimetres of water, drops that carry the sky, salt under it | the lower half |
-| **New guests** (part 3) | none | Two or three creatures that belong to night and water, surprising and kind. Suggest five to Christopher as pictures, he picks | varies |
+| **New guests** (part 3) | none | Chosen from five on 27 December 2026: the Choir, Umbrella, Old Salt. Octave (octopus) and Ringlet (sea serpent) stay in the folder for another film | varies |
 
 ## Checks before anything is sent
 
