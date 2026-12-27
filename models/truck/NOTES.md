@@ -1,3 +1,5 @@
+> `painter.patch` is already in the shared painter (`nightshow/engine`). It stays here only as a record; do not apply it again.
+
 # The truck
 
 The crawler out of *Hollow Creek* (Christopher's own game), sculpted again for the night on the mirror: doors that open, a lit cabin with quilted seats, a dash that glows, rain on the lacquer, mud low down, tyres two centimetres deep in the water.

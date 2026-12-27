@@ -10,6 +10,7 @@ using namespace std;using ispc::Cam;using ispc::Lan;using ispc::Sky;using ispc::
 struct P3{float x,y,z;};
 static inline float cl(float x,float a,float b){return x<a?a:x>b?b:x;}
 static bool proj(const Cam&c,float x,float y,float z,float&sx,float&sy,float&d){float a=x-c.px,b=y-c.py,e=z-c.pz;d=a*c.fx+b*c.fy+e*c.fz;if(d<.05f)return false;sx=c.cx+c.f*(a*c.rx+b*c.ry+e*c.rz)/d;sy=c.cy-c.f*(a*c.ux+b*c.uy+e*c.uz)/d;return true;}
+static float LIM=3.2f;extern "C" void bokeh(float a){LIM=a;}   // how finely big blur is drawn: 3.2 as a rule, more for close shots
 static vector<float> SP,SQ;extern "C"{const float*ZTEST=nullptr;void ztest(const float*z){ZTEST=z;}}
 // a round lens opening, blades slightly visible, a little brighter at the edge
 static void disc(const float*s,float*o,int w,int h,float r){int R=(int)ceilf(r+.5f);vector<float>k((2*R+1)*(2*R+1));float t=0;for(int j=-R;j<=R;j++)for(int i=-R;i<=R;i++){float d=sqrtf(i*i+j*j),a=atan2f(j,i),e=r*(1-.025f*(1+cosf(9*a)));float v=cl(e+.5f-d,0,1)*(1+.35f*powf(cl(d/fmaxf(r,.01f),0,1),4));k[(j+R)*(2*R+1)+i+R]=v;t+=v;}
@@ -28,7 +29,7 @@ extern "C"{
 void lanterns(float*T,float*D,int W,int H,const Cam*c,const Lan*L,const int*dec,int n,const Lens*ln,const float*paper,int pn,const uint8_t*decals,int dn,int best){
   for(int i=0;i<n;i++){const Lan&l=L[i];if(l.fade<=0)continue;float hx=l.x+l.m[3]*l.size*.5f,hy=l.y+l.m[4]*l.size*.5f,hz=l.z+l.m[5]*l.size*.5f,sx,sy,z;if(!proj(*c,hx,hy,hz,sx,sy,z)||z<.55f*l.size+.05f)continue;
     float rad=c->f*.60f*l.size/z*(1+.30f*l.size/z);float co=fminf(ln->K*fabsf(1/z-1/ln->focus),ln->maxc);float R=rad*1.05f+co+2;if(sx+R<0||sx-R>W||sy+R<0||sy-R>H)continue;
-    float step=co>3.2f?co/3.2f:1.f;float x0=sx-R,y0=sy-R;int w,h;
+    float step=co>LIM?co/LIM:1.f;float x0=sx-R,y0=sy-R;int w,h;
     if(step==1.f){int a=max(0,(int)floorf(x0)-4),b=max(0,(int)floorf(y0)-4),e=min(W,(int)ceilf(sx+R)+4),f=min(H,(int)ceilf(sy+R)+4);x0=a;y0=b;w=e-a;h=f-b;}else{w=(int)ceilf(2*R/step)+1;h=w;}
     if(w<=0||h<=0||(long)w*h>9000000)continue;SP.resize((size_t)w*h*4);int ns=step>1?2:(rad<14?4:rad<60?3:best);
     ispc::lantern(SP.data(),w,h,x0,y0,step,ns,*c,l,paper,pn,(dec[i]>=0&&rad>3)?decals+(size_t)dec[i]*dn*dn:nullptr,dn);
@@ -83,6 +84,7 @@ void truck(float*T,float*D,int W,int H,const Cam*c0,const Part*P,int np,int unde
   over(T,D,W,H,s,w,h,ax,ay,1,sqrtf((cx-c0->px)*(cx-c0->px)+(cy*U-c0->py)*(cy*U-c0->py)+(cz-c0->pz)*(cz-c0->pz)),1);}
 void fill(float*D,int n,float v){for(int i=0;i<n;i++)D[i]=v;}
 
+#include "leviathan.inc"
 // northern lights.  p: foot x y z, how high, how strong, hue shift; neighbours stand close together
 void aurora(float*T,int W,int H,const Cam*c,const float*P,int n,int under){
   for(int i=0;i<n;i++){const float*p=P+i*6;if(p[4]<=.0005f)continue;float ax,ay,az,bx,by,bz,s=under?-1.f:1.f;if(!proj(*c,p[0],p[1]*s,p[2],ax,ay,az)||!proj(*c,p[0],(p[1]+p[3])*s,p[2],bx,by,bz))continue;float w=0;if(i+1<n){float qx,qy,qz;if(proj(*c,P[i*6+6],P[i*6+7]*s,P[i*6+8],qx,qy,qz))w=fabsf(qx-ax);}if(w<.01f&&i)continue;if(w>60)continue;float g=fmaxf(w*1.15f,1.6f),k=fminf(1.f,4.f/fmaxf(w,.6f))*w/g*.42f+0;k=p[4]*fminf(2.2f,.55f+1.1f/fmaxf(w,.35f))*w/(g*1.77f);int R=(int)ceilf(g*2.4f);
@@ -104,3 +106,5 @@ void whale(float*T,float*D,int W,int H,const Cam*c0,const float*V,int nv,const u
 }
 #include "birds.inc"
 #include "bodies.inc"
+#include "rig.inc"
+#include "near.inc"

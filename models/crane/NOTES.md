@@ -1,3 +1,5 @@
+> `painter.patch` is already in the shared painter (`nightshow/engine`). It stays here only as a record; do not apply it again.
+
 # The crane
 
 One red-crowned crane for shots where she fills the picture. Everything is arithmetic: `sculpt.py` lays about 7,700 small feathers like roof tiles on her body, neck and head (32 million triangles, six seconds), and bakes them into `crane.npz` (1.3 MB). `bird.py` hangs 68 flight feathers on real wing bones, each a sheet of its own on a quill of its own. `model.py` moves her.

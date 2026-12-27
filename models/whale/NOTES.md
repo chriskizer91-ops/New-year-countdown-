@@ -1,3 +1,5 @@
+> `painter.patch` is already in the shared painter (`nightshow/engine`). It stays here only as a record; do not apply it again.
+
 # The whale, close up, and her calf
 
 The same whale as in the film: glass, night sky in her skin, a harp for a mouth. Now she holds when her eye fills the picture. The calf is an animal of its own, not a small copy.

@@ -1,6 +1,6 @@
 """ISPC does not see a variable declared earlier in the same statement: give every one its own"""
 import re,sys,os;from where import BUILD
-s=open('paint.ispc').read();o=[];i=0;n=len(s);T=re.compile(r'((?:uniform )?(?:float|int|f3|f4|bool|unsigned int) )(?=[A-Za-z_])')
+s=open('paint.ispc').read()+open('near.ispc').read();o=[];i=0;n=len(s);T=re.compile(r'((?:uniform )?(?:float|int|f3|f4|bool|unsigned int) )(?=[A-Za-z_])')
 dep=0;start=True
 while i<n:
     c=s[i]

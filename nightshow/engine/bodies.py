@@ -14,6 +14,9 @@ HAIR=mat(.38,1.,.3,.2,.2,grain='hair',per=420,deep=.0005,silk=.8);EYE=mat(.08,1.
 def body(V,I,mats,**k):
     """key, bl, amb, glow, fade, ss, mirror (0: not in the mirror)"""
     return dict(V=np.ascontiguousarray(np.asarray(V,np.float32).reshape(-1,14)),I=np.ascontiguousarray(np.asarray(I,np.uint32)).ravel(),M=np.ascontiguousarray(np.asarray(mats,np.float32).reshape(-1,16)),**k)
+def clear(V,I,**k):
+    """a body of clear water: light bends into it and out again, sky and lanterns stand upside down inside.  V as always (ao: how much of it is there, 0 lets it melt into what is behind), triangles must look outwards.  fade, ior 1.333, most 8 (how often a look may be bent), mirror"""
+    return body(V,I,[mat()],clear=True,**k)
 def normals(X,I):
     I=np.asarray(I).reshape(-1,3);a,b,c=X[I[:,0]],X[I[:,1]],X[I[:,2]];f=np.cross(b-a,c-a);N=np.zeros_like(X)
     for k in range(3):N+=np.stack([np.bincount(I[:,k],f[:,j],len(X)) for j in range(3)],1)

@@ -66,6 +66,9 @@ Tools in `kit.py`: `Song` (hitk for light, soft for bodies), `Water`, `fallen`, 
 | `engine/paint.ispc` | one colour per dot: sky, water over salt, lanterns, truck skin, whale skin, people (soft shapes grown together), film look. Goes through `pre.py`, because ISPC can't see a variable declared earlier in the same line |
 | `engine/comp.cpp`, `birds.inc` | puts things into the picture with depth and lens blur; streaks, smoke, waves, northern lights; birds with a mesh of their own (10 hand feathers, 10 arm feathers, 5 more, a tail) |
 | `engine/stage2.py` (on `stage.py`) | one moment: world above, the world below as the mirror sees it, water between |
+| `engine/rig.inc` | a machine with opening doors, a lit cabin and glass: `models/truck` |
+| `engine/leviathan.inc` | the whale close up, her eye and her calf: `models/whale` |
+| `engine/near.inc`, `near.ispc` | water close up: drops that bend the light, crowns, salt and the net of light: `models/water` |
 | `engine/bodies.py`, `bodies.inc`, `bodyskin` in `paint.ispc` | the shared painter for sculpted bodies, so that every new model stands in the same light |
 | `engine/folk.py` | who the family are, what they wear, how they stand |
 | `engine/levi.py`, `whale/` | the whale of *Harp and Grime* (lantern-engine, branch `whale`) as a skin of 107,000 triangles |

@@ -1,3 +1,5 @@
+> `painter.patch` is already in the shared painter (`nightshow/engine`). It stays here only as a record; do not apply it again.
+
 # Water close up
 
 Real shapes of clear water, drawn by arithmetic. Every drop is a lens: the night stands upside down inside it.
