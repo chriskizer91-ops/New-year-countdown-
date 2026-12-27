@@ -16,10 +16,22 @@ Lengths follow the songs he picks. Everything happens in one place on one night,
 
 | Part | Song | What happens |
 |---|---|---|
-| **1 Still Water**, about 2:20 | to come | The last light goes. One star falls on the water for each note. Far away two headlights. The truck stops, the engine goes quiet, the family steps out onto the mirror. The smallest one lights the first lantern. Then theirs, then more than they brought |
-| **2 Every Night of the Year**, about 2:30 | to come | A lantern for every night of the year, each with its real moon (see `sketches/the_other_year`). They fill month by month, find their places, and turn as one wheel over the family. In the hush one goes out, and the smallest relights it |
-| **3 The Guests**, about 2:20 | to come | Word gets round. Shapes under the mirror, wings in the dark. New guests arrive one after another, each on its own sound in the song, each a small surprise. The whale is only heard, and seen once as a shadow, so that part 4 keeps its leap |
+| **1 Still Water**, 3:05 | *Still Water*, arrived | The last light goes. One star falls on the water for each note. Far away two headlights. The truck stops, the engine goes quiet, the family steps out onto the mirror. The smallest one lights the first lantern. Then theirs, then more than they brought |
+| **2 Every Night of the Year**, 3:03 | *Every Night of the Year*, arrived | A lantern for every night of the year, each with its real moon (see `sketches/the_other_year`). They fill month by month, find their places, and turn as one wheel over the family. In the hush one goes out, and the smallest relights it |
+| **3 The Guests**, 2:40 | *The Guests*, arrived | Word gets round. Shapes under the mirror, wings in the dark. New guests arrive one after another, each on its own sound in the song, each a small surprise. The whale is only heard, and seen once as a shadow, so that part 4 keeps its leap |
 | **4 Reality Puts On A Show**, 2:45 | *8-Bit Évasion* | The finished film in `film/`, filmed again with the better models: time stands still, the whale, the count, midnight |
+
+## The three songs (27 December 2026)
+
+Christopher made them in Suno as covers of *8-Bit Évasion*. All four together: 11:33. What `listen.py` heard is in `part1/song.json`, `part2/song.json`, `part3/song.json`; the songs themselves never go into the repo.
+
+| Song | Length | Speed | Key | Lands hardest at |
+|---|---|---|---|---|
+| Still Water | 3:05 | breathes: about 119.5 at the start, 115 at the end | C minor | 0:34, 0:51, 1:23, 1:39, **2:12**, 2:20, 2:29, 2:45 |
+| Every Night of the Year | 3:03 | about 121 | E flat major | 0:32, 0:40, 1:47, 2:03, **2:18**, 2:27, 2:43, 2:47 |
+| The Guests | 2:40 | 120, steady | C minor | 0:22, 0:30, 1:20, 1:28, 1:36, **1:56**, 2:24, 2:30 |
+
+Still Water slows down like a person playing: never lay an even grid of beats over it, use the sounds themselves (`kick clap tick note`).
 
 ## Credits, at the very end of part 4
 
