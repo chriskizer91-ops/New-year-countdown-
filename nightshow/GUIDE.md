@@ -27,6 +27,7 @@ Metres, x right, y up, z towards the viewer. Everything has a default in `BASE` 
 | `A, Ad, U, Ud` | lanterns above, their moons, below, moons: from `lanterns(pos,yaw,size,fire,T,k)` |
 | `parts` | rows of 11: streaks of light `p1 p0 radius rgb alpha` (alpha 0 = pure light). Birds are rows too. Drawn above and mirrored. `partsU`: only in the mirror |
 | `whales` | list of `whale(T,way,d,scale,stroke,amp=,roll=,glow=,wave=,lit=)`. Under the water she fades with depth (`deep`) |
+| `bodies` | list of `bodies.body(V,I,MATS,...)`: any sculpted body (people, cranes, guests) in skin, wool, knit, hair, feather, leather, wet hide or with the night inside. Lit by the lanterns, sorted by depth, mirrored. See `engine/bodies.py`; `examples/bodies_test.py` shows every material |
 | `truck` | `tr(road,yaw,T,spin=,lamps=,beam=)` |
 | `aurora` | list of `curtain(T,z,x0,x1,foot,high,power,seed)`; `keys=` plays it like a piano |
 | `wheel, trail, gstar, gsky` | turn of the stars, star trails `(angle,copies)`, light of stars and sky |
@@ -65,6 +66,7 @@ Tools in `kit.py`: `Song` (hitk for light, soft for bodies), `Water`, `fallen`, 
 | `engine/paint.ispc` | one colour per dot: sky, water over salt, lanterns, truck skin, whale skin, people (soft shapes grown together), film look. Goes through `pre.py`, because ISPC can't see a variable declared earlier in the same line |
 | `engine/comp.cpp`, `birds.inc` | puts things into the picture with depth and lens blur; streaks, smoke, waves, northern lights; birds with a mesh of their own (10 hand feathers, 10 arm feathers, 5 more, a tail) |
 | `engine/stage2.py` (on `stage.py`) | one moment: world above, the world below as the mirror sees it, water between |
+| `engine/bodies.py`, `bodies.inc`, `bodyskin` in `paint.ispc` | the shared painter for sculpted bodies, so that every new model stands in the same light |
 | `engine/folk.py` | who the family are, what they wear, how they stand |
 | `engine/levi.py`, `whale/` | the whale of *Harp and Grime* (lantern-engine, branch `whale`) as a skin of 107,000 triangles |
 | `engine/sky/`, `sky4k.py` | the tropical night of the Salt Pan film (lantern-engine), and its Milky Way painted 8 times finer |

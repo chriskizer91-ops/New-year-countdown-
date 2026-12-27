@@ -103,3 +103,4 @@ void whale(float*T,float*D,int W,int H,const Cam*c0,const float*V,int nv,const u
   for(int y=0;y<h;y++)for(int x=0;x<w;x++){const float*v=s+((size_t)y*w+x)*4;if(v[3]<=0)continue;float*t=T+((ay+y)*W+ax+x)*3;float k=1-cl(v[3],0,1);t[0]=t[0]*k+v[0];t[1]=t[1]*k+v[1];t[2]=t[2]*k+v[2];float z=zz[(size_t)y*w+x];if(D&&z>0&&v[3]>.4f){float d=1/z;float ux=(ax+x+.5f-c0->cx)/c0->f,uy=(ay+y+.5f-c0->cy)/c0->f;d*=sqrtf(1+ux*ux+uy*uy);if(d<D[(ay+y)*W+ax+x])D[(ay+y)*W+ax+x]=d;}}}
 }
 #include "birds.inc"
+#include "bodies.inc"

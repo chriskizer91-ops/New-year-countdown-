@@ -313,3 +313,58 @@ export void folk(uniform float out[],uniform int w,uniform int h,uniform float X
     out[q2+2]=v.z;
     #pragma ignore warning(perf)
     out[q2+3]=v.w;}}
+
+// ---------- any sculpted body: people, cranes, guests.  G per dot (13): N P rgb ao s t e.   props per material (16):
+// 0 rough 1 spec 2 sheen 3 soft (light creeps round, red first: skin) 4 thru (light from behind comes through: feathers, ears) 5 wet (a clear coat that mirrors the sky)
+// 6 stars (the night inside) 7 rim 8 9 10 its own light (times e) 11 grain kind (1 knit 2 woven 3 hair 4 pores 5 feather 6 hide) 12 grain per metre 13 grain depth 14 silk (long highlight across t) 15 metal
+static inline float grain(int k,float s,float t){
+  if(k==1){float a=s-floor(s)-.5f;float b=t+abs(a)*1.1f;b=b-floor(b)-.5f;return .5f+.5f*cos(a*6.2831853f)-abs(b)*.9f;}        // knitted: rows of little v
+  if(k==2)return .5f*sin(s*6.2831853f)*sin(t*6.2831853f)+.35f*vn(s*.31f,t*.31f);
+  if(k==3)return .55f*sin(s*6.2831853f+1.8f*vn(s*.21f,t*.05f)*6.f)+.6f*vn(s*.9f,t*.06f);
+  if(k==4)return .6f*vn(s,t)+.4f*vn(s*2.7f+9.f,t*2.7f);
+  if(k==5){float a=s-floor(s)-.5f;return .7f*sin((t+abs(a)*1.6f)*31.f)*.25f+.8f*(1-4*a*a);}                                    // barbs either side of a quill
+  return vn(s,t)*.6f+vn(s*3.1f,t*3.1f)*.3f+.2f*sin(s*6.2831853f+3*vn(s*.3f,t*.3f));}
+export void bodyskin(uniform float out[],const uniform float G[],uniform int n,const uniform int mat[],const uniform float pr[],const uniform Cam &c,const uniform Sky &S,const uniform Sky &S2,const uniform Sky &S3,const uniform float L[],uniform int m,const uniform float sh[],uniform float under,const uniform float key[],uniform float tm,uniform float glow){
+  uniform f3 K={key[0],key[1],key[2]};uniform float ki=1.f/sqrt(K.x*K.x+K.y*K.y+K.z*K.z+1e-9f);K=K*ki;
+  foreach(i=0...n){int id=mat[i];if(id<0)continue;
+    #pragma ignore warning(perf)
+    f3 N={G[i*13],G[i*13+1],G[i*13+2]};
+    #pragma ignore warning(perf)
+    f3 P={G[i*13+3],G[i*13+4],G[i*13+5]};
+    #pragma ignore warning(perf)
+    f3 al={G[i*13+6],G[i*13+7],G[i*13+8]};
+    #pragma ignore warning(perf)
+    float ao=G[i*13+9];
+    #pragma ignore warning(perf)
+    float s=G[i*13+10];
+    #pragma ignore warning(perf)
+    float t=G[i*13+11];
+    #pragma ignore warning(perf)
+    float e_=G[i*13+12];
+    float q_[16];for(uniform int j=0;j<16;j++){
+      #pragma ignore warning(perf)
+      q_[j]=pr[id*16+j];}
+    float rough=max(q_[0],.05f);float spec=q_[1];float sheen=q_[2];float soft=q_[3];float thru=q_[4];float wet=q_[5];float star=q_[6];float rimk=q_[7];int gk=(int)q_[11];float gf=q_[12];float gd=q_[13];float silk=q_[14];float metal=q_[15];
+    f3 V={P.x-c.px,P.y-under*c.py,P.z-c.pz};float dist=len(V);V=norm(V);float nv=-dot(N,V);if(nv<0){N=N*-1.f;nv=-nv;}
+    f3 up={0,1,0};if(abs(N.y)>.96f){up.x=1;up.y=0;}f3 T1={up.y*N.z-up.z*N.y,up.z*N.x-up.x*N.z,up.x*N.y-up.y*N.x};T1=norm(T1);f3 T2={N.y*T1.z-N.z*T1.y,N.z*T1.x-N.x*T1.z,N.x*T1.y-N.y*T1.x};
+    float px=dist/c.f;float gv=0;
+    if(gk>0&&gd>0){float see=1-ss(.30f,.75f,px*gf);if(see>.01f){float a=s*gf;float b=t*gf;float h0=grain(gk,a,b);float hs=grain(gk,a+.06f,b);float ht=grain(gk,a,b+.06f);float k=gd*gf*see/.06f;N=norm(N-T1*((hs-h0)*k)-T2*((ht-h0)*k));gv=(h0-.4f)*see;nv=max(-dot(N,V),.02f);al=al*max(1+.55f*gv,.2f);}}
+    f3 r=V+N*(2*nv);f3 R=r;R.y=abs(R.y);float low=r.y<0?.55f:1.f;
+    f3 dif={0,0,0};f3 sp={0,0,0};f3 cc={0,0,0};f3 bk={0,0,0};float k1=1.f/(rough*rough*rough*rough*.5f+.0025f);float w0=soft;float w1=soft*.42f;float w2=soft*.28f;
+    for(uniform int q=0;q<=m;q++){f3 e;float id2;uniform float cr;uniform float cg;uniform float cb;
+      if(q<m){uniform const float*uniform l=L+q*6;e.x=l[0]-P.x;e.y=l[1]+.20f-P.y;e.z=l[2]-P.z;float d2=dot(e,e)+.06f;id2=1.f/d2;e=e*sqrt(id2);cr=l[3];cg=l[4];cb=l[5];}else{e.x=K.x;e.y=K.y;e.z=K.z;id2=3.1f;cr=key[3];cg=key[4];cb=key[5];}
+      float nl=dot(N,e);float a0=max((nl+w0)/(1+w0),0.f);float a1=max((nl+w1)/(1+w1),0.f);float a2=max((nl+w2)/(1+w2),0.f);dif.x+=a0*id2*cr;dif.y+=a1*id2*cg;dif.z+=a2*id2*cb;
+      float th=max(-nl*.8f+.2f,0.f)*id2;bk.x+=th*cr;bk.y+=th*cg;bk.z+=th*cb;
+      float cd=1-dot(R,e);float x1;if(silk>.01f){f3 H=norm(e-V);float th_=dot(T2,H);float st=sqrt(max(1-th_*th_,.0001f));x1=pow(st,60.f/(.2f+rough))*9.f*silk*max(nl*.7f+.3f,0.f)*id2+(1-min(silk,1.f))*ex(-min(cd*k1,60.f))*k1*id2;}else x1=ex(-min(cd*k1,60.f))*k1*id2;
+      sp.x+=x1*cr;sp.y+=x1*cg;sp.z+=x1*cb;if(wet>.001f){float x2=ex(-min(cd*420.f,60.f))*420.f*id2;cc.x+=x2*cr;cc.y+=x2*cg;cc.z+=x2*cb;}}
+    f3 ir={max(sh[0]+sh[3]*N.y+sh[6]*N.x+sh[9]*N.z,0.f),max(sh[1]+sh[4]*N.y+sh[7]*N.x+sh[10]*N.z,0.f),max(sh[2]+sh[5]*N.y+sh[8]*N.x+sh[11]*N.z,0.f)};
+    f3 s2=skyat(S2,R);f3 s3=skyat(S3,R);f3 s1=s2;if(wet>.001f||rough<.35f)s1=skyat(S,R);float q1=sat(rough*2.2f);f3 es=q1<.5f?mix3(s1,s2,q1*2):mix3(s2,s3,q1*2-1);
+    float fz=pow(max(1-sat(nv),.0001f),5.f);float F0=.04f*spec;f3 f0={mix(F0,al.x,metal),mix(F0,al.y,metal),mix(F0,al.z,metal)};f3 fr=f0+(1-f0)*(fz*(1-rough)*(1-rough)*min(spec,1.f));float so=sat(ao*1.3f);
+    f3 o=al*(1-metal)*(dif*(.32f*ao)+ir*ao+bk*(.32f*thru*(.4f+.6f*ao)))+fr*(es*low+sp*.16f)*so;
+    float ed=pow(max(1-sat(nv),.001f),2.6f);f3 fz_=(dif*.32f+bk*.10f+ir*1.4f);o=o+(al*.6f+.4f*(al.x+al.y+al.z)*.333f+.02f)*fz_*(ed*sheen*(.35f+.65f*ao));
+    if(wet>.001f){float cf=wet*(.04f+.96f*fz);o=o*(1-cf)+(s1*low+cc*.16f)*(cf*so);}
+    f3 em={q_[8]*e_,q_[9]*e_,q_[10]*e_};
+    if(star>.001f){for(uniform int k_=0;k_<3;k_++){uniform float f_=k_==0?5.f:k_==1?11.f:24.f;float x=s*f_+k_*7.3f;float y=t*f_+k_*3.1f;int a=(int)floor(x);int b=(int)floor(y);float k=h1(a+k_*131,b);float cx=a+.2f+.6f*h1(a,b+977);float cy=b+.2f+.6f*h1(a+313,b);float d2=((x-cx)*(x-cx)+(y-cy)*(y-cy))/(f_*f_);float rr=(.010f+.017f*k*k*k)*.33f;float r2=rr*rr+px*px*.45f;float amp=ss(k_==0?.62f:.70f,1.f,k)*(k_==0?2.0f:k_==1?.95f:.5f)*rr*rr/r2;float tw=.65f+.35f*sin(tm*(1.5f+3*k)+k*60);float e=amp*tw*ex(-min(d2/r2,60.f))*star;float w=h1(a+71,b+5);em.x+=e*(.62f+.38f*w);em.y+=e*(.82f+.05f*w);em.z+=e*(1.05f-.35f*w);}
+      float way=vn(s*2.1f+3,t*3.4f)*.55f+vn(s*6.1f,t*8.7f)*.30f+vn(s*15.f,t*21.f)*.15f;way=ss(.38f,.80f,way)*.06f*star;em.x+=way*.60f;em.y+=way*.55f;em.z+=way;}
+    float rim=pow(max(1-sat(nv),.001f),3.2f)*rimk;em.x+=rim*q_[8];em.y+=rim*q_[9];em.z+=rim*q_[10];
+    o=o+em*glow;out[i*3]=o.x;out[i*3+1]=o.y;out[i*3+2]=o.z;}}

@@ -2,6 +2,7 @@
 from stage import *
 import levi
 C.birds.argtypes=[p,i,i,p,p,i,p,i,p];C.ztest.argtypes=[p];C.aurora.argtypes=[p,i,i,p,p,i,i];C.whale.argtypes=[p,p,i,i,p,p,i,p,i,i,i,p,p,p,i,p,p,f,f,f,f,f,p,f,p]
+C.bodyv.argtypes=[p,p,i,i,p,p,i,p,i,i,i,p,p,p,p,p,i,p,p,p,f,f,f,p]
 SKIN=None
 def whale_mesh(pose,scale=1.,shift=(0,0,0)):
     """a pose in the whale's own space (x forward y left z up, metres) -> vertices in the world, scale times as big"""
@@ -16,6 +17,7 @@ def turn(d,ax,a):
 class Stage2(Stage):
     def picture(s,q):
         """as stage.py, and:  whales=[dict(V,scale,glow,wave,lit,hue(6),fade,S)]  aurora=(n,6) rows  wheel=angle of the stars, trail=(angle,copies)  shoot=extra star rows
+           bodies=[body(...)] any sculpted body, see bodies.py
            parts (n,11): streaks with depth, drawn above and mirrored below;  partsU: only below;  behind, afterU, after: hooks"""
         W,H=s.W,s.H;cq=q['cam'];c=camera(cq[0],cq[1],cq[2],W,H,cq[3] if len(cq)>3 else 0.);mx,my=s.mx,s.my;UW,UH=W+2*mx,H+2*my;cu=Cam.from_buffer_copy(c);cu.cx+=mx;cu.cy+=my;t=q.get('t',0.);br=ct.byref
         S=Sky(s.sky.ctypes.data,s.sky.shape[1],s.sky.shape[0],q.get('turn',.889),q.get('gsky',.6));S2=Sky(s.sk2.ctypes.data,512,64,S.turn,S.gain);S3=Sky(s.sk3.ctypes.data,512,64,S.turn,S.gain);ln=Lens(q.get('focus',60.),q.get('K',0.)*H/1080,q.get('maxc',70.)*H/1080)
@@ -33,7 +35,7 @@ class Stage2(Stage):
         E30=np.zeros((0,30),np.float32);A=np.asarray(q.get('A',E30),np.float32).reshape(-1,30);Ad=np.asarray(q.get('Ad',[]),np.int32);UL=np.asarray(q.get('U',E30),np.float32).reshape(-1,30);Ud=np.asarray(q.get('Ud',[]),np.int32);eye=np.array(cq[0]);fw=np.array([c.fx,c.fy,c.fz])
         T=q.get('truck');lg=self_light(A,UL,q);L=q.get('lights')
         if L is not None and len(L):lg=np.ascontiguousarray(np.concatenate([lg,np.asarray(L,np.float32)]).astype(np.float32))
-        tl=lg.copy();tl[:,3:]*=q.get('tl',1.);wl=lg if len(lg)<90 else lg[np.argsort(-lg[:,3:].sum(1))[:90]];wl=np.ascontiguousarray(wl.copy());wl[:,3:]*=q.get('wl',1.)*max(1.,lg[:,4].sum()/max(wl[:,4].sum(),1e-9));amb=np.array(q.get('tamb',[[.010,.008,.022],[.006,.005,.014],[.004,.0015,.003],[.0,.0,.0]]),np.float32).ravel()*q.get('tambk',1.);deep=np.array(q.get('deep',(.004,.007,.022,.10)),np.float32)
+        tl=lg.copy();tl[:,3:]*=q.get('tl',1.);wl=lg if len(lg)<90 else lg[np.argsort(-lg[:,3:].sum(1))[:90]];wl=np.ascontiguousarray(wl.copy());wl0=wl.copy();wl[:,3:]*=q.get('wl',1.)*max(1.,lg[:,4].sum()/max(wl[:,4].sum(),1e-9));amb=np.array(q.get('tamb',[[.010,.008,.022],[.006,.005,.014],[.004,.0015,.003],[.0,.0,.0]]),np.float32).ravel()*q.get('tambk',1.);deep=np.array(q.get('deep',(.004,.007,.022,.10)),np.float32)
         if q.get('behind'):q['behind'](U,cu,1);q['behind'](B,c,0)
         PT=np.ascontiguousarray(np.asarray(q.get('parts',np.zeros((0,11))),np.float32).reshape(-1,11));BF=PT[:,10]<-5;BR=PT[BF].copy();PT=np.ascontiguousarray(PT[~BF]) # BIRDROWS
         if len(BR):BR[:,3:6]=BR[:,:3]-BR[:,3:6];BR[:,10]=-BR[:,10]-10;BR=np.ascontiguousarray(BR)
@@ -46,6 +48,12 @@ class Stage2(Stage):
                     if mode==2 and V[:,1].min()>0 or mode!=2 and V[:,1].max()<0:continue
                     fd=wq.get('fade',1.)*(wq.get('mirror',1.) if mode==1 else 1.)
                     if fd>0:C.whale(P(X),P(Z),w,h,br(cc),P(V),len(V),P(SKIN.I),len(SKIN.I)//3,mode,w_ss,br(S),br(S2),P(wl),len(wl),P(amb),br(ln),wq['scale'],wq.get('glow',1.),t,wq.get('wave',-99.),wq.get('lit',1.),P(hue),fd,P(deep))
+            for bq in q.get('bodies',[]):
+                V=bq['V'];kb=np.array(bq.get('key',(0,1,.3,0,0,0)),np.float32);bv=wl0.copy();bv[:,3:]*=bq.get('bl',9.);am=np.ascontiguousarray((amb*bq.get('amb',.75)).astype(np.float32))
+                for mode in((2,1) if un else (0,)):
+                    if mode==2 and V[:,1].min()>0 or mode!=2 and V[:,1].max()<0:continue
+                    fd=bq.get('fade',1.)*(bq.get('mirror',1.) if mode==1 else 1.)
+                    if fd>0:C.bodyv(P(X),P(Z),w,h,br(cc),P(V),len(V),P(bq['I']),len(bq['I'])//3,mode,bq.get('ss',2),P(bq['M']),br(S),br(S2),br(S3),P(bv),len(bv),P(am),br(ln),P(kb),t,bq.get('glow',1.),fd,P(deep))
             if T is not None:
                 pp,n=s.truck_parts(T);pr=props(T.get('lampsU',T.get('lamps',1.)) if un else T.get('lamps',1.),T.get('brake',0.));mud=np.array(T.get('mud',[.5,1.2]),np.float32);C.truck(P(X),P(Z),w,h,br(cc),pp,n,un,q.get('tss',2),P(pr),br(S),br(S2),br(S3),P(tl),len(tl),P(amb),.55,br(ln),T['x'],1.2,T['z'],P(mud))
             C.ztest(P(Z))

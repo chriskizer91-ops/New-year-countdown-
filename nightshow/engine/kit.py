@@ -3,7 +3,7 @@
 import sys,os,subprocess,time,json,math
 from stage2 import *;from stage import lantern_rows
 from PIL import Image,ImageDraw,ImageFont
-import folk
+import folk,bodies
 FPS=30;TAU=2*math.pi
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))                # a soft step from 0 to 1 between a and b
 mix=lambda a,b,t:a+(b-a)*t;V=lambda *a:np.array(a,float);hit=lambda t,T,dt:(t>=T)&(t<T+dt)

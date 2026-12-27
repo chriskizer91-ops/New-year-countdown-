@@ -28,7 +28,7 @@ def props(lamps=1.,brake=0.,cabin=0.):
 class Stage:
     def __init__(s,W=1920,H=1080,best=2):
         s.W,s.H,s.best=W,H,best;b=np.memmap(os.environ.get('SKY',H_+'skies/stars.bin'),np.float16,'r',shape=(1024,8192,4));g=H_+'sky.npy'
-        if not os.path.exists(g):np.save(H_+'sky.tmp.npy',np.asarray(b[...,:3],np.float32));os.replace(H_+'sky.tmp.npy',g)
+        if not os.path.exists(g):q_=H_+f'sky.{os.getpid()}.tmp.npy';np.save(q_,np.asarray(b[...,:3],np.float32));os.replace(q_,g)      # a name of its own: several workers may start at once
         lo=cv2.resize(np.load(g),(512,64),interpolation=cv2.INTER_AREA);s.sky=np.load(H_+'sky4k.npy' if os.path.exists(H_+'sky4k.npy') else g,mmap_mode='r');pad=np.hstack([lo[:,-64:],lo,lo[:,:64]]);s.sk2=np.ascontiguousarray(cv2.GaussianBlur(pad,(0,0),4,borderType=cv2.BORDER_REPLICATE)[:,64:-64]);s.sk3=np.ascontiguousarray(cv2.GaussianBlur(pad,(0,0),14,borderType=cv2.BORDER_REPLICATE)[:,64:-64])
         s.paper=np.load(H_+'paper.npy');s.dec=np.load(H_+'decals.npy',mmap_mode='r');m=np.load(H_+'salt.npy');s.salt=[m]
         while s.salt[-1].shape[0]>6 and s.salt[-1].shape[0]%2==0:s.salt.append(cv2.resize(s.salt[-1],None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA))
