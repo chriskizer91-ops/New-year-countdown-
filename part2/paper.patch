@@ -1,0 +1,21 @@
+--- paint.ispc
++++ paint.ispc
+@@ -87,7 +87,7 @@
+       float rim=ss(.026f,.020f,p.y);
+       // the painted moon, on two sides
+       float pf=phi*.31830989f;pf=pf-floor(pf);float u=(.5f-pf)*PI*.352f/.56f+.5f,v=(.875f-p.y)/.56f;float ink=1;
+-      if(D!=NULL&&u>.002f&&u<.998f&&v>.002f&&v<.998f){ink=dec(D,dn,u,v);ink=mix(1.f,ink,L.moonk);}
++      if(D!=NULL&&u>.002f&&u<.998f&&v>.002f&&v<.998f){ink=dec(D,dn,u,v);if(L.moonk>2.5f){if(ink>1)ink=1+(ink-1)*sat(L.moonk-3);}else ink=mix(1.f,ink,min(L.moonk,1.f));}   // moonk 3 to 4: a ring of fire that can be turned up
+       if(ins)ink=mix(1.f,ink,.5f);
+       // light of the fire on the inside of the paper
+       f3 lp={p.x,p.y-.085f,p.z};float d2=dot(lp,lp);f3 ld=lp*rsqrt(d2);float ct=abs(dot(ld,Nb));float near=(.25f+.75f*ct)/(d2+.030f);
+@@ -97,7 +97,8 @@
+       float bright=(body*(1+1.05f*(dot(ld,Nb)-dot(ld,N))+.10f*P.y)+(ins?0.f:gl*.55f))*thin*L.fire*(.92f+.16f*L.flick)*.62f;
+       // deeper paper is redder: hue follows how much gets through
+       float k=sat(bright*1.25f);f3 deep={1.f,.170f,.014f},mid={1.f,.350f,.055f},hot={1.f,.66f,.27f};f3 hue=k<.5f?mix3(deep,mid,k*2):mix3(mid,hot,k*2-1);
+-      f3 tint={L.tr,L.tg,L.tb};float lit=max(ink-1.f,0.f);f3 white={1.f,.90f,.74f};hue=hue*tint;hue=mix3(hue,white,sat(lit*1.05f)*.62f);float shade=ink<1.f?pow(max(ink,.02f),1.25f):1.f+lit*1.75f;f3 o=hue*(bright*shade);
++      f3 tint={L.tr,L.tg,L.tb};float lit=max(ink-1.f,0.f);f3 white={1.f,.90f,.74f};hue=hue*tint;uniform float copper=L.moonk<=2.5f?clamp(L.moonk-1.f,0.f,1.f):0.f;hue=mix3(hue,white,sat(lit*1.05f)*.62f*(1-copper));if(copper>0){f3 cu=mix3(v3(1.f,.050f,.016f),v3(1.f,.30f,.10f),sat(lit*1.15f));float on=copper*sat(lit*14.f);hue=mix3(hue,cu,on);bright*=1-on*(.66f-.16f*sat(lit));}   // moonk 1 to 2: the moon in the shadow of the earth
++      float shade=ink<1.f?pow(max(ink,.02f),1.25f):1.f+lit*1.75f*(1-.55f*copper);f3 o=hue*(bright*shade);
+       if(ink<1.f){o.z+=bright*(1-ink)*.05f;o.y+=bright*(1-ink)*.012f;}
+       if(ins)o=o*2.1f;
+       // light from outside on the paper
