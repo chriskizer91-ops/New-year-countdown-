@@ -9,7 +9,7 @@ from runner import *
 from more import settle,together,crossing,surface,wick,snow,lamps_of,_lit
 import paper
 from stage import LI
-import people as folks,heavens as H_
+import people as folks,heavens as H_,lightplay as LP
 from wonders import weave,_seg,_line,under,window,opening
 ring=Y.ring;LITTLE=Y.LITTLE;OTHERS=np.arange(365)!=LITTLE;UP_,DN_=slice(LI['ar'],LI['ab']+1),slice(LI['br'],LI['bb']+1);near=Y.near;smooth=Y.smooth;keys=Y.keys;unit=Y.unit
 TOUCH,MOON,DOWN=near(107.19),near(138.22),near(166.65)                                               # the flame crosses; one moon; all 365 touch the water
@@ -73,7 +73,7 @@ def small_ring(T,t0,eye,col,v=.46,life=.75,n=200):
     u=T-t0;o=[np.zeros((0,11))]
     for back,k in((0.,1.),(.22,.6),(.42,.35)):
         x=u-back
-        if 0<x<life*4:a=np.arange(n)/n*TAU;r=.02+v*x**.9;P=np.stack([L0[0]+r*np.cos(a),0*a+.004,L0[2]+r*np.sin(a)],1);D=np.linalg.norm(P-eye,axis=1);o.append(_line(P,eye,col,k*math.exp(-x/life)*ss(.75,1.5,D),.0010))
+        if 0<x<life*4:a=np.arange(n)/n*TAU;r=.02+v*x**.9;P=np.stack([L0[0]+r*np.cos(a),0*a+.004,L0[2]+r*np.sin(a)],1);D=np.linalg.norm(P-eye,axis=1);o.append(_line(P,eye,col,k*math.exp(-x/life)*ss(.75,1.5,D)*min(1,r/.30),.0010))
     return np.concatenate(o)
 CALLS=[near(t) for t in(102.02,103.32,105.30,106.29,106.97)]                                            # the flame in the water gets up, each time nearer
 DROPS=[near(104.30),near(105.30)]                                                                      # from the rim of the dark one a drop falls into the flame
@@ -103,6 +103,16 @@ class black_sun(H_.eclipse):
 def sunlight(T):
     """how strongly the black sun shines, 0 to 1"""
     return float((.30*ss(near(110.27)-.03,near(110.27)+.10,T)+.70*ss(near(111.22)-.05,near(111.22)+.55,T))*ss(115.9,114.9,T))
+_g12=np.random.default_rng(29);_n12=26;_ra=np.sqrt(_g12.uniform(.10,1.,_n12))*2.9;_ph=_g12.uniform(0,TAU,_n12)
+SLEEPERS=np.stack([L0[0]+_ra*np.cos(np.arange(_n12)*2.39996+.7),0*_ra+.006,L0[2]-.35+_ra*np.sin(np.arange(_n12)*2.39996+.7)],1)
+def sleepers(T,eye):
+    """a few stars asleep on the water round the flame.  they breathe, and every time the flame gets up a breath of light goes out from it over them"""
+    if not 100.5<T<107.2:return np.zeros((0,11))
+    d=np.hypot(SLEEPERS[:,0]-L0[0],SLEEPERS[:,2]-L0[2]);k=.34+.16*np.sin(T*1.1+_ph)+sum(1.25*np.where(T-t-d*.16>0,np.exp(-np.maximum(T-t-d*.16,0)/.42),np.exp(np.minimum(T-t-d*.16,0)/.05)) for t in CALLS);D=np.linalg.norm(SLEEPERS-eye,axis=1);k=k*float(ss(107.1,105.6,T))*ss(1.9,2.7,D)*(.55+.45*np.cos(_ph*3));c=np.where((np.arange(_n12)%3==0)[:,None],V(.62,.70,1.),V(1.,.72,.42))
+    return np.concatenate([np.concatenate([SLEEPERS,SLEEPERS+1e-4,r*(.6+.4*np.sin(_ph)**2)[:,None],c*(b*k)[:,None],np.zeros((_n12,1))],1) for r,b in((.0055,1.3),(.024,.050),(.09,.0045))])
+def net12(T):
+    """the flame in the water throws a slow golden net on the salt; it grows with every call.  the water before the lens stays dark and quiet"""
+    g=float(ss(106.6,104.9,T))*(.42+.85*sum(float(ring(T,t,.60)) for t in CALLS));w=way(T);return LP.caustic(T,lamps=[(w[0],.34,w[2]-.15,.042*g,.021*g,.0075*g)],mesh=.150,reach=2.0,pace=.7,sharp=.9,strong=1.,crisp=1.)
 def pokes12(w,t,dt):
     CROSS.poke(w,t,dt)
     for t0 in DROPS:
@@ -116,12 +126,13 @@ def from_the_water(T):
     for t0,k in((near(109.27),.55),(near(111.22),1.),(near(113.24),.9),(near(114.70),.6)):P_.append(wide(T,t0,L0[0],L0[2],V(.16,.125,.110)*k,v=5.5,life=1.3,eye=eye,n=1400,thin=.0011))
     if T<107.4:P_+=[snow(T,eye,np.asarray(a),n=170,near=5,lamps=lamps_of(c['U']),much=.8*float(ss(107.4,105.8,T))),motes(T,cam,9,V(.020,.015,.026),(.008,.022),31,much=float(ss(107.4,106.,T)),fast=.8)]      # the last snow of the shot before: flakes come down, and in the mirror they come up
     P_=[x for x in P_ if len(x)];on=sunlight(T);op=float(ss(109.,111.5,T));q=dict(cam=cam,focus=float(np.linalg.norm(eye-(L0+V(0,.02,.13)))),K=mix(45,14,op),expo=6.2,gsky=.55,gstar=1.05,rough=.006*op+.012*on,amp=mix(.0008,.0026,op)+.0024*on,lights=[[eye[0]+300*math.sin(math.radians(AZ12)),84,eye[2]-300*math.cos(math.radians(AZ12)),*(V(1.,.90,.92)*1500*on)]])
-    q=together(q,Y.rows(T if T>101.171 else 101.171,OTHERS&far,s=s),c,dict(parts=np.concatenate(P_)) if P_ else {});q=in_water(q,T)
+    q=together(q,Y.rows(T if T>101.171 else 101.171,OTHERS&far,s=s),c,dict(parts=np.concatenate(P_+[sleepers(T,eye)])));q=in_water(q,T)
+    if T<107.:q=LP.lay(q,net12(T))
     return H_.into(q,black_sun(T,109.35,near(110.27),near(111.22),near(114.70),115.9,at=SUN,size=SUNSIZE)) if T>109.3 else q
 # ================================================================ 13  weightless
 def weightless(T):
     """close behind the little one, round the whole wheel from May to August, under the hanging nights: dark ones come towards us, wake as it passes, and rush softly past the lens"""
-    q,s=nights(T);e,a,f=Y.lens13(T);cam=cam_(e,a,f,T,.35);eye=np.asarray(cam[0]);p=s['pos'][LITTLE]+V(0,.25,0);c_=q['A'][:,:3]+V(0,.45,0)-eye;d=np.linalg.norm(c_,axis=1);q['A']=q['A'].copy();q['A'][:,LI['fade']]*=np.where(q['Ad']==paper.RING,1.,ss(2.6,4.5,d));return together(dict(cam=cam,focus=float(np.linalg.norm(eye-p))+.5,K=22,expo=6.2,gsky=.55),q,dict(parts=np.concatenate([Y.trail13(T,eye),motes(T*2.,cam,12,V(.030,.021,.022),(.005,.014),21,fast=1.)])))
+    q,s=nights(T);e,a,f=Y.lens13(T);cam=cam_(e,a,f,T,.35);eye=np.asarray(cam[0]);p=s['pos'][LITTLE]+V(0,.25,0);c_=q['A'][:,:3]+V(0,.45,0)-eye;d=np.linalg.norm(c_,axis=1);q['A']=q['A'].copy();q['A'][:,LI['fade']]*=np.where(q['Ad']==paper.RING,1.,ss(3.8,6.0,d));return together(dict(cam=cam,focus=float(np.linalg.norm(eye-p))+.5,K=22,expo=6.2,gsky=.55),q,dict(parts=np.concatenate([Y.trail13(T,eye),motes(T*2.,cam,12,V(.030,.021,.022),(.005,.014),21,fast=1.)])))
 # ================================================================ 14  the whole year
 def mist(T,rows,col):
     """thin banks of haze: rows of x y z radius, how thick, drift"""
@@ -131,13 +142,27 @@ def whole_year(T):
     q,s=nights(T);cam=view(T,14);eye=np.asarray(cam[0]);R_=[wide(T,near(t),0,-24,V(.105,.066,.030)*k,v=17.,life=1.5,eye=eye,n=300,crests=((0.,1.),(.9,.35)),only=lambda P:ss(3,14,np.hypot(P[:,0],P[:,2]+24))) for t,k in((123.15,1.2),(125.23,.7),(127.15,.8),(129.10,.6),(129.51,.9),(129.94,.8),(130.43,.9))]
     e_=float(ss(123.4,130.9,T));C,ln=mix(V(0,41,-58),V(0,44,-58),e_),math.radians(mix(56,72,e_));go=Y.turned(T)
     R_.append(window(T,eye,lambda r,a:Y.disc(r,a-go,0*r,C,ln)));b=float(ring(T,near(126.62),.55))*float(ss(0,.05,T-near(126.62)+.03));p=s['pos'][LITTLE]+V(0,.45,0);R_.append(np.array([[*p,*p,r,*(V(1.,.46,.18)*k*b),0] for r,k in((.35,3.),(1.3,.25),(3.2,.05))]))      # a glint of the little one
-    return H_.into(in_water(together(dict(cam=cam,focus=85.,K=4.,expo=6.2,gsky=.55,rough=.012,amp=.004),q,dict(parts=np.concatenate(R_+[motes(T,cam,8,V(.030,.017,.012),(.005,.013))]),puffs=mist(T-123,[(-15,.7,30,5.5,.10,.12),(9,.5,33,4.5,.09,.10),(17,.9,22,7,.10,.08),(-24,1.,14,8,.10,.14),(2,.4,38,3.0,.06,.09)],(.55,.30,.62)))),T),H_.trails(T,123.15,130.43,steps=TURN14,full=60.,pole=C-eye,speed=1.2,light=1.25,colour=1.8))
+    return H_.into(in_water(together(dict(cam=cam,focus=95.,K=4.,expo=6.2,gsky=.55,rough=.003,amp=.0026),q,dict(parts=np.concatenate(R_+[motes(T,cam,8,V(.030,.017,.012),(.005,.013))]),puffs=mist(T-123,[(-15,.7,30,5.5,.10,.12),(9,.5,33,4.5,.09,.10),(17,.9,22,7,.10,.08),(-24,1.,14,8,.10,.14),(2,.4,38,3.0,.06,.09)],(.55,.30,.62)))),T),H_.trails(T,123.15,130.43,steps=TURN14,full=60.,pole=C-eye,speed=1.2,light=1.25,colour=1.8))
 # ================================================================ 15  all the moons are one moon
 ROAD=lambda e:(lambda P:np.exp(-((np.arctan2(P[:,0]-e[0],-(P[:,2]-e[2]))-math.atan2(-e[0],125+e[2]))/.27)**4)*ss(1.5,6,e[2]-P[:,2]))        # only where the moon lies on the water
 NEAR15=(-11.,-34.,28.,1024,3.2)                                                                       # near us the rings are real waves: the road of light bends over them
 def rings15(w,t,dt):
     for t0,k in((MOON,1.),(near(140.51),.9),(near(141.69),.7),(near(143.0),.7)):
         if hit(t0,t,dt):w.drop(2.2,-28.5,.60,-.16*k)
+ENTER15=[near(t) for t in(140.51,141.01,141.69,142.33,143.00)]                                          # five cranes: each comes before the moon on a sound of its own ...
+LEAVE15=[near(t) for t in(143.97,144.47,144.97,145.64,146.45)]                                          # ... and goes out of it again on another, the last one just before the moon lets go
+SIZE15,RATE15=1.85,1/.987                                                                               # their size, wing beats a second: one on every second beat of the song
+crane_=folks.other('crane')
+def bird15(j,T):
+    """a slanting line from the left to the right, over the bright land of the moon and a little towards us"""
+    e=np.asarray(Y.LENS[14][0](T),float);v0=-.10-.082*j;r0=math.sqrt(1-v0*v0);v1=v0+.30;r1=math.sqrt(1-v1*v1);x=(T-ENTER15[j])/(LEAVE15[j]-ENTER15[j]);u=mix(-r0,r1,x);far=44.*math.exp(-.33*x)+1.5*(j%2);k=far/(e[2]-Y.MID[2]);c=e+(Y.MID-e)*k;r=Y.BIG*k
+    return V(c[0]+r*u,c[1]+r*(v0+.30*x)+.16*math.sin(T*.9+j*1.7),c[2])
+def cranes15(T,c):
+    o=[]
+    for j in range(5):
+        if ENTER15[j]-1.9<T<LEAVE15[j]+3.4:o+=crane_.crane(T,lambda t,j=j:bird15(j,t),'fly',rate=RATE15,phase=1.38+TAU*RATE15*(T-near(141.99)-.05*j),size=SIZE15,detail=1,cam=c,k=j*1.3,key=(-.05,.35,-.93,.035,.026,.016),bl=.01,amb=.06)
+    for b in o:b['V']=b['V'].copy();b['V'][:,6:9]*=.10                                                    # dark shapes, nothing else
+    return o
 def one_moon(T):
     q,s=nights(T);cam=view(T,15);eye=np.asarray(cam[0]);on=float(np.clip(Y.light(T).sum()/Y.MOONFIRE.sum(),0,1.3));full=1+.5*float(ring(T,MOON,.6))
     R_=[]
@@ -148,7 +173,7 @@ def one_moon(T):
             r=62*(1-math.exp(-max(u-b,0)/.62));n=240;a=np.linspace(-1.25,1.25,n);P=np.stack([1.2+r*np.sin(a),0*a+.02,-68+r*np.cos(a)],1)
             if r>16:g=k*kb*float(ss(16,40,r))*math.exp(-u/1.3);R_.append(_line(P,eye,V(.42,.32,.20),g*ROAD(eye)(P)**2*.45*(.6+.4*np.sin(a*23+u*3)),.0011,.014)[:-1])
     R_=np.concatenate(R_) if R_ else np.zeros((0,11))
-    return in_water(together(dict(cam=cam,focus=120.,K=3.,expo=6.2,**folks.shapes(T,(0,30,-125),dark=.05,bl=.55,amb=.20,edge=(-.05,.38,-.92,*(V(.62,.46,.29)*(.08+.16*on*full))),lod=1)),q,Y.moonlight(T),dict(parts=R_)),T)
+    return in_water(together(dict(cam=cam,focus=120.,K=3.,expo=6.2,**folks.shapes(T,(0,30,-125),dark=.05,bl=.55,amb=.20,edge=(-.05,.38,-.92,*(V(.62,.46,.29)*(.08+.16*on*full))),lod=1)),q,Y.moonlight(T),dict(parts=R_,bodies=cranes15(T,cam))),T)
 # ================================================================ 16  twelve hoops
 def twelve(T):
     q,s=nights(T);cam=view(T,16);eye=np.asarray(cam[0]);dn=2.6*math.exp(-max(T-146.86,0)/1.0);R_=[hoop_lines(T,eye,15,19,30,12.8+dn,.55+.45*float(ss(146.8,147.05,T)))]

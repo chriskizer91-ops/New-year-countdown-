@@ -88,7 +88,7 @@ def float_(j,t):
     x,z=ROW[j];u=max(t-OFF_[j],0.);return V(x*(1+.012*u)+.05*math.sin(t*.5+j)+.25*min(u,3)*math.sin(t*.7+j*2)*.3,.012+.008*math.sin(t*1.1+j*1.7)*(1-float(ss(0,.7,u)))+.75*u*u/(.6+.45*u),z-.35*u)
 def ten(q,T):
     """how many burn on the water is the number in the sky.   they carry the moons of the last ten days of the year: 22 December for the ten .. 31 December for the one"""
-    k=np.arange(10);gone=float(ss(142.5,143.5,T));t=(T-TEN)%2 if T>TEN else 9.;P_=np.array([float_(j,T) for j in k]);u=T-LIT;f=np.where(u>=0,1.05+1.9*np.exp(-np.maximum(u,0)/.26),.12*float(ss(112.,113.4,T)));f=f*(1+.55*math.exp(-t/.28));up=T-OFF_;f=f*(1+.9*np.where(up>=0,np.exp(-np.maximum(up,0)/.3),0));s=np.array([1.3]*4+[1.12]*2+[1.3]*4);s[1:]*=1-gone;f[1:]*=1-.95*gone;m=s>.02
+    k=np.arange(10);gone=float(ss(142.5,143.5,T));t=(T-TEN)%2 if T>TEN else 9.;P_=np.array([float_(j,T) for j in k]);u=T-LIT;f=np.where(u>=0,1.05+1.9*np.exp(-np.maximum(u,0)/.26),.10+.07*float(ss(112.,113.4,T))+.17*float(ss(115.5,117.4,T)));f=f*(1+.55*math.exp(-t/.28));up=T-OFF_;f=f*(1+.9*np.where(up>=0,np.exp(-np.maximum(up,0)/.3),0));s=np.array([1.3]*4+[1.12]*2+[1.3]*4);s[1:]*=1-gone;f[1:]*=1-.95*gone;m=s>.02
     lamp(q,P_[m],1.57-.45*np.arctan(ROW[m,0]/ROW[m,1])+.22*np.sin(k[m]*2.1+T*.23),s[m],f[m],T,k[m]*3+1,364-k[m]);R=[ring_glow(*ROW[j],t0,T,c,90,1.5) for j in k for t0,c in((LIT[j],(.26,.15,.055)),(OFF_[j],(.34,.20,.075))) if 0<T-t0<3.2]
     if R:q['parts']=np.concatenate([np.asarray(q['parts'],float).reshape(-1,11)]+R)
     return q
@@ -105,7 +105,7 @@ def changeover(film,g):
     if WH:
         last_=[]
         def whale4(T,pts,d,scale,stroke,**k):
-            among=95.95<=T<104;k=dict(dict(fine=fineness(T),wet=wetness(T),rim=.055 if among else .038,stars=1.5,blaze=.8 if among else .3 if T<112 else .6),**k);k['lit']=k.get('lit',.3)*shade(T);k['glow']=k.get('glow',1.)*(1.9 if among else 1.6 if T<112 else 1.15);last_[:]=[pts,d,scale,stroke,k]
+            among=95.95<=T<104;k=dict(dict(fine=fineness(T),wet=wetness(T),rim=.055 if among else .038,stars=1.5,blaze=.8 if among else .3 if T<112 else .6),**k);k['lit']=k.get('lit',.3)*shade(T);k['fade']=k.get('fade',1.)*(1-float(ss(86.2,87.03,T)) if 79.95<=T<87.1 else 1.);k['glow']=k.get('glow',1.)*(1.9 if among else 1.6 if T<112 else 1.15);last_[:]=[pts,d,scale,stroke,k]
             return ask(WH.whale,T,pts,d,scale,stroke,may=('wet','fine'),**k)
         g['whale']=whale4
         nose_=lambda t:g['nose'](kit_whale(t,g['SW'],mix(53.5,88,(t-79.95)/7.2),1.75,STROKE(t)));_ns={}             # where her nose is does not need her skin
@@ -113,7 +113,12 @@ def changeover(film,g):
             if t not in _ns:_ns[t]=nose_(t)+V(0,.2,0)
             return _ns[t]
         g['bpos']=bpos;w0=water['visit'];NW['visit']=(w0[0],lambda w,t,dt:[w.drop(*(lambda p_:(p_[0],p_[2]))(nose_(t)),1.5,-.010) if q_ else None for q_ in [int(t*30)%6==0 and dt>0]],*w0[2:])
-        new['visit']=lambda T:dict(old['visit'](T),rough=.002)
+        def visit(T):                                                                                 # she sinks out of sight before the cut, and her last breath thins out: she used to be gone from one picture to the next
+            q=dict(old['visit'](T),rough=mix(.002,.013,float(ss(86.5,87.1,T))));k=float(ss(87.05,86.1,T))
+            if k<1:
+                a=np.asarray(q['parts'],float).copy();a[:,7:10]*=k;q['parts']=a;q['puffs']=[[*r[:9],r[9]*k,*r[10:]] for r in q.get('puffs') or []]
+            return q
+        new['visit']=visit
     # ---- the truck
     if TR:
         def tr4(path,yaw,T,**k):return ask(TR.tr,path,yaw,T,may=('detail','cabin','wet','spill','load'),**dict(dict(cabin=.42 if 11.95<=T<15.95 else .05,wet=.8,detail='full' if T<18.4 else 'light'),**k))
@@ -213,12 +218,42 @@ def changeover(film,g):
             return q
         BR,BDS=g['BR'],g['BDS'];g_breach=lambda t,**k:g['whale'](t,BR,float(BDS(t)),2.05,STROKE(t)+1.4,amp=mix(1.25,.7,ss(88,90,t)),roll=mix(0,-38,ss(87.6,90.5,t)),wings=1.2,**k)
         new['breach']=breach
+    # ================================================= 6  inside the flock.  there used to be birds from edge to edge, crossing each other so quickly that the picture flickered: now they open a round way through, and at its end stands the sky
+    def inside4(T):
+        w11=g['w11'];C1=g['C1'];p,v,f=g['flockq'](g['FL'],C1,T,w11,lambda t:np.array([32.,15.,28.]),1.,.045,spin=.07,wind=.45);m=np.asarray(w11(T),float);eye=m+V(-9,-1.5,19);k=np.arange(0,len(p),2);p,v,f,c=p[k],v[k],f[k],C1[k]
+        e=(T-55.95)/4;y=math.radians(mix(16,5,e));a=unit(V(math.sin(y),math.tan(math.radians(mix(11,8,e))),-math.cos(y)));d=p-eye;s_=d@a;q=d-s_[:,None]*a;r=np.linalg.norm(q,axis=1)+1e-6;R=np.clip(4.2+.17*s_,2.5,12.)*(1+.10*hitk(T));p=eye+s_[:,None]*a+q/r[:,None]*((r**3+R**3)**(1/3))[:,None]
+        B=birds(p,v,f,.95,c*(.62+.30*hitk(T)),T);w=ss(8.,17.,np.linalg.norm(B[:,:3]-eye,axis=1));B[:,3:6]=B[:,:3]+(B[:,3:6]-B[:,:3])*w[:,None];B=B[w>.004]
+        return dict(cam=g['cam_'](eye,eye+30*a,52,T,1.,.05*math.sin(T*.9)),parts=B,lights=g['flock_lights'](p,2.4),focus=22,K=30.,gstar=1.,expo=6.6)
+    inside4.__name__='inside';new['inside']=inside4
+    # ================================================= 9  they dance round her: birds, lanterns and fire leave her room, whatever stands between her and us
+    FL2,C2,flockq,soft_,bursts_,curtain__,ORB=g['FL2'],g['C2'],g['flockq'],g['soft'],g['bursts'],g['curtain'],g['ORB']
+    def spine(w):
+        """her middle line in the world, from the nose to the tail"""
+        V_=w['V'];b=V_[:,8]<.5;s=V_[b,6];x=V_[b,:3].astype(float);n=np.clip(((s+4.9)/18.7*18).astype(int),0,17);c=np.bincount(n,minlength=18)[:,None];return (np.stack([np.bincount(n,x[:,k],18) for k in range(3)],1)/np.maximum(c,1))[c[:,0]>0]
+    def before_her(p,S,eye):
+        """how far (metres) the look at p misses her middle line, and whether p is nearer to us than she is (0..1)"""
+        d=p-eye;L=np.linalg.norm(d,axis=1)+1e-6;u=d/L[:,None];s=S-eye;t=u@s.T;e=np.sqrt(np.maximum((s*s).sum(1)[None]-t*t,0));i=e.argmin(1);r=np.arange(len(p));return e[r,i],1-ss(-3.,9.,L-t[r,i])
+    def dancers4(T,cam,size=(38.,17.,32.)):
+        w=g['whale'](T,ORB(T,44,34,-.6),mix(26,96,(T-95.95)/8),2.1,STROKE(T)*1.,amp=1.05,roll=22,glow=1.25+.4*hitk(T),wave=mix(-6,18,((T-95.95)%2)/1.6),lit=1.2);S=spine(w);m=w['V'][:,:3].mean(0);eye=np.asarray(cam[0],float)
+        def way(t):
+            p_=flockq(FL2,C2,t,lambda _:m,lambda _:np.array(size),1.,.09,spin=.8,wind=.8)[0];d=p_-m                                                        # they flow round her like water round a stone: nobody is nearer to her than eleven metres
+            q=p_[:,None]-S[None];r=np.sqrt((q*q).sum(2));i=r.argmin(1);n=np.arange(len(p_));q,r=q[n,i],r[n,i];return p_+q/(r[:,None]+1e-6)*((r**3+11.**3)**(1/3)-r)[:,None],r
+        (p_,r),(p1,_)=way(T),way(T-.05);v=(p_-p1)/.05;f=FL2.ph+FL2.rt*T*(.8+.2*np.sin(T*.6+FL2.ph));e,near=before_her(p_,S,eye);there=ss(1.5,5.,r)*(1-near*(1-ss(8.,15.,e)));B=birds(p_,v,f,1.2,C2*(.80+.60*hitk(T)),T);B[:,3:6]=B[:,:3]+(B[:,3:6]-B[:,:3])*there[:,None];B=B[there>.02]
+        k=np.arange(150);a=k/150*TAU*3+T*.22;R=40+16*(k%3)+4*soft_(T);q=np.stack([R*np.cos(a),18+9*(k%3)+3*np.sin(a*3+T),-74+R*.62*np.sin(a)],1);e,near=before_her(q,S,eye);q[:,1]-=near*22*np.exp(-(e/15.)**2);z=q-eye;r=np.linalg.norm(z,axis=1);q=q+z/r[:,None]*((r**3+15.**3)**(1/3)-r)[:,None];e,near=before_her(q,S,eye);A,U_,d=lanterns(q,a+1.57,1.7*(1-near*(1-ss(6.,11.,e)))+1e-3,1.0+.55*hitk(T),T,k)      # the river of lanterns dips under her, and keeps its distance from us
+        P_,L_=bursts_(T,[(t,V(s_*(88+13*(i%3)),50+9*(i%4),-128)) for i,(t,s_) in enumerate(zip(act_ev(KI,95.9,104),[1,-1]*40))],17.)
+        return dict(whales=[w],parts=np.concatenate([g['shy'](B,eye),P_]),lights=g['flock_lights'](p_,4.,m=8)+L_,A=A,Ad=d,U=U_,Ud=d,aurora=[curtain__(T,-360,-460,460,50,200*(1+.2*hitk(T)),.055+.055*hitk(T),1),curtain__(T+7,-440,-560,560,90,220,.035+.03*hitk(T),4)],expo=6.2,wheel=.4+.012*(T-96),rough=.012,cam=cam)
+    g['dancers']=dancers4;at2=g['_P']([99.9,101.2,102.6,104.],[(-35.,28.,-62.),(-34.,27.,-76.),(-21.,29.,-92.),(-2.,32.,-98.)])
+    def all2(T):
+        """from the middle of her circle: she swims round us, and she is long"""
+        e=(T-99.95)/4;return dancers4(T,g['cam_']((mix(17,11,e),mix(12,17,e),mix(-42,-47,e)),at2(T),58,T,.8,mix(.04,-.03,e)),(33.,15.,28.))
+    new['all2']=all2
     # ================================================= 9 and 10  the family by the truck: five dark shapes from behind.   and the count, where the light has nobody beside it
     LOOK_=dict(overhead=V(-6,34,-60),lean=V(-4,26,-60),wall=V(-2,14,-60))
     def seen(f):
         """asks the act where its people stood, and puts dark shapes there"""
         def h(T):
             got=[];q=f(T)
+            if f.__name__!='overhead':q.pop('after',None);q.pop('afterU',None);q['truck']=None;return q          # the climb and the dive belong to her and to the sky
             if q.get('after') and FAM:
                 was=g['people'];g['people']=lambda B,c,T_,where,lc,up,under=False,yaw=0.:got.append((T_,where,lc,up,yaw))
                 try:q['after'](None,None)
@@ -226,12 +261,85 @@ def changeover(film,g):
                 q.pop('after');q.pop('afterU',None);B=[b for T_,wh_,lc,up,yw in got for b in FAM.people(T_,wh_,np.asarray(lc,float)*.8,up,yw,look=LOOK_[f.__name__],amb=.30,bl=3.)];q['bodies']=list(q.get('bodies') or [])+shapes(B,.40);q=wet(q,T,lanterns=False)
             return q
         h.__name__=f.__name__;return h
+    # ================================================= 10  the numbers.   each is whole a quarter of a second before its beat and stays whole for more than a second after it; nothing flies in front of it, and the sky behind it steps back
+    U1,U2,U3,CM,LIVE,Q0,COL,WAYS,DIM,world_c,C0,oldsparks=CD.U1,CD.U2,CD.U3,CD.M,CD.LIVE,g['Q0'],dict(g['COL']),g['WAYS'],dict(g['DIM']),g['world_'],CD.C0,g['sparks'];DIM.update({9:.30,6:.75});HALF={10:62.}
+    e5=lambda u:(lambda x:x*x*x*(x*(x*6-15)+10))(1-(1-np.clip(u,0,1))**1.45)                      # sets off softly, is almost there early, settles softly
+    UP1=V(0,34.,0)                                                                                 # where the great burst will open
+    clear_=lambda p,k:1-.86*np.exp(-(p[LIVE:,0]/(HALF.get(k,46.)))**4)                              # the thin ring that flies round goes dark where it would cross the number
+    def sparks4(T):
+        """as in count.py, on another clock: they leave .94 to 1.12 s after the beat and lie at rest .1 s before the next"""
+        if T<Q0:
+            p,c,l,x=oldsparks(T);y=float(ss(121.8,123.4,T));l=l.copy();l[LIVE:]*=1-y+y*clear_(p-C0,10);return p,c,l,x
+        tw=.72+.28*np.sin(T*(6+7*U3)+CD.PH[2])*(U1<.7);k=int(min(10,max(1,10-math.floor((T-Q0)/2+1e-6))));t=T-(Q0+2*(10-k))
+        if k>1:
+            A,B=world_c(k,T)-C0,world_c(k-1,T)-C0;x=e5((t-.94-.18*U2)/.82);b=np.sin(np.pi*x);p=A*(1-x)[:,None]+B*x[:,None]
+            if WAYS[k]=='dive':p=p+np.stack([p[:,0]*.7*b*U1,-b*(A[:,1]+C0[1]-1.)*(.55+.4*U2)*(1-x),b*(U3-.5)*90],1)
+            else:p=CD.carry(WAYS[k],p,x,A,B,T)
+            c=np.array(COL[k])*(1-x)[:,None]+np.array(COL[k-1])*x[:,None];m=(DIM[k]*(1-x)+DIM[k-1]*x)*(1-.30*b)
+            if k==2 or (k==3 and x.max()>0):h=np.stack([.60+.40*np.cos(p[:,0]*.030+T*2.),.52+.36*np.cos(p[:,0]*.030-2.1+T*2.),.66+.34*np.cos(p[:,0]*.030-4.2+T*2.)],1);w=((1-x) if k==2 else x)[:,None];c=c*(1-w)+h*w
+            y=x[LIVE:];q=clear_(A,k)*(1-y)+clear_(B,k-1)*y
+        else:                                                                                      # the one draws itself together into a single star, and the star waits
+            A=world_c(1,T)-C0;x=np.clip((t-1.20-.14*U2)/.44,0,1)**2.0;p=A*(1-x)[:,None]+UP1*x[:,None];c=np.array(COL[1])*np.ones((CM,1));w=float(ss(1.56,1.74,t));m=1.05*(1-w)+(U3>.99)*w*(.55+.25*math.sin((T-Q0)*TAU*2.5));q=clear_(A,1)
+        l=(1+1.5*math.exp(-t/.14))*tw*m;l=np.broadcast_to(l,(CM,)).copy();l[LIVE:]*=.42*q*(1 if k!=1 else 1-float(ss(.9,1.2,t)));c=c*(1+.5*(U3[:,None]>.93));return p+C0,c,l,None
+    g['sparks']=sparks4
+    # ---- the birds part before it: some go over it, some under it.   nobody changes his mind, so nobody jumps
+    FB,CB=g['FB'],g['CB'];over_=FB.o[:,1]>-.30;lane=np.where(over_,175+80*np.abs(FB.o[:,2]),32-22*np.abs(FB.o[:,0]))
+    def birdq4(T):
+        a=FB.k*TAU+T*.34*FB.w;r=(176+26*FB.o[:,0]*2);y=112+34*FB.o[:,1]*1.6+16*np.sin(a*2+T*.5);q=np.stack([r*np.cos(a),y,C0[2]+r*.62*np.sin(a)],1);k=-q[:,2]/330.;X=q[:,0]/k;Y=2.6+(y-2.6)/k;b=1-ss(64.,138.,np.abs(X));Y=Y*(1-b)+lane*b;q[:,1]=2.6+(Y-2.6)*k;up=ss(119.5,124,T);q[:,1]=np.maximum(q[:,1]*up+(1-up)*2,1.2)
+        x=np.clip((T-124.72-.25*FB.k)/.84,0,1);x=x*x*(3-2*x);z=np.clip((T-126.98-.30*FB.k)/1.05,0,1);z=z*z*(3-2*z);w=x*(1-z);a=.18*math.sin(T*1.4);G9=g['G9'];n=np.stack([G9[:,0]*math.cos(a)+1.1*np.sin(T*5+FB.ph),G9[:,1]+1.*np.sin(T*6+FB.ph*2),-G9[:,0]*math.sin(a)+G9[:,2]],1)+C0;b=(np.sin(np.pi*x)*(z<=0)+np.sin(np.pi*z))[:,None];return q*(1-w)[:,None]+n*w[:,None]+flow(q,T,.02)*b*10,w
+    def birdrow4(T,gain=1.):
+        gain=gain*float(ss(119.5,121.5,T));p,w=birdq4(T);v=(p-birdq4(T-.05)[0])/.05;v+=np.where(w[:,None]>.6,np.stack([24*np.cos(FB.ph),4*np.sin(FB.ph*3),0*FB.ph],1),0);k=p[:,1]>1;B=birds(p[k],v[k],(FB.ph+FB.rt*T)[k],4.6,(CB*(.44+1.2*w[:,None])*gain**.5)[k],T);B[:,3:6]=B[:,:3]+(B[:,3:6]-B[:,:3])*gain;return B if gain>.01 else B[:0]
+    g['birdq'],g['birdrow']=birdq4,birdrow4
+    TL,sL,I10,PL,aw=g['TL'],g['sL'],g['I10'],g['PL'],g['aw']
+    def tenlan4(T):
+        """the lanterns on the ten, as in count.py.  they make room sooner, so that none hangs in the nine"""
+        k=np.nonzero(T>TL)[0]
+        if not len(k):k=np.array([0])
+        u=T-TL[k];p=np.stack([PL[k,0]-2+.5*np.sin(u+k),.6+1.75*np.maximum(u,0)**1.32,PL[k,1]+.6*np.cos(u*.8+k)],1);x=np.clip((T-116.9-1.6*sL[k]+.9)/5.6,0,1);x=x*x*x*(x*(x*6-15)+10);B=g['rel'](10,T)[I10[k]]+C0-V(0,3.,-6);p=p*(1-x)[:,None]+B*x[:,None]+np.stack([20*np.sin(np.pi*x)*np.cos(k*2.4),0*x,20*np.sin(np.pi*x)*np.sin(k*2.4)],1);y=np.clip((T-Q0-.86-.8*(sL[k]-.9))/1.65,0,1);y=y*y*(3-2*y);A_=aw[k]+np.stack([6*np.sin(T*.3+k),4*np.sin(T*.4+k*2),0*k],1);p=p*(1-y)[:,None]+A_*y[:,None];b=np.sin(np.pi*y);p[:,0]+=np.sign(aw[k,0])*26*b
+        sh=float(ss(142.6,143.6,T));s_=(1.0+5.0*x*(1-.42*y))*(1-sh)+1e-3;A,U_,d=lanterns(p,1.57+.35*np.sin(k*1.9),s_,(1.+.25*hitk(T))*(1-.55*y)*(1-.9*sh)*np.clip(u/.4,0,1),T,k);return dict(A=A,Ad=d,U=U_,Ud=d)
+    g['tenlan']=tenlan4
+    # ---- the seven is carried by a fountain, not hidden behind a waterfall; the six burns only on its head, so that its belly stays open
+    foot7=CD.NUM[7][:LIVE];foot7=foot7[foot7[:,1]<-47][:,0].mean()
+    def seven4(T):
+        on=ss(129.1,130.,T)*ss(131.9,131.1,T)
+        if on<=0:return np.zeros((0,11))
+        h=np.random.default_rng(77);n=1500;t=CD.NUM[7][:n];o=h.random(n);w=(T*.9+h.random(n))%1;y=lambda w:(C0[1]-50)*np.maximum(w,0)**.75;x=lambda w:foot7+(t[:,0]*1.5+30*(o-.5))*(1-w)**1.6+3*(1-w)*np.sin(w*9+o*6);P_=lambda w:np.stack([x(w),y(w)+.1,np.full(n,C0[2])+t[:,2]],1);w0=np.maximum(w-.05,0);return np.concatenate([P_(w),P_(w0),np.full((n,1),.30),np.tile([[.14,.42,.85]],(n,1))*(on*(1-.75*w)*ss(0,.06,w))[:,None],np.zeros((n,1))],1)
+    def aur64(T):
+        on=float(ss(131.3,132.,T)*ss(133.7,133.0,T))
+        if on<=0:return np.zeros((0,11))
+        p=g['rel'](6,T)[:LIVE];q=CD.NUM[6][:LIVE];p=p[q[:,1]>26][:1300]+C0;n=len(p);k=.0125*on*(1+1.8*math.exp(-max(T-131.95,0)/.2))*(.35+.65*np.sin(p[:,0]*.35+T*3.)**2)*ss(C0[1]+26,C0[1]+50,p[:,1]);h=5+6*np.sin(p[:,0]*.12+T*1.3)**2;o=[]
+        for i,(c,w) in enumerate((((.10,1.,.45),1.),((.20,.75,.70),.75),((.48,.36,1.),.55),((.80,.22,.85),.32))):q=p+np.stack([0*h,h*i*.8,0*h],1);r=p+np.stack([0*h,h*(i+1)*.8,0*h],1);o.append(np.concatenate([q,r,np.full((n,1),1.5),np.array([c])*(w*k)[:,None]*np.ones((n,1)),np.zeros((n,1))],1))
+        return np.concatenate(o)
+    g['seven'],g['aur6']=seven4,aur64
+    # ---- she comes over the four, not behind it, and dives beside the three
+    W4=[(-420,70,-470),(-300,112,-450),(-170,190,-440),(-50,230,-440),(70,222,-440),(170,168,-400),(190,108,-320),(130,72,-250),(40,54,-222),(-50,40,-228),(-128,8,-250),(-170,-50,-275),(-200,-120,-300)];a4_=g['arcs'](W4,7.);at4=[a4_(-250,0),a4_(60,0),a4_(60,1),a4_(-120,1),a4_(-190,1)+4,a4_(-200,1)+16];D4=g['_P']([133.2,135.95,137.2,138.35,139.6,141.],at4)
+    g['w4']=lambda T:g['whale'](T,W4,float(D4(T)),7.,STROKE(T),amp=1.,roll=mix(0,28,ss(135.4,136.8,T)),glow=2.6,wave=mix(-6,18,((T-134)%2.)/2.),lit=1.,mirror=mix(1.,.10,float(ss(136.9,137.4,T)*ss(138.5,138.2,T))),fade=float(ss(133.28,134.05,T)))                    # she comes out of the dark, she is not there from one picture to the next
+    def cam10(T):
+        """the old way up to the four.  for the three the eye goes down only so far that sky stays in the picture, and it is up again when the two arrives"""
+        wob=g['wob'];dn=float(ss(136.4,137.8,T)*ss(140.9,138.5,T));t_=mix(mix(-1.,7.4,ss(113.5,120.5,T)),-3.2,dn);y_=-math.pi/2+math.radians(mix(-1.6,0,ss(112.5,119,T))+.35*wob(T,1.,.8));tl_=math.radians(t_+.28*wob(T,7.,.9));eye=V(0,2.6+.02*wob(T,5.),0);return (eye,eye+100*V(math.cos(y_)*math.cos(tl_),math.sin(tl_),math.sin(y_)*math.cos(tl_)),mix(mix(48,45,ss(114,124,T)),51.,dn),math.radians(.45*wob(T,11.,.7)))
+    g['cam10']=cam10
+    def step_back(T):
+        """the sky directly behind the number goes down to half, and so does its image in the water"""
+        on=.52*float(ss(121.,123.6,T)*ss(143.5,142.9,T));lo=float(ss(136.9,137.7,T)*ss(139.7,139.1,T))
+        def hook(X,cc,un):
+            k=on*(lo if un else 1-lo)
+            if k<=0:return
+            E=np.array([cc.px,cc.py,cc.pz]);d=np.array([0.,-93. if un else 98.,-330.])-E;z=d@np.array([cc.fx,cc.fy,cc.fz]);x0=cc.cx+cc.f*(d@np.array([cc.rx,cc.ry,cc.rz]))/z;y0=cc.cy-cc.f*(d@np.array([cc.ux,cc.uy,cc.uz]))/z;R=cc.f/z;H_,W_=X.shape[:2];a=((np.arange(W_,dtype=np.float32)+.5-x0)/(88*R))**2;b=((np.arange(H_,dtype=np.float32)+.5-y0)/(82*R))**2;X*=(1-k*np.exp(-(a[None]+b[:,None])**2))[...,None].astype(np.float32)
+        return hook
     def counting(T):
         """the sky turns back during the eight, where the stars draw lines anyway: from the seven on it stands as it stands at the very end"""
-        q=old['counting'](T);q.pop('after',None);q.pop('afterU',None);q['wheel']=.45*(1-float(s5(126.2,130.5,T)))
+        q=old['counting'](T);q.pop('after',None);q.pop('afterU',None);q['wheel']=.45*(1-float(s5(126.2,130.5,T)));q['cam']=cam10(T)
         if q.get('trail'):q['trail']=(-q['trail'][0],130)
+        if 121<T<143.5:q['behind']=step_back(T)
         return wet(ten(q,T),T,bodies=False,truck=False)
     new['counting']=counting
+    spl_=g['splash']
+    def splash4(T,t,*a,**k):
+        """what is left of a splash goes out slowly; it used to end between two pictures"""
+        s=spl_(T,t,*a,**k)
+        if 138<t<139 and len(s):s[:,7:10]*=1-float(ss(141.4,142.8,T))
+        return s
+    g['splash']=splash4
     if WH and hasattr(WH,'pair'):
         over=new.get('overhead',old['overhead'])
         def overhead(T):
@@ -239,15 +347,17 @@ def changeover(film,g):
             q=over(T);pts,d,scale,stroke,k=last_;q['whales']=list(q['whales'])+[WH.pair(T,pts,d,scale,stroke,up=-3.75,back=.9,**k)[1]];return q
         overhead.__name__='overhead';new['overhead']=overhead
     for n in('overhead','lean','wall'):new[n]=seen(new.get(n,old[n]))
+    # her dive.   the old way down leaned back past the vertical: there left and right changed places and her flippers snapped over within three pictures.   this one never quite turns back, and still meets the water at 107.97
+    g['UP']=[(-70,34,-70),(-48,45,-70),(-28,60,-70),(-12,77,-70),(1,87.5,-70),(10,84.5,-70),(14.6,66,-70),(16.4,36,-70),(17.3,4,-70),(17.9,-40,-70),(18.3,-90,-70)];g['UDS']=g['_P']([103.5,105.,105.9,106.5,107.0,107.45,107.75,107.97,108.3,109.2],[22.,33.5,40.7,45.6,51.4,61.4,73.2,86.4,103.2,119.2])
     # ================================================= 11  midnight, and what comes after the last note
-    new['midnight']=midnight_(g,old['midnight'],hitk,film);A=[]
+    new['midnight']=midnight_(g,new['counting'],hitk,film);A=[]
     for a,b,f,w in film.acts:n=f.__name__;A.append((a,END if n=='midnight' else b,new.get(n,f),NW.get(n,w)))
     for a,b,f,w in A:
         if f.__name__=='<lambda>':f.__name__='visit'
     film.acts=A
     return film
 # ================================================= after the last note: every note of the little tune sends a part of 2027 up, and each spark finds the place of a star
-SONG=[160.14,160.30,160.46,160.94,161.15,161.45,161.64,161.80,161.94,162.14,162.30,162.44,162.64]   # the tune, note by note (eight_bit_evasion.json); on the first of them the first figure lets go, on the last one the seven
+SONG=[160.14,160.30,160.46,160.94,161.15,161.45,161.64,161.80,161.94,162.14,162.30,162.44,162.64]   # the tune, note by note (eight_bit_evasion.json); on the first of them the feet of the four figures let go, on the last one their heads
 FAR=V(-11.,0,-23);EYE=V(0,2.6,0);LAMP0=V(-11.8,.012,-25.6)                                          # where the family stands; the eye of STILL; where the last lantern waits, dark, in front of their feet
 class Sky:
     """the real stars of STILL, the ones that can be seen best"""
@@ -259,8 +369,8 @@ def last_lamp(T,first):
     """the last lantern.  it takes light on the last note, rises in front of them, and flies on until it is a star -> place, size on the way, how much of it is still paper"""
     u=max(T-LAST,0.);p=LAMP0+V(.10*math.sin(u*.8)*min(u,1),.50*u**1.5/(1+.05*u),0);w=float(s5(163.4,170.4,T));d0=unit(p-EYE);d=unit(d0*(1-w)+first*w);R0=np.linalg.norm(p-EYE);R=R0*math.exp(float(ss(164.4,171.2,T))**1.4*math.log(520./R0));return EYE+d*R,1-float(ss(169.6,170.9,T))
 def watching(T,lc,up,look):
-    """from the stroke of midnight on: five dark shapes from behind.  they cheer, they watch; when the last lantern is a star the night takes them in"""
-    f=1-float(ss(168.1,170.4,T))
+    """midnight itself belongs to the sky.   the light of 2027 shows that they have been standing there: five dark shapes from behind.  they cheer, they watch; when the last lantern is a star the night takes them in"""
+    f=float(ss(155.0,156.1,T))*(1-float(ss(168.1,170.4,T)))
     if not FAM or f<=0:return []
     lc=np.asarray(lc,float);lc=lc/(1+(max(lc.max(),1e-6)/.055)**2)**.5;a=float(ss(161.6,163.6,T));B=FAM.family(T,FAR,0.,_watch(up,look,a),.3,key=(0.,.34,-.94,*(np.asarray(lc,float)*.85)),lod=1,amb=.30,bl=3.)
     for b in shapes(B,.27):b['fade']=f
@@ -274,7 +384,7 @@ def _watch(up,look,a):
         return o
     return acts
 # ================================================= midnight
-def midnight_(g,oldmid,hitk,film):
+def midnight_(g,before,hitk,film):
     CD,FB,CB,count_q,curtain_,PFX,CDS=g['CD'],g['FB'],g['CB'],g['count_q'],g['curtain'],g['PFX'],g['CDS'];C0,U1,U2,U3,LIVE=CD.C0,CD.U1,CD.U2,CD.U3,CD.LIVE
     few=np.nonzero(FB.k<.12)[0];K_,W_,O_,PH_,RT_=FB.k[few],FB.w[few],FB.o[few],FB.ph[few],FB.rt[few];gb=np.random.default_rng(44);warmb=np.array([[.40,.215,.070]])*(.7+.9*gb.random(len(few))[:,None])
     _m=[];_g=np.random.default_rng(23);airy=_g.normal(0,1,(len(U1),3))*np.where(_g.random(len(U1))<.45,11.*_g.random(len(U1))**1.4+1.4,1.1)[:,None]                       # the wheel is made of sparks, not of rope: nearly half of them stray from it
@@ -284,12 +394,12 @@ def midnight_(g,oldmid,hitk,film):
             H_=CD.HUSH;CD.HUSH=99.
             try:P0=CD.sparks(16.1)[0]
             finally:CD.HUSH=H_
-            K=Sky(film);x=P0[:,0];lim=np.quantile(x[:LIVE],np.linspace(0,1,len(SONG)+1)[1:-1]);band=np.searchsorted(lim,x);up=np.nonzero(U1<.5)[0];rg=np.random.default_rng(31);n=len(K.d);ch=rg.permutation(up)[:n];col=np.array_split(ch[np.argsort(x[ch])],46);sc=np.array_split(np.argsort(K.x),46);st=np.full(len(x),-1)
+            K=Sky(film);x=P0[:,0];h=P0[:,1]+np.random.default_rng(13).normal(0,3.2,len(x));lim=np.quantile(h[:LIVE],np.linspace(0,1,len(SONG)+1)[1:-1]);band=np.searchsorted(lim,h);up=np.nonzero(U1<.5)[0];rg=np.random.default_rng(31);n=len(K.d);ch=rg.permutation(up)[:n];col=np.array_split(ch[np.argsort(x[ch])],46);sc=np.array_split(np.argsort(K.x),46);st=np.full(len(x),-1)
             for a,b in zip(col,sc):a=a[np.argsort(P0[a,1])];b=b[np.argsort(K.y[b])];st[a]=b
             _m[:]=[K,np.array(SONG)[band]-Z+.09*U3,st]
         return _m
     def sparks(r):
-        """as before until the tune.  then, note by note from left to right: half of them sink and glow down to the water, half of them rise, and 2300 of those become the stars of the first night.  -> place, colour, light, how large"""
+        """as before until the tune.  then, note by note from below, all four figures at once: half of them sink and glow down to the water, half of them rise, and 2300 of those become the stars of the first night.  -> place, colour, light, how large"""
         one=np.ones(len(U1))
         if r<CD.HUSH:p,c,l=CD.sparks(r);return p+airy*float(ss(1.2,3.4,r)*ss(9.6,7.8,r)),c,l,one
         H_=CD.HUSH;CD.HUSH=99.
@@ -305,7 +415,7 @@ def midnight_(g,oldmid,hitk,film):
         def at(t):
             q=t-Z;v_=min(max((q-14.)/6.,0),1);a=K_*TAU+(Z*.50+.42*(q-.62*(6*(v_**3-v_**4/2)+max(q-20.,0))))*W_;R=60+150*float(ss(0,1.6,q))+22*O_[:,0]*2+150*float(ss(16,26,q));x=R*np.cos(a);z=C0[2]+R*.62*np.sin(a);y=mix(100,118,ss(0,2,q))+34*O_[:,1]*1.6+18*np.sin(a*2+t*.5)+22*float(ss(8.3,11.5,q))
             n_=float(s5(9.6,12.0,q));k=-z/330.;X=x/k;low=2.6+k*(100+92/(1+(X/178.)**6)-2.6)+k*26*(1+O_[:,1])+k*7*np.sin(a*3+t*.4);y=y*(1-n_)+low*n_+190*float(ss(16,27,q))**1.3;return np.stack([x,y,z],1)
-        p=at(T);v=(p-at(T-.05))/.05;col=(CB[few]*.16+warmb*.30+np.array([[.016,.010,.030]]))*(e*(1+.30*hitk(T))*(1-float(ss(9.4,11.2,r))));return birds(p,v,PH_+RT_*T,3.9,col,T)
+        p=at(T);v=(p-at(T-.05))/.05;col=(CB[few]*.16+warmb*.30+np.array([[.016,.010,.030]]))*(e*(1+.30*hitk(T))*(1-float(ss(9.4,11.2,r))));B=birds(p,v,PH_+RT_*T,3.9,col,T);B[:,3:6]=B[:,:3]+(B[:,3:6]-B[:,:3])*float(ss(.08,.75,r));return B if r>.09 else B[:0]
     n=260;g_=np.random.default_rng(9);lx=g_.uniform(-95,95,n);lz=-g_.uniform(28,170,n);lt=np.concatenate([g_.uniform(.8,6.,130),g_.uniform(8.6,16.,130)]);ly=g_.uniform(0,TAU,n);OUT_=np.random.default_rng(19).uniform(18.6,23.6,n)
     def lamps_(r,T,e):
         k=np.nonzero(r>lt)[0]
@@ -318,10 +428,11 @@ def midnight_(g,oldmid,hitk,film):
     pf_=g['levi'].Path(g['world2whale'](WF,SC));dx=lambda x0:float(np.interp(x0,pf_.C[:,0]*SC,pf_.L));DF=g['_P']([154.4,155.70,156.2,157.0,158.0,158.9,159.9,161.2],[dx(-320)-6,dx(-252),dx(-206),dx(-90),dx(90),dx(216),dx(256)+4,dx(300)+18])
     def leap(T,e):return g['whale'](T,WF,float(DF(T)),SC,g['STROKE'](T)+1.,amp=1.,roll=-24,wave=mix(-6,18,ss(155.9,157.6,T)),blaze=1.,glow=2.6*1.45*e,lit=.50*e,hue=(.62,.52,1.15,1.15,1.30,1.9))
     def midnight(T):
-        r=T-Z;p,c,l,one=sparks(r+1e-3);p0=sparks(max(r-1/60,1e-3))[0];kick=math.exp(-r/.5);am=(1+1.6*kick+.8*math.exp(-abs(r-12.2)/.5)*(r>12.))*(1-float(ss(16,20,r)));expo=eye_(r);wide=(6.4/expo);e=wide**.78
+        if T<Z:return before(T)                                                                      # the picture in which the stroke falls still belongs to the waiting star
+        r=T-Z;p,c,l,one=sparks(r+1e-3);p0=sparks(max(r-1/60,1e-3))[0];kick=math.exp(-r/.5)*float(ss(0,.22,r));am=(1+1.6*kick+.8*math.exp(-max(r-12.2,0)/.5)*float(ss(11.75,12.2,r)))*(1-float(ss(16,20,r)));expo=eye_(r);wide=(6.4/expo);e=wide**.78
         ex=[birds_(r,T,e)] if r<11.2 else [];wh=[]
         if 154.6<T<161.1:
-            wh=[leap(T,e)];ex+=[splash(T,155.82,V(-250,0,-306),4200,56,51,(.62,.62,.95),.0,6.,.36,.25),splash(T,158.95,V(223,0,-306),4600,50,52,(.66,.62,.90),.0,6.5,.36,.25)]
+            wh=[leap(T,e)];ex+=[splash(T,155.82,V(-250,0,-306),4200,56,51,(.62,.62,.95),.0,6.,.36,.25),splash(T,158.95,V(223,0,-306),4600,50,52,(.66,.62,.90),.0,6.5,.36,.25)];ex[-1][:,7:10]*=1-float(ss(160.1,161.05,T))
         lm_=[]
         if not FI:F_,lp=CD.fires(r);F_=F_[F_[:,1]>.05].copy();F_[:,6]*=.72;F_[:,7:10]*=.5;ex.append(F_);lm_=[[q[0],q[1],q[2],*(V(*q[3:])*1.1e4)] for q in lp]      # the old fire
         A=lamps_(r,T,e**1.1)
@@ -332,14 +443,17 @@ def midnight_(g,oldmid,hitk,film):
         fine_=1-.34*float(ss(.7,1.7,r)*ss(4.6,3.2,r))                                                  # while the burst gathers into the wheel its sparks are finer: two bright things at once are one too many
         ab=((l*(.9+1.2*math.exp(-r/.8)))>.004)&(p[:,1]>.05);q['parts'][:int(ab.sum()),6]*=fine_*one[ab]
         lv=(c*l[:,None]).mean(0)
+        if q.get('lights') is not None and len(q['lights']):L_=np.array(q['lights'],float);L_[0,3:]*=1-np.array([.10,.34,.56])*math.exp(-r/.45);q['lights']=L_                # the first light on the water is gold, not grey
         if FI:q=fire4.into(q,r)
         lc=lv*1.4
         for a in np.asarray(q.get('lights') if q.get('lights') is not None else [],float).reshape(-1,6)[1:]:d=np.linalg.norm(a[:3]-FAR);lc=lc+a[3:]/2.6e4*(330./max(d,60.))**2*.6
         LP,paper=last_lamp(T,places()[0].first) if T>161 else (LAMP0,1.)                              # the last lantern of the year waits in front of them with no more than an ember, and takes its light on the last note
+        if T<157.5:u=r;lamp(q,float_(0,T),1.57-.45*math.atan(ROW[0,0]/ROW[0,1])+.22*math.sin(T*.23),1.3*(1-float(ss(155.8,157.4,T))),(1.05+1.7*math.exp(-u/.3))*(.3+.7*e),T,1,364)      # the lantern of the one lets go of the water at midnight
+        if r<3.2:q['parts']=np.concatenate([np.asarray(q['parts'],float).reshape(-1,11),ring_glow(*ROW[0],Z,T,(.34,.20,.075),90,1.5)])
         near_=float(ss(LAST,LAST+.5,T)*ss(167.,164.6,T));q['bodies']=watching(T,np.maximum(lc*.048,.012).astype(np.float32),up,LP+V(0,.5,0))
         if q['bodies']:q=wet(q,T,lanterns=False,truck=False)
-        if T>158.5:
-            u=T-LAST;em=.20*float(ss(159.4,160.4,T));fire=em if u<0 else em+(1.05+2.2*math.exp(-u/.30))*float(ss(0,.10,u));s_=1.35*float(ss(159.4,161.2,T))
+        if T>161.7:                                                                                  # a glimmer on the water before their feet, for no longer than a breath; on the last note it opens and is a lantern: never a dark spot
+            u=T-LAST;em=.85*float(ss(161.7,162.3,T));fire=em if u<0 else em+(1.05-em+2.2*math.exp(-u/.30))*float(ss(0,.10,u));s_=1.35*(.24*float(ss(161.75,162.4,T))+.76*float(s5(162.34,163.25,T)))
             if paper>0:lamp(q,LP,1.57-.17+.20*math.sin(T*.4),s_*(.35+.65*paper) if u>0 else s_,fire*(.4+.6*paper),T,7,365)                             # its moon is that of 1 January 2027
             if u>0:
                 a=1-paper;R_=np.linalg.norm(LP-EYE);tw=1+.10*math.sin(T*2.6)

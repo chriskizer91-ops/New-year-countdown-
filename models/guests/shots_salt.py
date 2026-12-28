@@ -16,19 +16,23 @@ def hill(T):
     return G.into(q,g,*fr)
 @act(140.19,144.19)
 def hand16(T):
-    """the oldest and the smallest: a hand on her nose, and the word lights up under it"""
-    c=cam(16,T);t_=[(x['t'],x['colour'],x['strength']) for x in W_.cues(16,'sing')];li=np.zeros(3);H_=A3(.50,.93,-.10)
+    """the oldest and the smallest, nose to nose: what it sings lights up in her skin.  (in the film it lays a foot on her: part3/frogs.py)"""
+    c=((-1.5,1.25,6.4),(1.35,1.10,-.2),42);t_=[(x['t'],x['colour'],x['strength']) for x in W_.cues(16,'sing')];li=np.zeros(3);H_=A3(.50,.93,-.10)
     for t,col,s_ in t_:u=T-t;li=li+np.array(W_.RGB[col])*(min(1.,s_+.35)*(ss(-.05,.06,u)*math.exp(-max(u,0)/.42)))
-    g=G.salt_at(T,(2.9,.84,-.35),math.pi/2,8.,parts=('head',),under=0.,wake=.35,open_=1-ss(142.6,143.86,T),smile=ss(142.4,143.86,T),notes=[],neck=(4.6,-3.2,-1.),gaze=(.2,1.05,2.0),cam=c[0],lamp=(-1.6,2.6,3.),key=(-.45,.40,.80,.10,.068,.054),wet=.0,calm=.93,touch=[(*H_,.20,li)])
+    g=G.salt_at(T,(2.9,.84,-.35),math.pi/2,8.,parts=('head',),under=0.,wake=.35,open_=1-ss(142.6,143.86,T),smile=ss(142.4,143.86,T),notes=[],neck=(4.6,-3.2,-1.),gaze=(.2,1.05,2.0),cam=c[0],lamp=(-1.6,2.6,3.),key=(-.45,.40,.80,.10,.068,.054),wet=.0,calm=.93,touch=[(*H_,.24,li*.45)])
     if 16 not in SPOTS:SPOTS[16]=G.spot(g,H_)
     P_,N_=G.on_skin(g,SPOTS[16])
-    F=field(46,((-30,30),(2.2,18),(-60,-12)),12,T,.12,.8,near=[(-1.55,1.62,-1.9,.42),(-.95,.30,.55,.34)]);q=dict(cam=c,focus=3.7,K=18.,expo=6.6,amp=.0010,deep=MURK,**F)
-    q['bodies']=fam().family(T,only=['smallest'],at={'smallest':((.135,0,-.13),math.pi/2)},acts={'smallest':[('look',.8,(1.6,1.30,.35)),('touch',1.,dict(at=P_,normal=N_)),('smile',1.)]},wind=.1,key=(.2,.35,.8,.20,.12,.07));q['lights']=list(q.get('lights',[]))+[(H_[0]-.06,H_[1]+.02,H_[2]+.10,*(li*.011))];return G.into(q,g)
+    F=field(46,((-30,30),(2.2,18),(-60,-12)),12,T,.12,.8,near=[(-1.55,1.62,-1.9,.42),(-.95,.30,.55,.34)]);q=dict(cam=c,focus=6.3,K=9.,expo=6.6,amp=.0010,deep=MURK,**F)
+    sg=[t for t,_,_ in t_];g2=G.frog(T,(P_[0]-.80,0,P_[2]+.35),1.15,.80,W_.KIND['blue'],sg,gaze=g['eyes'][0],glow=.4,halo=.3,cam=c[0],lamp=(-1.6,2.6,3.))
+    q['lights']=list(q.get('lights',[]))+[(H_[0]-.06,H_[1]+.02,H_[2]+.10,*(li*.011))];return G.into(q,g,g2)
 @act(240,250)
 def old(T):
-    """a portrait: she looks at us, and smiles"""
-    t=T-240;c=((-2.6,2.6,13.5),(.2,3.1,0),36);g=G.salt_at(T,(1.4,2.9,-2.2),math.pi+.30,13.,head_up=.05,parts=('head',),under=0.,wake=.4,open_=1.,smile=.8,notes=[],neck=(1.2,-4.6,-12.),gaze=(-2.6,2.4,13.),cam=c[0],lamp=(-6.,5.,6.),key=(-.60,.35,.70,.13,.088,.070),wet=.2,breath=0.)
-    q=dict(cam=c,focus=13.,K=7.,expo=6.6,amp=.0011,deep=MURK,**field(60,((-40,40),(2,24),(-90,-14)),12,T,.12,near=[(-5.6,3.4,-1.5),(6.4,5.2,-7.),(-7.8,6.2,-9.)]));q['bodies']=fam().family(T,only=['smallest'],at={'smallest':((-1.9,0,2.6),math.pi*.86)},acts={'smallest':[('look',.9,(.6,2.6,1.)),('smile',1.)]},key=(-.5,.35,.7,.16,.10,.066));return G.into(q,g)
+    """a portrait: the oldest looks at us and smiles, and the smallest sits between her eyes"""
+    c=((-2.8,2.5,11.4),(-.1,2.95,0),36);lid=1-.9*math.exp(-((T-243.2)/.16)**2)
+    g=G.salt_at(T,(1.5,2.55,-2.2),math.pi-.92,13.,head_up=.05,parts=('head',),under=0.,wake=.50,open_=.92*lid,smile=.9,notes=[],neck=(4.2,-4.6,-10.),gaze=(-3.0,2.3,12.),cam=c[0],lamp=(-6.,5.,6.),key=(-.60,.35,.70,.13,.088,.070),wet=.25,breath=.5-.5*math.cos((T-240)*TAU/6.),lit=[(230.,18,(1.,.52,.14),.40,True)])
+    if 240 not in SPOTS:SPOTS[240]=G.spot(g,g['head']+g['turn']@A3(0,.50,.62)*g['hs'],.25)
+    P_,N_=G.on_skin(g,SPOTS[240]);q=dict(cam=c,focus=12.4,K=7.,expo=6.6,amp=.0011,deep=MURK,**field(60,((-40,40),(2,24),(-90,-14)),12,T,.12,near=[(-5.6,3.4,-1.5),(6.4,5.2,-7.),(-7.8,6.2,-9.)]))
+    return G.into(q,g,G.frog(T,P_-N_*.02,math.atan2(c[0][0]-P_[0],c[0][2]-P_[2]),.62,W_.KIND['blue'],[243.6],up=N_,seat=1.6,glow=.45,halo=.4,gaze=c[0],cam=c[0],lamp=(-6.,5.,6.),rings=[]))
 PLACE13=((0,-12,-3),-.35,30.)
 def village(T,k=1.):
     '''lanterns that the family has set down on the water round themselves'''

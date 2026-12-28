@@ -296,18 +296,18 @@
   "from": 88.19,
   "to": 96.18,
   "title": "And her other half",
-  "see": "From far off, at the water: the umbrella above, the umbrella below, one great lantern of glass, and five small dark figures in the middle of it, with their backs to us. Then something far away calls. All heads turn. Nobody comes.",
+  "see": "From far off, at the water: the umbrella above, the umbrella below, one great lantern of glass, and five small dark figures in the middle of it, with their backs to us. The umbrella turns slowly, like a roundabout, and her petals play the tune: every tone lights the petals of its colour, first above, and half a beat later in the mirror. Then something far away calls. All heads turn. Nobody comes.",
   "camera": {"text": "Almost at the water, sinks from 1.8 m to 45 cm until both halves are equal.", "keys": [[88.19, [0.0, 1.8, 17.0], [0.0, 6.0, -46.0], 74.0], [96.18, [0.0, 0.45, 16.0], [0.0, 3.0, -46.0], 74.0]], "hand": 0.4, "join": "cut", "focus": 40, "K": 4},
   "cues": [
-   {"t": 88.19, "sound": "kick", "strength": 1.06, "id": "whole", "what": "above and below, whole"},
+   {"t": 88.19, "sound": "kick", "strength": 1.06, "id": "whole", "what": "above and below, whole, all petals at once; from here every tone lights the petals of its colour, and the mirror answers .25 s later"},
    {"t": 90.16, "to": 90.9, "sound": "swell", "strength": 0.48, "id": "voice", "what": "a long tone from far out: the mirror bends, slowly, from the horizon to us. She has called"},
    {"t": 90.52, "sound": "tick", "strength": 1.06, "id": "voice", "what": "the middle of the call: a ring as wide as the picture"},
    {"t": 91.36, "sound": "clap", "strength": 0.97, "id": "turn", "what": "the five dark heads begin to turn a little, towards the call"},
    {"t": 93.35, "sound": "note", "strength": 0.83, "id": "turn", "what": "all look to the horizon"},
    {"t": 95.67, "sound": "note", "strength": 0.9, "id": "blue", "what": "the small blue one answers, one ring"},
-   {"t": 95.85, "sound": "clap", "strength": 1.09, "id": "all", "what": "all seven answer"}
+   {"t": 95.85, "sound": "clap", "strength": 1.09, "id": "all", "what": "all seven answer, and all petals"}
   ],
-  "uses": ["models/guests: umbrella at (0,26,-46) R 27, r0 .62", "models/family, light detail", "the voice"],
+  "uses": ["models/guests: umbrella at (0,23.3,-46) R 25, turned by hand, her petals drawn twice, above and in the mirror", "models/family, light detail", "the voice"],
   "people": {"where": [-0.2, 0, 2.0]}
  },
  {
@@ -352,7 +352,7 @@
   "from": 104.18,
   "to": 112.17,
   "title": "A light to hold",
-  "see": "The smallest sits alone on the water. Seven small lights come down one thread of the umbrella, one for each tone, and six lie down round it. It looks from one to the next. The last one hangs before its nose. It swallows it. And is lit from inside, in all colours, one after another. Then it sings, and out comes one white light that runs up the thread, the six others after it. The smallest turns away in one hop, looks after them, and far above the whole great umbrella lights up, once.",
+  "see": "The smallest sits alone on the water. Seven small lights come down one thread of the umbrella, one for each tone, and six lie down round it. It looks from one to the next. The last one hangs before its mouth. It swallows it, and is lit from inside. Then the six others jump after it, one on every tone, in a bow from the water into its mouth, and each time the frog takes that colour. It holds them all in its cheeks. Then it sings, and out comes one white light that runs up the thread. The smallest turns away in one hop, looks after it, and far above the whole great umbrella lights up, once.",
   "camera": {"text": "A forearm away, nearly still, until 108. Then it leans back and opens, until the frog is small and the umbrella stands over it.", "keys": [[104.18, [0.66, 0.165, 1.06], [0.07, 0.15, 0.08], 32.0], [106.7, [0.6, 0.155, 0.93], [0.075, 0.14, 0.09], 32.0], [108.1, [0.57, 0.145, 0.9], [0.07, 0.15, 0.08], 33.0], [109.95, [0.5, 0.075, 0.83], [-0.02, 0.56, -0.08], 64.0], [111.3, [0.5, 0.072, 0.82], [-0.02, 0.57, -0.08], 64.0], [112.17, [0.51, 0.075, 0.84], [-0.02, 0.55, -0.08], 64.0]], "hand": 0.35, "join": "cut", "focus": "on the frog", "K": "26, 5 from 109.6"},
   "cues": [
    {"t": 104.35, "sound": "note", "strength": 1.16, "id": "sing", "nr": 1, "of": 7, "what": "a small light comes down the thread and lies down on the water, a ring in its colour: green, rose, blue, blue, teal, teal. The seventh, violet, stays before its nose", "colour": "green", "heard": "rose"},
@@ -362,8 +362,8 @@
    {"t": 105.66, "sound": "note", "strength": 0.97, "id": "sing", "nr": 5, "of": 7, "what": "a small light comes down the thread and lies down on the water, a ring in its colour: green, rose, blue, blue, teal, teal. The seventh, violet, stays before its nose", "colour": "teal", "heard": "violet"},
    {"t": 105.85, "sound": "note", "strength": 1.09, "id": "sing", "nr": 6, "of": 7, "what": "a small light comes down the thread and lies down on the water, a ring in its colour: green, rose, blue, blue, teal, teal. The seventh, violet, stays before its nose", "colour": "teal", "heard": "teal"},
    {"t": 106.16, "sound": "note", "strength": 1.02, "id": "sing", "nr": 7, "of": 7, "what": "a small light comes down the thread and lies down on the water, a ring in its colour: green, rose, blue, blue, teal, teal. The seventh, violet, stays before its nose", "colour": "violet", "heard": "blue"},
-   {"t": 106.51, "sound": "note", "strength": 1.04, "id": "close", "what": "it swallows the last one. Its eyes close. From here it is lit from inside: violet, blue, teal, green, orange, red, rose"},
-   {"t": 108.17, "sound": "kick", "strength": 1.32, "id": "open", "what": "it sings: all colours come out as one white light and run up the thread, the others after it. At 109.85 it lands turned away from us, looking up"},
+   {"t": 106.51, "sound": "note", "strength": 1.04, "id": "close", "what": "it swallows the last one, violet, and is lit from inside; the six others jump after it on 106.85, 107.01, .16, .35, .51, .84, and it takes the colour of each"},
+   {"t": 108.17, "sound": "kick", "strength": 1.32, "id": "open", "what": "it sings: all colours come out as one white light that runs up the thread"},
    {"t": 110.17, "sound": "kick", "strength": 1.24, "id": "answer", "what": "the umbrella above lights up once, whole, every petal in its colour, and all the water with it. Dark by 112.17"}
   ],
   "uses": ["frogs.py: gaze, swallow, light inside (inner), a hop that turns it round", "one thread with small lights", "models/guests: umbrella 40 m behind, R 19"],
@@ -426,8 +426,8 @@
   "see": "Five small dark figures with their backs to us, and before them a hill comes up out of the sea, wet, slow. The seven frogs sit on it like lamps along a road. A crack opens in the hill, wide as a door: an eye. It looks up to the little ones on her brow, then down to the five. She breathes out, and all lanterns swing.",
   "camera": {"text": "Low, far behind the five, hardly moves. Half of the picture is sky.", "keys": [[124.18, [-0.8, 1.6, 8.5], [2.2, 3.0, -12.0], 50.0], [132.19, [0.2, 1.5, 7.6], [2.6, 3.6, -12.0], 50.0]], "hand": 0.5, "join": "cut", "focus": "12 to 20", "K": 8},
   "cues": [
-   {"t": 124.18, "sound": "kick", "strength": 1.3, "id": "rise", "nr": 1, "of": 2, "what": "the hill rises (it begins at 124.18 and is up at 128), water runs off"},
-   {"t": 124.52, "sound": "kick", "strength": 1.16, "id": "rise", "nr": 2, "of": 2, "what": "the hill rises (it begins at 124.18 and is up at 128), water runs off"},
+   {"t": 124.18, "sound": "kick", "strength": 1.3, "id": "rise", "nr": 1, "of": 2, "what": "her brow breaks through on 124.52; she rises slowly and is up at 130, the line where she stands in the water shines, water runs down over her in bright beads"},
+   {"t": 124.52, "sound": "kick", "strength": 1.16, "id": "rise", "nr": 2, "of": 2, "what": "her brow breaks through on 124.52; she rises slowly and is up at 130, the line where she stands in the water shines, water runs down over her in bright beads"},
    {"t": 125.16, "sound": "note", "strength": 0.7, "id": "look", "what": "the five look up at it"},
    {"t": 126.02, "sound": "kick", "strength": 1.48, "id": "lamp", "nr": 1, "of": 7, "what": "seven drums, seven frogs light up on the hill: red, orange, violet, green, teal, rose, blue; each colour runs once through the lines of her skin", "colour": "red", "heard": null},
    {"t": 126.18, "sound": "kick", "strength": 1.43, "id": "lamp", "nr": 2, "of": 7, "what": "seven drums, seven frogs light up on the hill: red, orange, violet, green, teal, rose, blue; each colour runs once through the lines of her skin", "colour": "orange", "heard": null},
@@ -441,7 +441,7 @@
    {"t": 129.69, "sound": "kick", "strength": 1.25, "id": "finds", "what": "it finds the five"},
    {"t": 130.87, "sound": "kick", "strength": 1.69, "id": "breath", "what": "she breathes out: her breath rolls over the five, scarves blow back, the lanterns swing"}
   ],
-  "uses": ["models/guests: salt head at (5.4,2.9,-12.5) yaw pi-.90 size 19 (look.salt_at), open_, y rising from -3 m", "new: seats for the frogs on the moving head", "models/family: up, point, wind by hand"],
+  "uses": ["models/guests: salt head at (5.4,2.55,-12.5) yaw pi-.90 size 19 (salt_at), rising from -4.35 m, open_", "water running down 170 ways over her skin", "seats for the frogs on the moving head", "models/family: up, point, wind by hand"],
   "people": {"where": [-0.9, 0, -6.4], "note": "from behind, dark, an eighth of the picture high"}
  },
  {
@@ -465,18 +465,18 @@
   "from": 140.19,
   "to": 144.19,
   "title": "The oldest and the smallest",
-  "see": "Suddenly quiet. The smallest sits before the great golden eye and lays one small foot on the tip of her nose. Under it the colours of the word light up, and it wears each of them itself. The old eye closes. She smiles.",
-  "camera": {"text": "Close, no movement of the hand, comes 16 cm closer.", "keys": [[140.19, [0.22, 0.26, 1.62], [0.42, 0.26, -0.1], 36.0], [144.19, [0.25, 0.25, 1.46], [0.46, 0.255, -0.1], 36.0]], "hand": 0, "join": "cut", "focus": "on the frog", "K": 17},
+  "see": "Suddenly quiet. The smallest sits before the great golden eye and lays one small foot on the tip of her nose. Her eye comes down from the sky to it. Every colour of the word sets out from under the foot and runs through her skin and her golden lines, and the smallest wears each of them itself. The old eye closes, and so does the small one. She smiles.",
+  "camera": {"text": "Close, no movement of the hand, comes 32 cm closer. The foot lies on the edge of her nose as the lens sees it, so that nobody has to guess whether it touches.", "keys": [[140.19, [0.13, 0.25, 1.62], [0.35, 0.25, -0.1], 36.0], [144.19, [0.16, 0.225, 1.3], [0.385, 0.225, -0.1], 36.0]], "hand": 0, "join": "cut", "focus": "on the frog", "K": 17},
   "cues": [
    {"t": 140.19, "sound": "kick", "strength": 1.37, "id": "quiet", "what": "all lights sink"},
-   {"t": 140.69, "sound": "note", "strength": 0.58, "id": "sing", "nr": 1, "of": 7, "what": "a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose", "colour": "rose", "heard": "rose"},
-   {"t": 140.87, "sound": "note", "strength": 0.54, "id": "sing", "nr": 2, "of": 7, "what": "a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose", "colour": "red", "heard": "red"},
-   {"t": 141.03, "sound": "note", "strength": 0.48, "id": "sing", "nr": 3, "of": 7, "what": "a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose", "colour": "green", "heard": "green"},
-   {"t": 141.68, "sound": "note", "strength": 0.57, "id": "sing", "nr": 4, "of": 7, "what": "a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose", "colour": "blue", "heard": "blue"},
-   {"t": 142.18, "sound": "note", "strength": 0.74, "id": "sing", "nr": 5, "of": 7, "what": "a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose", "colour": "violet", "heard": "violet"},
-   {"t": 142.69, "sound": "note", "strength": 0.57, "id": "sing", "nr": 6, "of": 7, "what": "a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose", "colour": "teal", "heard": "teal"},
-   {"t": 142.87, "sound": "note", "strength": 0.52, "id": "sing", "nr": 7, "of": 7, "what": "a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose", "colour": "rose", "heard": "rose"},
-   {"t": 143.86, "sound": "note", "strength": 1.13, "id": "lid", "what": "the lid is closed. She smiles, as far as turtles can"}
+   {"t": 140.69, "sound": "note", "strength": 0.58, "id": "sing", "nr": 1, "of": 7, "what": "a soft wave of light sets out under the small foot and runs through her skin and her golden lines, and the frog wears the colour too: rose, red, green, blue, violet, teal, rose", "colour": "rose", "heard": "rose"},
+   {"t": 140.87, "sound": "note", "strength": 0.54, "id": "sing", "nr": 2, "of": 7, "what": "a soft wave of light sets out under the small foot and runs through her skin and her golden lines, and the frog wears the colour too: rose, red, green, blue, violet, teal, rose", "colour": "red", "heard": "red"},
+   {"t": 141.03, "sound": "note", "strength": 0.48, "id": "sing", "nr": 3, "of": 7, "what": "a soft wave of light sets out under the small foot and runs through her skin and her golden lines, and the frog wears the colour too: rose, red, green, blue, violet, teal, rose", "colour": "green", "heard": "green"},
+   {"t": 141.68, "sound": "note", "strength": 0.57, "id": "sing", "nr": 4, "of": 7, "what": "a soft wave of light sets out under the small foot and runs through her skin and her golden lines, and the frog wears the colour too: rose, red, green, blue, violet, teal, rose", "colour": "blue", "heard": "blue"},
+   {"t": 142.18, "sound": "note", "strength": 0.74, "id": "sing", "nr": 5, "of": 7, "what": "a soft wave of light sets out under the small foot and runs through her skin and her golden lines, and the frog wears the colour too: rose, red, green, blue, violet, teal, rose", "colour": "violet", "heard": "violet"},
+   {"t": 142.69, "sound": "note", "strength": 0.57, "id": "sing", "nr": 6, "of": 7, "what": "a soft wave of light sets out under the small foot and runs through her skin and her golden lines, and the frog wears the colour too: rose, red, green, blue, violet, teal, rose", "colour": "teal", "heard": "teal"},
+   {"t": 142.87, "sound": "note", "strength": 0.52, "id": "sing", "nr": 7, "of": 7, "what": "a soft wave of light sets out under the small foot and runs through her skin and her golden lines, and the frog wears the colour too: rose, red, green, blue, violet, teal, rose", "colour": "rose", "heard": "rose"},
+   {"t": 143.86, "sound": "note", "strength": 1.13, "id": "lid", "what": "the lid is closed, and the smallest closes its eyes too. She smiles, as far as turtles can"}
   ],
   "uses": ["models/guests: salt, only the head, close", "frogs.py: a foot that lies on something (hand)", "models/guests: spot and on_skin"],
   "salt": "head at (1.17,.195,-.36), looking left, size 3.35 only for this shot: the eye is as wide as the frog is long. open_ .8 to 0",
@@ -486,8 +486,8 @@
   "from": 144.19,
   "to": 152.2,
   "title": "Everybody, once",
-  "see": "One single time we see all of it at once: the umbrella above, the old one below, the frogs, the crane, the lanterns, five tiny dark figures with their backs to us, and every tone lights up in all of them in the same colour. With every tone of the word a thread runs from star to star, and at the end the smallest stands in the sky. Then the last three knocks, and this time everybody knocks.",
-  "camera": {"text": "From up here everything fits. Sinks 2 m, comes 3 m closer. Almost still.", "keys": [[144.19, [0.0, 25.0, 43.0], [0.0, 10.4, -24.0], 62.0], [152.2, [0.0, 23.5, 40.5], [0.0, 10.4, -24.0], 62.0]], "hand": 0.4, "join": "cut", "focus": 75, "K": 3},
+  "see": "One single time we see all of it at once, and it is one tower: the old one, who faces us and opens her arms, six frogs in a bow on her shell, the smallest on her head, the crane on top of everybody, and over them the umbrella. Round them stands a wreath of lanterns, and the water makes it a full circle. Before it five small dark figures with their backs to us. With every tone frog, petal and plate of the same colour light up and one more pair of lanterns joins the wreath, from the water upwards, until it closes. Then the last three knocks, and this time everybody knocks.",
+  "camera": {"text": "Low over the water, everything round one middle line, above and below alike. Comes 2 m closer. Almost still.", "keys": [[144.19, [0.0, 5.0, 28.6], [0.0, 1.35, -4.0], 54.0], [152.2, [0.0, 4.7, 26.6], [0.0, 1.25, -4.0], 54.0]], "hand": 0.2, "join": "cut", "focus": 28, "K": 4},
   "cues": [
    {"t": 144.19, "sound": "kick", "strength": 1.21, "id": "whole", "what": "all of it, whole"},
    {"t": 144.54, "sound": "note", "strength": 1.09, "id": "word", "nr": 1, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "orange"},
@@ -495,7 +495,7 @@
    {"t": 144.87, "sound": "note", "strength": 1.19, "id": "word", "nr": 3, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "rose"},
    {"t": 145.02, "sound": "note", "strength": 1.35, "id": "word", "nr": 4, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "rose"},
    {"t": 145.16, "sound": "note", "strength": 1.34, "id": "word", "nr": 5, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "rose"},
-   {"t": 145.17, "sound": "clap", "strength": 1.61, "id": "lantern", "nr": 1, "of": 2, "what": "the lanterns brighten"},
+   {"t": 145.17, "sound": "clap", "strength": 1.61, "id": "lantern", "nr": 1, "of": 2, "what": "one more pair of lanterns, brighter"},
    {"t": 145.37, "sound": "note", "strength": 1.19, "id": "word", "nr": 6, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "blue"},
    {"t": 145.52, "sound": "note", "strength": 0.82, "id": "word", "nr": 7, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "green"},
    {"t": 145.68, "sound": "note", "strength": 1.18, "id": "word", "nr": 8, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "teal"},
@@ -505,14 +505,14 @@
    {"t": 146.36, "sound": "note", "strength": 1.25, "id": "word", "nr": 12, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "violet"},
    {"t": 146.67, "sound": "note", "strength": 0.86, "id": "word", "nr": 13, "of": 13, "what": "the word, sung by all: frog, petal and plate of the same colour together", "colour": "blue"},
    {"t": 146.69, "sound": "kick", "strength": 1.01, "id": "light", "what": "a light down the threads"},
-   {"t": 147.17, "sound": "clap", "strength": 1.56, "id": "lantern", "nr": 2, "of": 2, "what": "the lanterns brighten"},
+   {"t": 147.17, "sound": "clap", "strength": 1.56, "id": "lantern", "nr": 2, "of": 2, "what": "one more pair of lanterns, brighter"},
    {"t": 148.19, "sound": "kick", "strength": 1.43, "id": "light", "what": "and through all plates"},
    {"t": 148.54, "sound": "note", "strength": 0.91, "id": "word", "nr": 1, "of": 13, "what": "the word, for the last time", "colour": "orange"},
    {"t": 148.69, "sound": "note", "strength": 0.87, "id": "word", "nr": 2, "of": 13, "what": "the word, for the last time", "colour": "red"},
    {"t": 148.86, "sound": "note", "strength": 1.03, "id": "word", "nr": 3, "of": 13, "what": "the word, for the last time", "colour": "rose"},
    {"t": 149.03, "sound": "note", "strength": 1.32, "id": "word", "nr": 4, "of": 13, "what": "the word, for the last time", "colour": "rose"},
    {"t": 149.17, "sound": "note", "strength": 1.37, "id": "word", "nr": 5, "of": 13, "what": "the word, for the last time", "colour": "rose"},
-   {"t": 149.18, "sound": "clap", "strength": 1.59, "id": "wave", "what": "the five wave, to all of them, not to us"},
+   {"t": 149.18, "sound": "clap", "strength": 1.59, "id": "wave", "what": "her arms are wide open, the crane turns to us, and the five wave, to all of them, not to us"},
    {"t": 149.36, "sound": "note", "strength": 1.0, "id": "word", "nr": 6, "of": 13, "what": "the word, for the last time", "colour": "blue"},
    {"t": 149.53, "sound": "note", "strength": 0.8, "id": "word", "nr": 7, "of": 13, "what": "the word, for the last time", "colour": "green"},
    {"t": 149.68, "sound": "note", "strength": 0.86, "id": "word", "nr": 8, "of": 13, "what": "the word, for the last time", "colour": "teal"},
@@ -526,8 +526,8 @@
    {"t": 150.9, "sound": "kick", "strength": 1.1, "id": "knock", "what": "KNOCK: the old one"},
    {"t": 151.17, "sound": "clap", "strength": 1.57, "id": "knock", "what": "all together"}
   ],
-  "uses": ["models/guests: umbrella at (-43,36,-66) R 27, salt at (16.8,-10.5,-19) size 22 yaw -.62 head_up .45, frog", "models/crane: fly, detail 0", "heavens.py: figures, the frog as a constellation, a thread for every tone", "106 lanterns"],
-  "people": {"where": [15.3, 0, -11], "note": "on her back, from behind, a thirtieth of the picture high; the frogs round them"}
+  "uses": ["models/guests: umbrella at (0,8.35,-4) R 8.3, salt at (0,.15,-4) size 7.2 yaw pi (she faces us) head_up .22, the frogs on her shell, the smallest on her head", "models/crane: dance, 3.5 times her size, leap on 151.17", "27 lanterns in a wreath of 15.4 m", "models/family, light detail"],
+  "people": {"where": [0, 0, 12.6], "note": "on her back, from behind, a thirtieth of the picture high; the frogs round them"}
  },
  {
   "from": 152.2,

@@ -12,6 +12,7 @@ static inline float cl(float x,float a,float b){return x<a?a:x>b?b:x;}
 static bool proj(const Cam&c,float x,float y,float z,float&sx,float&sy,float&d){float a=x-c.px,b=y-c.py,e=z-c.pz;d=a*c.fx+b*c.fy+e*c.fz;if(d<.05f)return false;sx=c.cx+c.f*(a*c.rx+b*c.ry+e*c.rz)/d;sy=c.cy-c.f*(a*c.ux+b*c.uy+e*c.uz)/d;return true;}
 static float LIM=3.2f;extern "C" void bokeh(float a){LIM=a;}   // how finely big blur is drawn: 3.2 as a rule, more for close shots
 static vector<float> SP,SQ;extern "C"{const float*ZTEST=nullptr;void ztest(const float*z){ZTEST=z;}}
+#include "edges.inc"
 // a round lens opening, blades slightly visible, a little brighter at the edge
 static void disc(const float*s,float*o,int w,int h,float r){int R=(int)ceilf(r+.5f);vector<float>k((2*R+1)*(2*R+1));float t=0;for(int j=-R;j<=R;j++)for(int i=-R;i<=R;i++){float d=sqrtf(i*i+j*j),a=atan2f(j,i),e=r*(1-.025f*(1+cosf(9*a)));float v=cl(e+.5f-d,0,1)*(1+.35f*powf(cl(d/fmaxf(r,.01f),0,1),4));k[(j+R)*(2*R+1)+i+R]=v;t+=v;}
   for(auto&v:k)v/=t;
@@ -24,7 +25,7 @@ static void over(float*T,float*D,int W,int H,const float*s,int w,int h,float x0,
   for(int y=c;y<d;y++)for(int x=a;x<b;x++){float v[4];
     if(step==1.f){int i=x-(int)x0,j=y-(int)y0;if(i<0||j<0||i>=w||j>=h)continue;const float*p=s+(j*w+i)*4;v[0]=p[0];v[1]=p[1];v[2]=p[2];v[3]=p[3];}
     else{float u=(x+.5f-x0)/step-.5f,q=(y+.5f-y0)/step-.5f;int i=(int)floorf(u),j=(int)floorf(q);float fu=u-i,fv=q-j;v[0]=v[1]=v[2]=v[3]=0;for(int e=0;e<4;e++){int ii=i+(e&1),jj=j+(e>>1);if(ii<0||jj<0||ii>=w||jj>=h)continue;float g=((e&1)?fu:1-fu)*((e>>1)?fv:1-fv);const float*p=s+(jj*w+ii)*4;for(int m=0;m<4;m++)v[m]+=p[m]*g;}}
-    {uint32_t u[4];memcpy(u,v,16);bool bad=false;for(int m=0;m<4;m++)bad|=(u[m]&0x7f800000u)==0x7f800000u;if(bad)continue;}if(v[3]<=0&&v[0]<=0)continue;if(ZTEST){float lim=dist-.6f;if(RDf>0){float ru=(x+.5f-RDx)/RDr,rv=(y+.5f-RDy)/RDv,rk=1-ru*ru-rv*rv;lim=dist-RDf*sqrtf(rk>0?rk:0)-.012f;}if(ZTEST[y*W+x]<lim)continue;}float*t=T+(y*W+x)*3;float k=1-cl(v[3],0,1);t[0]=t[0]*k+v[0]*gain;t[1]=t[1]*k+v[1]*gain;t[2]=t[2]*k+v[2]*gain;if(D&&v[3]>.35f)D[y*W+x]=dist;}}
+    {uint32_t u[4];memcpy(u,v,16);bool bad=false;for(int m=0;m<4;m++)bad|=(u[m]&0x7f800000u)==0x7f800000u;if(bad)continue;}if(v[3]<=0&&v[0]<=0)continue;EdgeS*ed=edge_at(T,(size_t)y*W+x);if(ZTEST){float lim=dist-.6f;if(RDf>0){float ru=(x+.5f-RDx)/RDr,rv=(y+.5f-RDy)/RDv,rk=1-ru*ru-rv*rv;lim=dist-RDf*sqrtf(rk>0?rk:0)-.012f;}if(ed&&ed->d<lim)ed=nullptr;if(ZTEST[y*W+x]<lim)continue;}if(ed){edge_over(*ed,v,v[3],gain);if(D&&v[3]>.35f)ed->d=min(ed->d,dist);}float*t=T+(y*W+x)*3;float k=1-cl(v[3],0,1);t[0]=t[0]*k+v[0]*gain;t[1]=t[1]*k+v[1]*gain;t[2]=t[2]*k+v[2]*gain;if(D&&v[3]>.35f){D[y*W+x]=dist;if(T==ET&&EBon)EB[(size_t)y*W+x]=3000.f;}}}
 struct Lens{float focus,K,maxc;};
 static const float*ZT=nullptr;  // blur radius in dots = K*|1/z-1/focus|
 extern "C"{
@@ -44,7 +45,7 @@ void stars(float*T,int W,int H,const Cam*c,const float*S,int n,int under,float g
 // drops: from point to point (one picture's travel), radius in metres, light, how solid
 void drops(float*T,int W,int H,const Cam*c,const float*P,int n,const Lens*ln,int side){
   for(int i=0;i<n;i++){const float*p=P+i*11;if(side>0?p[1]<0:p[1]>0)continue;float ax,ay,az,bx,by,bz;if(!proj(*c,p[0],p[1],p[2],ax,ay,az)||!proj(*c,p[3],p[4],p[5],bx,by,bz))continue;float r=c->f*p[6]/az,co=fminf(ln->K*fabsf(1/az-1/ln->focus),ln->maxc);float g=sqrtf(r*r+.35f+co*co*.4f);float k=r*r/(g*g);float dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy+1e-6f;float cov=k*sqrtf(g*g/(g*g+l2*.16f));int R=(int)ceilf(g*2.6f);int x0=max(0,(int)(fminf(ax,bx)-R)),x1=min(W-1,(int)(fmaxf(ax,bx)+R)),y0=max(0,(int)(fminf(ay,by)-R)),y1=min(H-1,(int)(fmaxf(ay,by)+R));if((x1-x0)>900||(y1-y0)>900)continue;float dz=ZTEST?sqrtf((p[0]-c->px)*(p[0]-c->px)+(p[1]-c->py)*(p[1]-c->py)+(p[2]-c->pz)*(p[2]-c->pz))-.4f:0;
-    for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){float u=x+.5f-ax,v=y+.5f-ay,t=cl((u*dx+v*dy)/l2,0,1);u-=t*dx;v-=t*dy;float e=cov*expf(-(u*u+v*v)/(g*g*.9f));if(e<.002f)continue;if(ZTEST&&ZTEST[y*W+x]<dz)continue;float*q=T+(y*W+x)*3;float a=e*p[10];for(int m=0;m<3;m++)q[m]=q[m]*(1-a)+p[7+m]*e;}}}
+    for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){float u=x+.5f-ax,v=y+.5f-ay,t=cl((u*dx+v*dy)/l2,0,1);u-=t*dx;v-=t*dy;float e=cov*expf(-(u*u+v*v)/(g*g*.9f));if(e<.002f)continue;if(EdgeS*ed=edge_at(T,(size_t)y*W+x))if(!(ZTEST&&ed->d<dz)){float kk=1-e*p[10];for(int m=0;m<3;m++)ed->v[m]=ed->v[m]*kk+p[7+m]*e*ed->a;}if(ZTEST&&ZTEST[y*W+x]<dz)continue;float*q=T+(y*W+x)*3;float a=e*p[10];for(int m=0;m<3;m++)q[m]=q[m]*(1-a)+p[7+m]*e;}}}
 // smoke: soft torn puffs.  p: x y z radius turn picture(0..7) r g b density, and which side the light is on (u v)
 void smoke(float*T,int W,int H,const Cam*c,const float*tex,int tn,const float*P,int n,int under){
   for(int i=0;i<n;i++){const float*p=P+i*12;float sx,sy,z;if(!proj(*c,p[0],under?-p[1]:p[1],p[2],sx,sy,z))continue;float R=c->f*p[3]/z;if(R<2||R>4000||p[9]<.002f)continue;int x0=max(0,(int)(sx-R)),x1=min(W-1,(int)(sx+R)),y0=max(0,(int)(sy-R)),y1=min(H-1,(int)(sy+R));float ca=cosf(p[4])/R,sa=sinf(p[4])/R;const float*t=tex+(size_t)((int)p[5]%8)*tn*tn;

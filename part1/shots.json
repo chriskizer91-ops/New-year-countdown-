@@ -16,7 +16,7 @@
    {"t": 9.21, "sound": "note", "strength": 1.22, "id": "star", "nr": 3, "of": 4, "what": "four stars in a line that comes nearer; the last one lands exactly where the first one of the film landed"},
    {"t": 9.83, "sound": "note", "strength": 1.18, "id": "star", "nr": 4, "of": 4, "what": "four stars in a line that comes nearer; the last one lands exactly where the first one of the film landed"},
    {"t": 10.08, "sound": "kick", "strength": 1.76, "id": "chord", "what": "second chord, the daylight again, weaker (.6 of the first)"},
-   {"t": 10.25, "sound": "kick", "strength": 1.79, "id": "near_drop", "what": "a star lands 3 m in front of the lens: a small crown of water, one drop thrown up, a wave that bends the whole Milky Way"},
+   {"t": 10.25, "sound": "kick", "strength": 1.79, "id": "near_drop", "what": "a star lands 3 m in front of the lens, in the middle of the Milky Way: a small crown of water, one drop thrown up, a wave that bends the whole Milky Way"},
    {"t": 11.74, "sound": "note", "strength": 1.06, "id": "star", "what": "a star far out"},
    {"t": 15.23, "sound": "note", "strength": 1.04, "id": "star", "what": "one lonely star in the long silence"},
    {"t": 17.01, "sound": "note", "strength": 1.4, "id": "run", "nr": 1, "of": 5, "what": "five stars in a line straight towards us: 60, 40, 26, 16 and 9 m away"},
@@ -33,14 +33,14 @@
   "from": 18.29,
   "to": 34.4,
   "title": "The one that does not go out",
-  "see": "Down at the water. The stars fall closer. One of them lands an arm away, in front of us, and does not go out. It lies in the mirror and breathes. While we look at it, one warm point appears at the end of the world.",
-  "camera": {"text": "Very low beside the place where the star will lie. Sinks 20 cm. From 26.5 the view turns 6 degrees to the left, to the warm point, so slowly that nobody notices.", "keys": [[18.29, [4.6, 0.75, -14.2], [2.6, 0.75, -60.0], 46.0], [26.5, [4.6, 0.62, -14.2], [2.6, 0.7, -60.0], 46.0], [34.4, [4.6, 0.55, -14.2], [-2.2, 0.55, -60.0], 46.0]], "hand": 0.4, "join": "cut", "focus": 2.85, "K": 14},
+  "see": "Down at the water, looking into it. The stars fall close by; each one wakes a net of light on the salt under it, a ring runs out, and it goes out. One of them lands an arm away, in front of us, and does not go out. It lies in the mirror and breathes. Then the view rises, and one warm point appears at the end of the world.",
+  "camera": {"text": "Leans over the water and looks down into it: for seven seconds the sky is only a strip at the top, and everything else is its picture in the water. From 25 the view comes up to the horizon and turns to the warm point, so slowly that nobody notices.", "keys": [[18.29, [4.5, 0.8, -14.9], [3.9, 0.0, -17.45], 44.0], [21.5, [4.42, 0.76, -14.95], [3.95, 0.0, -17.4], 44.0], [24.6, [4.3, 0.7, -15.0], [3.95, 0.0, -17.35], 44.0], [26.4, [4.15, 0.6, -15.05], [3.6, 0.1, -18.6], 45.0], [29.6, [3.96, 0.44, -15.1], [0.2, 0.6, -60.0], 46.0], [34.4, [3.9, 0.4, -15.1], [-0.6, 0.55, -60.0], 46.0]], "hand": 0.4, "join": "cut", "focus": 2.6, "K": 8},
   "cues": [
    {"t": 18.29, "sound": "kick", "strength": 1.3, "id": "chord", "what": "third chord: only a red thread of daylight is left (.3)"},
-   {"t": 18.38, "sound": "note", "strength": 1.33, "id": "star", "nr": 1, "of": 2, "what": "two stars, 5 m and 2.5 m away; their rings run through under the lens"},
-   {"t": 18.55, "sound": "note", "strength": 1.06, "id": "star", "nr": 2, "of": 2, "what": "two stars, 5 m and 2.5 m away; their rings run through under the lens"},
+   {"t": 18.38, "sound": "note", "strength": 1.33, "id": "star", "nr": 1, "of": 2, "what": "two stars, one to two metres away, clearly in the picture; their light runs over the salt as a net, their rings through under the lens"},
+   {"t": 18.55, "sound": "note", "strength": 1.06, "id": "star", "nr": 2, "of": 2, "what": "two stars, one to two metres away, clearly in the picture; their light runs over the salt as a net, their rings through under the lens"},
    {"t": 24.05, "sound": "note", "strength": 1.18, "id": "star", "what": "a star falls just left of the place, and goes out like all the others"},
-   {"t": 24.3, "sound": "note", "strength": 1.21, "id": "ours", "what": "OUR star lands at (4,0,-17). It has been falling since 23.10. Its ring runs out, and the point stays in the water and burns on"},
+   {"t": 24.3, "sound": "note", "strength": 1.21, "id": "ours", "what": "OUR star lands at (4,0,-17). It has been falling since 23.10. Its ring runs out, its net of light opens, and the point stays in the water and burns on"},
    {"t": 24.65, "sound": "tick", "strength": 1.03, "id": "glimmer", "nr": 1, "of": 5, "what": "it glimmers, five small answers, each a little calmer"},
    {"t": 25.01, "sound": "tick", "strength": 0.86, "id": "glimmer", "nr": 2, "of": 5, "what": "it glimmers, five small answers, each a little calmer"},
    {"t": 25.29, "sound": "tick", "strength": 1.0, "id": "glimmer", "nr": 3, "of": 5, "what": "it glimmers, five small answers, each a little calmer"},
@@ -58,25 +58,25 @@
    {"t": 33.63, "sound": "note", "strength": 0.59, "id": "run", "nr": 5, "of": 6, "what": "six stars in a line from ours out to the warm point: 4, 9, 18, 45, 80 and 140 m"},
    {"t": 33.87, "sound": "note", "strength": 1.46, "id": "run", "nr": 6, "of": 6, "what": "six stars in a line from ours out to the warm point: 4, 9, 18, 45, 80 and 140 m"}
   ],
-  "uses": ["kit: fallen, Water.drop, ring_glow", "new: star(T), the star that stays", "a far warm point (one light, later the truck)"],
+  "uses": ["kit: fallen, Water.drop, ring_glow", "lightplay.py: caustic, the net of light round every star that lands close", "star.py: star(T), the star that stays", "a far warm point (one light, later the truck)"],
   "place": {"star": [4, 0, -17]}
  },
  {
   "from": 34.4,
   "to": 42.49,
-  "title": "One light is two",
-  "see": "Through a long lens. The warm point is two lights, and two more under it in the mirror. Something is coming, without a sound, over water as if it were a road.",
-  "camera": {"text": "A long lens on the far light, resting; the view only follows the light, very slowly. The Milky Way and its picture in the water stand beside it, our star lies in front on the right.", "keys": [[34.4, [3.2, 0.46, -12.6], [2.114, 1.66, -112.594], 20.0], [37.0, [3.2, 0.46, -12.6], [0.089, 1.66, -112.552], 20.0], [38.45, [3.2, 0.46, -12.6], [-2.534, 1.66, -112.435], 20.0], [40.0, [3.2, 0.46, -12.6], [-6.181, 1.66, -112.159], 20.0], [41.3, [3.2, 0.46, -12.6], [-9.455, 1.66, -111.796], 20.0], [42.49, [3.2, 0.46, -12.6], [-12.292, 1.66, -111.393], 20.0]], "hand": 0.1, "join": "cut", "focus": 150, "K": 70},
+  "title": "The lake answers",
+  "see": "From high above the lake. The first drum with real weight, and out of our star runs a wave of light, over the whole water to the end of the world. Wherever it passes one sees for a breath what the salt under the water is: not cracks but a drawing, plate beside plate, too big to understand. Then a long lens on the far end, where the wave went out: the warm point is two lights, and two more under it in the mirror. Something is coming, without a sound, over water as if it were a road.",
+  "camera": {"text": "Floats 13 to 16 m above our star and looks over the lake; it only rises. At 38.45, on the drum, one cut to a long lens on the far lights, resting.", "keys": [[34.4, [9.3, 13.0, 4.3], [-3.0, 0.0, -45.0], 50.0], [36.94, [9.0, 15.4, 3.6], [-3.6, 0.0, -47.0], 50.0], [38.45, [8.9, 16.4, 3.2], [-4.0, 0.0, -48.0], 50.0]], "hand": 0.1, "join": "cut", "focus": 40, "K": 0, "keys2": [[38.45, [1.2, 0.5, -21.0], [-17.2, 1.75, -119.29], 15.0], [40.0, [1.2, 0.5, -21.0], [-18.57, 1.75, -119.03], 15.0], [41.3, [1.2, 0.5, -21.0], [-20.61, 1.75, -118.59], 15.0], [42.49, [1.2, 0.5, -21.0], [-22.65, 1.75, -118.11], 15.0]]},
   "cues": [
-   {"t": 34.4, "sound": "kick", "strength": 2.0, "id": "two", "what": "the drum with the first real weight: the one light parts into two, and two under them"},
-   {"t": 35.17, "sound": "note", "strength": 1.23, "id": "star", "nr": 1, "of": 2, "what": "a star far left of the lights, then one far right"},
-   {"t": 35.9, "sound": "note", "strength": 1.19, "id": "star", "nr": 2, "of": 2, "what": "a star far left of the lights, then one far right"},
-   {"t": 36.94, "sound": "kick", "strength": 1.34, "id": "beads", "what": "the wave of an old ring passes: the two lights in the mirror break into strings of beads"},
-   {"t": 38.45, "sound": "kick", "strength": 2.0, "id": "discs", "what": "the beads run together again, four clean discs"},
-   {"t": 40.98, "sound": "kick", "strength": 2.0, "id": "outline", "what": "between the discs the first dark outline: a roof, a rack, bags on it"},
-   {"t": 41.46, "sound": "clap", "strength": 1.58, "id": "between", "what": "a star falls exactly between the two lights"}
+   {"t": 34.4, "sound": "kick", "strength": 2.0, "id": "two", "what": "the drum with the first real weight: our star flares, and a ring of light runs out from it, in it the cells of the salt light up"},
+   {"t": 35.17, "sound": "note", "strength": 1.23, "id": "star", "nr": 1, "of": 2, "what": "two stars far out, before the wave; behind it the great drawing glows on, violet, and slowly goes out"},
+   {"t": 35.9, "sound": "note", "strength": 1.19, "id": "star", "nr": 2, "of": 2, "what": "two stars far out, before the wave; behind it the great drawing glows on, violet, and slowly goes out"},
+   {"t": 36.94, "sound": "kick", "strength": 1.34, "id": "beads", "what": "the wave reaches the far light, and the light answers: it swells"},
+   {"t": 38.45, "sound": "kick", "strength": 2.0, "id": "discs", "what": "the cut. The far light is two lights, with two long roads of light on the water towards us"},
+   {"t": 40.98, "sound": "kick", "strength": 2.0, "id": "outline", "what": "the two lights swell; between them the first dark outline: a roof, a rack"},
+   {"t": 41.46, "sound": "clap", "strength": 1.58, "id": "between", "what": "a star falls beside the two lights"}
   ],
-  "uses": ["models/truck: parked or tr with road and yaw, lamps 1, beam .05"]
+  "uses": ["part1/salt.py: wave, the light that runs out and what it shows", "models/truck: parked or tr with road and yaw, lamps 1, beam .05"]
  },
  {
   "from": 42.49,
@@ -101,13 +101,15 @@
   "from": 50.56,
   "to": 64.46,
   "title": "The lamps go out and the sky comes on",
-  "see": "The truck rolls to a stop on the left, our star lies on the right. Five notes: five stars fall one after another, from the truck across to the star. On the fourth beat of the drum the lamps go out, and the whole sky comes on.",
-  "camera": {"text": "From a distance, still until 58.6. The truck in the left third, the star in the right third. Then the view rises five seconds long into the sky.", "keys": [[50.56, [-5.0, 0.8, -1.0], [-5.0, 1.3, -19.0], 41.0], [58.6, [-5.0, 0.8, -1.0], [-5.0, 1.3, -19.0], 41.0], [62.0, [-5.0, 0.55, -4.4], [-6.0, 7.4, -22.0], 60.0], [64.1, [-5.0, 0.5, -5.4], [-6.6, 14.6, -24.0], 62.0], [64.46, [-5.0, 0.5, -5.5], [-6.6, 14.6, -24.0], 62.0]], "hand": 0.4, "join": "melt 0.6 at the end", "focus": 18, "K": 12},
+  "see": "The song lets go, and for three seconds every note is a shooting star: they come out of one point high above us, over the whole sky and once more in the mirror, the brightest ones exactly on their notes. Under them the truck rolls to a stop on the left, our star lies on the right. Five notes: five stars fall one after another, from the truck across to the star. On the fourth beat of the drum the lamps go out, and the whole sky comes on.",
+  "camera": {"text": "From a distance, still until 58.6. The truck in the left third, the star in the right third. Then the view rises four seconds long into the sky, until the truck stands small and dark at the foot of the picture. It stays there.", "keys": [[50.56, [-5.0, 0.8, -1.0], [-5.0, 1.3, -19.0], 44.0], [58.6, [-5.0, 0.8, -1.0], [-5.0, 1.3, -19.0], 44.0], [62.6, [-5.0, 0.62, -2.0], [-4.6, 8.6, -24.0], 58.0], [64.46, [-4.92, 0.62, -2.2], [-4.4, 9.0, -24.0], 58.0]], "hand": 0.4, "join": "melt 0.6 at the end", "focus": 18, "K": 12},
   "cues": [
    {"t": 50.56, "sound": "kick", "strength": 2.0, "id": "sweep", "what": "the truck turns towards us, its beams wander once over the water, below the lens"},
+   {"t": 50.81, "sound": "note", "strength": 1.13, "id": "shower", "what": "the shower: every strong note one bright shooting star, and between them small ones, out of one point; until 53.6 ten of them on their notes"},
    {"t": 51.83, "sound": "note", "strength": 0.91, "id": "pulse", "what": "our star answers the lamps"},
    {"t": 53.09, "sound": "kick", "strength": 1.65, "id": "seam", "what": "the front wheels cross a white seam of salt on the ground: a short soft nod, a line of foam"},
    {"t": 54.11, "sound": "kick", "strength": 1.92, "id": "seam", "what": "the back wheels cross the same seam"},
+   {"t": 55.59, "sound": "note", "strength": 1.16, "id": "shower_end", "what": "one late one, and another at 56.11"},
    {"t": 57.4, "sound": "kick", "strength": 2.0, "id": "stands", "what": "it stands. The nose is at its lowest, a red glow lies on the water behind it (the brake lights themselves point away from us), then it leans back"},
    {"t": 57.88, "sound": "note", "strength": 1.39, "id": "tune", "nr": 1, "of": 3, "what": "the five-note tune, first time: stars one, two, three, from the truck towards our star"},
    {"t": 58.17, "sound": "note", "strength": 1.25, "id": "tune", "nr": 2, "of": 3, "what": "the five-note tune, first time: stars one, two, three, from the truck towards our star"},
@@ -119,7 +121,7 @@
    {"t": 62.3, "sound": "note", "strength": 0.72, "id": "star", "nr": 2, "of": 2, "what": "two stars, small under the great sky"},
    {"t": 63.2, "sound": "note", "strength": 0.92, "id": "star", "what": "the last star that falls from the sky for a long time"}
   ],
-  "uses": ["models/truck: parked, brake, lamps", "new: soft nod and foam at the seam", "new: eyes that get used to the dark"],
+  "uses": ["nightshow/engine/heavens.py: shower", "models/truck: parked, brake, lamps", "new: soft nod and foam at the seam", "new: eyes that get used to the dark"],
   "road": [[26.32, 430.0], [34.4, 285.0], [42.49, 125.0], [46.52, 62.0], [50.56, 24.0], [53.09, 7.2], [54.11, 4.31], [55.8, 1.05], [57.4, 0.0]],
   "road_note": "second, metres still to go on its path. The path: the last 21.75 m are an arc of radius 25 m that ends at x -12.5, z -19.5, yaw .55; before that a straight line, yaw 1.42 (yaw 0 drives along +x, turning towards +z)",
   "light": "gstar .8 to 1.5, expo 6.2 to 7.2 between 58.65 and 63"
@@ -129,7 +131,7 @@
   "to": 82.95,
   "title": "The stars draw circles",
   "see": "The dark truck, far away. The stars begin to turn round one point on the horizon, and each leaves its line behind it. One after another, five small dark figures step out on the far side of the truck and walk away from us, and with every quiet drum the lines grow, until sky and mirror together are full of circles.",
-  "camera": {"text": "Low over the water, far from the truck, so slow that one hardly notices: 3.3 m forward in 18 seconds. The point everything turns round lies on the horizon, in the middle of the picture.", "keys": [[63.8, [-4.9, 0.62, -2.2], [-4.2, 3.1, -24.0], 58.0], [68.0, [-4.8, 0.62, -2.7], [-4.3, 2.7, -24.0], 58.0], [80.0, [-4.4, 0.7, -5.2], [-4.2, 2.0, -24.0], 60.0], [82.95, [-4.35, 0.7, -5.5], [-4.2, 1.9, -24.0], 60.0]], "hand": 0.12, "join": "cut", "focus": 18, "K": 5},
+  "camera": {"text": "Begins on the picture shot 5 ends on, the truck small at the foot of it and the sky above. Then it sinks slowly until the point everything turns round lies in the middle of the picture; from 71 on low over the water, so slow that one hardly notices.", "keys": [[63.8, [-4.96, 0.62, -2.14], [-4.45, 9.0, -24.0], 58.0], [64.46, [-4.92, 0.62, -2.2], [-4.4, 9.0, -24.0], 58.0], [70.8, [-4.75, 0.62, -3.1], [-4.25, 2.6, -24.0], 58.0], [80.0, [-4.4, 0.7, -5.2], [-4.2, 2.0, -24.0], 60.0], [82.95, [-4.35, 0.7, -5.5], [-4.2, 1.9, -24.0], 60.0]], "hand": 0.12, "join": "cut", "focus": 18, "K": 5},
   "cues": [
    {"t": 64.46, "sound": "note", "strength": 0.7, "what": "the first star of the turning sky lights up: the crane will be there later"},
    {"t": 64.79, "sound": "note", "strength": 0.83, "what": "the second"},
@@ -203,12 +205,12 @@
   "cues": [
    {"t": 94.11, "sound": "clap", "strength": 1.3, "what": "the glide begins: a ring opens in front of us"},
    {"t": 95.63, "sound": "note", "strength": 0.99, "what": "the whale: its mouth. The first stepping stone"},
-   {"t": 95.89, "sound": "note", "strength": 1.07, "what": "the head and the eye side. The second"},
-   {"t": 96.17, "sound": "note", "strength": 0.93, "what": "the back and the flippers. The third"},
+   {"t": 95.89, "sound": "note", "strength": 1.07, "what": "the head: her eye, a ring with one warm star in it. The second"},
+   {"t": 96.17, "sound": "note", "strength": 0.93, "what": "the grooves of her throat and the flippers. The third"},
    {"t": 96.51, "sound": "note", "strength": 0.93, "what": "the tail stem. The fourth"},
-   {"t": 96.65, "sound": "note", "strength": 0.64, "what": "the great fluke, slowly up. The fifth, beside our star"},
-   {"t": 97.34, "sound": "note", "strength": 0.91, "what": "the whale begins to let go, its stars drift home"},
-   {"t": 97.92, "sound": "note", "strength": 0.77, "what": "the glide has arrived, a last ring runs round our star"},
+   {"t": 96.65, "sound": "note", "strength": 0.64, "what": "the great fluke, both halves of it, turned towards us. The fifth, beside our star"},
+   {"t": 97.34, "sound": "note", "strength": 0.91, "what": "she rises a little. The sixth stone"},
+   {"t": 97.92, "sound": "note", "strength": 0.77, "what": "the glide has arrived, a last ring runs round our star. The whale begins to let go, from the head on, and her stars drift home"},
    {"t": 98.2, "to": 98.9, "sound": "quiet", "strength": 0.06, "what": "nothing moves. One breath"}
   ],
   "uses": ["part1/figures.py: guest whale", "star.py: rings, lights under the water"]
@@ -255,7 +257,7 @@
   "from": 115.59,
   "to": 136.09,
   "title": "The first lantern",
-  "see": "One long look. The star sinks into the folded paper; the paper rises round it and takes on its light. But the star gets weaker, from ice blue over violet and rose to amber and red, until only a red point is left in dark paper. Silence. A breath comes over the whole lake. And it burns.",
+  "see": "One long look. The star sinks into the folded paper; the paper rises round it and takes on its light. But the star gets weaker, from ice blue over violet and rose to amber and red, until only a red point is left in dark paper. It is not alone: on every soft note one of the fallen stars wakes under the dark water, far out first, then nearer and nearer, and they wait. A breath comes over the whole lake, and everything sinks once more. And it burns, and all of them with it.",
   "camera": {"text": "One take of twenty seconds, one and a half metres from the lantern. Comes 20 cm closer and lower while it gets dark, stands dead still from 128.9 to 134, then a hand back.", "keys": [[115.59, [3.98, 0.4, -16.42], [4.44, 0.13, -18.1], 42.0], [119.0, [3.97, 0.34, -16.46], [4.36, 0.22, -18.1], 42.0], [123.0, [3.96, 0.29, -16.5], [4.3, 0.27, -18.1], 42.0], [128.9, [3.98, 0.27, -16.62], [4.3, 0.28, -18.1], 42.0], [131.9, [3.98, 0.27, -16.64], [4.3, 0.28, -18.1], 42.0], [134.0, [3.98, 0.27, -16.62], [4.3, 0.28, -18.1], 42.0], [136.09, [3.97, 0.31, -16.44], [4.3, 0.3, -18.1], 43.0]], "hand": 0.22, "join": "cut", "focus": "the lantern", "K": 9},
   "cues": [
    {"t": 115.59, "sound": "kick", "strength": 2.0, "what": "the drop becomes flat and is gone, the star lies in the paper"},
@@ -266,6 +268,7 @@
    {"t": 120.36, "sound": "note", "strength": 0.64, "what": "a flutter"},
    {"t": 122.73, "sound": "note", "strength": 1.4, "what": "the crown closes: it is a lantern now"},
    {"t": 123.78, "sound": "kick", "strength": 2.0, "what": "one breath of light, warm for the first time"},
+   {"t": 124.47, "sound": "note", "strength": 1.03, "id": "wait", "what": "on every soft note one of the fallen stars wakes under the water, far out first and then nearer and nearer, 22 of them until 130.6. They wait"},
    {"t": 124.79, "sound": "clap", "strength": 1.9, "what": "it sinks back to an ember"},
    {"t": 126.51, "sound": "note", "strength": 1.18, "what": "only a red point is left"},
    {"t": 127.1, "to": 128.6, "sound": "quiet", "strength": 0.19, "what": "almost silence. Nothing moves"},
@@ -276,7 +279,7 @@
    {"t": 130.43, "sound": "note", "strength": 0.63, "what": "the fourth"},
    {"t": 130.59, "sound": "note", "strength": 0.53, "what": "the fifth"},
    {"t": 130.93, "sound": "note", "strength": 1.07, "what": "the line of ripples runs past the lantern, the mirror breaks; one glimmer, then dark"},
-   {"t": 131.97, "sound": "kick", "strength": 2.0, "what": "IT BURNS. The light climbs up in the paper, a net of gold runs out over the whole lake"},
+   {"t": 131.97, "sound": "kick", "strength": 2.0, "what": "IT BURNS. The light climbs up in the paper, a net of gold runs out over the whole lake. The stars that waited turn gold with it and go out"},
    {"t": 132.18, "sound": "note", "strength": 0.78, "what": "in its light, far behind: a small dark figure, from behind"},
    {"t": 132.49, "sound": "note", "strength": 0.54, "what": "a second one"},
    {"t": 132.69, "sound": "note", "strength": 0.65, "what": "a third"},
@@ -292,7 +295,7 @@
   "from": 136.09,
   "to": 144.36,
   "title": "The light runs on",
-  "see": "From the first lantern a line of light runs over the water to the next leaf of paper, which has opened there, rises and burns, and on to the next, in a wide circle. Inside the circle a flower of light opens.",
+  "see": "From the first lantern a line of light runs over the water to the next leaf of paper. The leaves open there like folded paper flowers, rose in the middle and violet at the rim; they stand up, an ember wakes in each, and it burns. So it goes on, in a wide circle. Inside the circle a flower of light opens.",
   "camera": {"text": "Rises slowly from 65 cm to 1.55 m and slides a little to the right, looking down into the circle.", "keys": [[136.09, [2.55, 0.66, -16.35], [4.55, 0.1, -19.5], 50.0], [140.0, [2.85, 1.05, -15.95], [4.4, 0.02, -19.7], 50.0], [144.36, [3.35, 1.55, -15.55], [4.38, -0.02, -19.8], 50.0]], "hand": 0.25, "join": "cut", "focus": "the middle of the circle", "K": 8},
   "cues": [
    {"t": 136.09, "sound": "kick", "strength": 2.0, "what": "the second lantern burns"},
@@ -306,26 +309,26 @@
    {"t": 141.23, "sound": "clap", "strength": 1.35, "what": "the heart of the flower opens"},
    {"t": 143.31, "sound": "clap", "strength": 1.41, "what": "the fifth lantern"}
   ],
-  "uses": ["lightplay.py: paper, bloom, caustic, glint"],
+  "uses": ["lightplay.py: paper, bloom, caustic, glint", "middle.py: others, the folds and the light of the leaves"],
   "path": "the camera goes along the circle between the three keys, not straight"
  },
  {
   "from": 144.36,
   "to": 148.52,
   "title": "Five go up, five go down",
-  "see": "The circle closes. A great flower opens under all five lanterns, and they leave the water: five go up, five go down in the mirror. The flower folds again, and deep below there are lights that nobody has lit.",
+  "see": "The circle closes. A great flower opens under all five lanterns, and they leave the water: five go up, five go down in the mirror. The flower draws together from all sides at once, turning a little, into one point, and deep below there are lights that nobody has lit.",
   "camera": {"text": "Stands back and looks across the flower; follows the five up a little and then sinks to the lights in the deep.", "keys": [[144.36, [4.45, 1.7, -14.7], [4.42, 0.55, -19.8], 54.0], [146.2, [4.45, 1.85, -14.3], [4.42, 1.1, -19.8], 55.0], [147.2, [4.45, 1.9, -14.2], [4.42, 1.05, -19.8], 55.0], [148.52, [4.45, 1.95, -14.1], [4.42, 0.35, -19.8], 55.0]], "hand": 0.25, "join": "cut", "focus": 5, "K": 6},
   "cues": [
    {"t": 144.36, "sound": "kick", "strength": 2.0, "what": "the circle is closed, the great flower is open, all five flare up"},
    {"t": 145.73, "sound": "note", "strength": 1.09, "what": "they are free of the water: five go up, five go down"},
-   {"t": 146.95, "sound": "note", "strength": 0.88, "what": "the flower folds. The first strange light, far below"},
+   {"t": 146.95, "sound": "note", "strength": 0.88, "what": "the flower is closing, all round at once; at 148 it is gone. The first strange light, far below"},
    {"t": 147.14, "sound": "note", "strength": 1.15, "what": "another strange light, coming up"},
    {"t": 147.46, "sound": "note", "strength": 1.36, "what": "another strange light, coming up"},
    {"t": 147.66, "sound": "note", "strength": 1.09, "what": "another strange light, coming up"},
    {"t": 147.82, "sound": "note", "strength": 1.14, "what": "another strange light, coming up"},
    {"t": 147.99, "sound": "note", "strength": 1.02, "what": "another strange light, coming up"},
    {"t": 148.18, "sound": "note", "strength": 1.48, "what": "one is right under the surface"},
-   {"t": 148.34, "sound": "note", "strength": 1.1, "what": "the water bulges over it"}
+   {"t": 148.34, "sound": "note", "strength": 1.1, "what": "the water lifts over it: three fine rings"}
   ],
   "uses": ["star.py: five, NOBODY", "lightplay.py: bloom, caustic"],
   "lights_below": "straight ahead, 3 m deep, 4 to 12 m away from the lens (nearer ones are below the edge of the picture); they rise while we look"

@@ -33,11 +33,39 @@ def craneskin(c):
 def shell(c):
     """the hind flippers stand on edge to us and would be two bright sticks"""
     return np.where((c[:,2]>19)&(np.abs(c[:,0])>17-(c[:,2]-19)*1.35),.12,1.)
-def whale_(P=TAU):
-    M_w=star._other('whale');w=M_w.whale;at_=lambda k:w(0.,((-60,30,-30),(0,30,-30),(60,30,-30)),60.,4.,k*P,amp=1.0)['V'];V=at_(0.);X=V[:,:3].astype(float);r,u,f=view(-.30,.80);g=np.random.default_rng(4)                                 # rising, seen a little from below: both arms spread, both sides of the fluke
-    s=np.ptp(X@r);key=np.unique(np.floor(X/s*170).astype(np.int64),axis=0,return_inverse=True)[1].ravel();n=np.bincount(key)[key];N_=V[:,3:6].astype(float);w_=(.16+1.5*(1-np.abs(N_@f))**2.2+.5*(np.abs(V[:,7])>2.2)*(V[:,8]<.5)*(np.sin(V[:,7]*34)>.55))/n;ey=(V[:,8]<.5)&(np.hypot((V[:,6]-M_w.EYE_S)/.26,(np.abs(V[:,7])-M_w.EYE_T)/.13)<1);w_[ey]*=3;i=g.choice(len(V),N+4500,p=w_/w_.sum());o=np.zeros((M,len(i),3),np.float32)
-    for k in range(M):V=at_(k/M);X=V[i,:3];o[k,:,0],o[k,:,1],o[k,:,2]=X@r,X@u,np.maximum(np.maximum((1-np.abs(V[i,3:6]@f))**1.6*(1+.5*(V[i,8]>.5)),.30*(V[i,8]>.5)),1.*ey[i])
-    m=o[...,:2].reshape(-1,2);lo,hi=np.percentile(m,.2,0),np.percentile(m,99.8,0);o[...,:2]=(o[...,:2]-(lo+hi)/2)/(hi-lo)[0]*2;return o,g.random(len(i)).astype(np.float32)
+def on_skin(V,kind,s,t,flip=0):
+    """places on her skin by its own two numbers (s along her, t round her): which four dots of the mesh, and how much of each"""
+    from scipy.spatial import cKDTree
+    k=np.nonzero(np.abs(V[:,8]-kind)<.5)[0];q=V[k][:,6:8]*[1,2.2];d,j=cKDTree(q).query(np.stack([np.asarray(s,float),np.asarray(t,float)*2.2],1),k=4);w=1/(d+1e-4)**2;return k[j],(w/w.sum(1,keepdims=True)).astype(np.float32)
+def whale_(P=TAU,az=-.26,el=.36,twist=.80,grow=1.28):
+    """the whale from the side and a little from below: her eye, her mouth, the grooves of her throat, both halves of her fluke.   the fluke is turned towards us round the axis of her tail and drawn a little larger, else one would only see its edge.   the last five dots are the light in her eye"""
+    M_w=star._other('whale');w=M_w.whale;raw=lambda k:w(0.,((-60,30,-30),(0,30,-30),(60,30,-30)),60.,4.,k*P,amp=1.0)['V']
+    def at_(k):
+        V=np.array(raw(k),float);fl=V[:,8]>1.5;bo=V[:,8]<.5;j=V[fl&(V[:,6]<.12)][:,:3].mean(0);a=V[bo&(V[:,6]>13.4)][:,:3].mean(0)-V[bo&(np.abs(V[:,6]-11.8)<.2)][:,:3].mean(0);a/=np.linalg.norm(a);x=(V[fl,:3]-j)*grow
+        rot=lambda x:x*math.cos(twist)+np.cross(a,x)*math.sin(twist)+np.outer(x@a,a)*(1-math.cos(twist));V[fl,:3]=j+rot(x);V[fl,3:6]=rot(V[fl,3:6]);return V
+    V=at_(0.);X=V[:,:3];r,u,f=view(az,el);g=np.random.default_rng(4);s=np.ptp(X@r);key=np.unique(np.floor(X/s*170).astype(np.int64),axis=0,return_inverse=True)[1].ravel();n=np.bincount(key)[key];c_=V[:,3:6]@f;fin=V[:,8]>.5
+    w_=(.13+1.5*(1-np.abs(c_))**2.4+.10*fin)/n;i=g.choice(len(V),9500,p=w_/w_.sum());ES,ET=M_w.EYE_S,M_w.EYE_T;sd=np.sign(V[(V[:,8]<.5)&(np.abs(V[:,6]-ES)<.4)&(np.abs(np.abs(V[:,7])-ET)<.2)&(c_<0),7].mean());L=[]
+    line=lambda kind,a,b,n,k,wob=0.:L.append((kind,np.asarray(a,float)*np.ones(n),np.asarray(b,float)*np.ones(n)+wob*g.normal(size=n),np.full(n,k)))
+    q=np.linspace(0,TAU,130,endpoint=False)
+    for z,k in((1.,1.5),(.56,1.0)):line(0,ES+.37*z*np.cos(q),sd*(ET+.205*z*np.sin(q)),130,k)                                                     # her eye: a ring, a smaller ring, and a light in it
+    q=np.linspace(.12,.88,110);line(0,ES-.95+1.9*q,sd*(ET-.30-.06*np.sin(q*np.pi)),110,.75)                                                   # its brow
+    q=np.linspace(0,1,420);line(0,-4.5+2.95*q,sd*(MOUTH(q)),420,1.15,.004)                                                                       # her mouth: it ends below and in front of her eye
+    for j,t in enumerate(np.linspace(2.02,3.0,8)):q=np.linspace(0,1,230);line(0,-3.7+.25*j+(8.1-.25*abs(j-3))*q,sd*t,230,.62*(1-.35*(j%2)),.003)                 # the grooves of her throat
+    I_=[];W_=[];K_=[]
+    for kind,a,b,k in L:
+        ii,ww=on_skin(V,kind,a,b);I_.append(ii);W_.append(ww);K_.append(k)
+    I_,W_,K_=(np.concatenate(x) for x in(I_,W_,K_))
+    # the outline of the fluke: for each step along each half its foremost and its last dot, as we see them
+    fl=np.nonzero(V[:,8]>1.5)[0];p2=np.stack([X[fl]@r,X[fl]@u],1);E=hull_(p2,fl);ei,ew=on_skin(V,0,[ES]*5,[sd*ET]*5);o=np.zeros((M,len(i)+len(I_)+len(E)+5,3),np.float32)
+    for k in range(M):
+        V=at_(k/M);X=V[:,:3];Y=np.stack([X@r,X@u],1);c_=np.abs(V[:,3:6]@f);b_=np.maximum((1-c_[i])**1.7,.24*fin[i]);o[k]=np.concatenate([np.concatenate([Y[i],b_[:,None]],1),np.concatenate([(Y[I_]*W_[...,None]).sum(1),K_[:,None]],1),np.concatenate([Y[E],np.full((len(E),1),.78)],1),np.concatenate([(Y[ei]*ew[...,None]).sum(1),np.full((5,1),4.)],1)])
+    m=o[...,:2].reshape(-1,2);lo,hi=np.percentile(m,.2,0),np.percentile(m,99.8,0);o[...,:2]=(o[...,:2]-(lo+hi)/2)/(hi-lo)[0]*2;return o,np.ones(o.shape[1],np.float32)
+MOUTH=lambda q:1.86-.04*np.sin(q*np.pi)-.11*q**4
+def hull_(p,idx,n=260):
+    """the dots on the outer edge of a flat figure: what one touches when one comes from outside"""
+    a=np.zeros((1400,1400),np.uint8);lo=p.min(0);s=1300/np.ptp(p,axis=0).max();q=((p-lo)*s+40).astype(int);a[q[:,1],q[:,0]]=255;a=cv2.morphologyEx(a,cv2.MORPH_CLOSE,np.ones((41,41),np.uint8));c=max(cv2.findContours(a,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=len)[:,0,:]
+    from scipy.spatial import cKDTree
+    l=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))];t=np.linspace(0,l[-1],int(n*1.7));e=np.stack([np.interp(t,l,c[:,0]),np.interp(t,l,c[:,1])],1);return idx[cKDTree(q).query(e)[1]]
 def threads(D):
     """the umbrella gets its ribs and forty long threads: they are light, not skin"""
     o,b=D;g=np.random.default_rng(5);x=o[0,:,0];cx=0;top=o[0,:,1].max();E=[]

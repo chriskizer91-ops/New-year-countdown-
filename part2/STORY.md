@@ -12,9 +12,9 @@ It is lit again from there, the sky answers with the black sun of that very day,
 
 ## Who is in the picture
 
-The sky, the water, 365 lanterns, fireflies, nine cranes, a black sun. The hero is the little lantern of 12 August.
+The sky, the water, 365 lanterns, fireflies, cranes (nine that go south in 9, five that cross the great moon in 15), a black sun. The hero is the little lantern of 12 August.
 
-No face, anywhere. People are five small dark shapes, seen from behind against the light, never higher than a third of the picture, only in shots 2, 4, 15, 16 and 18, where they show how large everything is: about 48 of 183 seconds. No hands, no mittens, no boots close up.
+No face, anywhere. People are five small dark shapes, seen from behind against the light, never higher than a fifth of the picture, only in shots 2, 15, 16 and 18, where they show how large everything is: 36 of 183 seconds. No hands, no mittens, no boots close up.
 
 What the faces did, the night does now, on exactly the same sounds: the fireflies carry the little one (7), it finds its light alone, and the sky answers (12), and the rings of all nights are woven into one cloth (18).
 
@@ -62,26 +62,26 @@ What the faces did, the night does now, on exactly the same sounds: the fireflie
 | No. | Seconds | Shot | Camera |
 |---|---|---|---|
 | 1 | 0.00 to 16.08 | A moon under the water | The fixed picture for three seconds, then slowly forward and down, very close to the place where it comes up. From 11.49 a little back up again. |
-| 2 | 16.08 to 24.00 | A path to five small shapes | Low over the path, then a slow climb to the left until we see where the nights go. |
+| 2 | 16.08 to 24.00 | The light comes over the water | Low over the water; then it gets up with the nights and turns after them, to the left: the five small shapes go out of the picture on the right, at 19.8. |
 | 3 | 24.00 to 31.92 | The moon comes back | Glides along the row, four metres from it, at walking speed; at rest from 29.94. |
-| 4 | 31.92 to 43.83 | A page, and two more months | Slowly back and up. From 36 it looks up after the nights: the people go out of the picture below. From 41.6 it looks at the last flake, 30 cm away. |
+| 4 | 31.92 to 43.83 | A page, and two more months | Slowly back and up. From 36 it looks up after the nights. From 41.6 it looks at the last flake, 30 cm away. |
 | 5 | 43.83 to 47.79 | April rain | Down at the water, 1.2 m away. Nobody is in the picture. |
-| 6 | 47.79 to 59.70 | May, June, July | The one long flight of this part: 28 m up in twelve seconds, like a balloon. In the middle it looks down on the flowers. |
+| 6 | 47.79 to 59.70 | May, June, July | The one long flight of this part: 26 m up and 15 m back in twelve seconds, like a balloon. At the end all four flowers lie under it like a clover leaf, and the months hang over them. |
 | 7 | 59.70 to 67.63 | The night without a moon | With the fireflies over the water, closer and lower until the little one is 2.6 m away. At the end the view goes up with it. |
 | 8 | 67.63 to 79.43 | Inside the wheel | In the hub. It hardly moves, only looks slowly from left to right, along August, September, October. |
 | 9 | 79.43 to 83.50 | The cranes go south | From the water beside the wheel, with a long lens, follows them slowly. The sky behind the birds is empty. |
 | 10 | 83.50 to 92.42 | The last night takes its place | High up over the near edge of the wheel, first seeing all of it below, then 14 m down and closer to the gap in eight seconds. |
 | 11 | 92.42 to 101.17 | One goes out | First the whole row of August, nearly still, nine metres away. With the tones it follows the light along the row and comes to rest in front of the little one, 4.6 m away, at 99.05. |
 | 12 | 101.17 to 117.21 | The light is still in the water | Very close and very slow: 2.2 m away, 1.4 m when they touch. First it looks down into the water, then the two lanterns stand over each other like an hourglass. From 109 it goes back 4 m and looks up. Black sun, lantern, mirror stand in one line. |
-| 13 | 117.21 to 123.15 | Weightless | 2.5 m behind it and a little lower, at 5 m a second along a circle of 20 m: through May, June and July into August. Slower and slower from 121.5. |
-| 14 | 123.15 to 131.11 | The whole year | First close under it, looking up, with a wide lens; then 36 m back until the mirror closes the circle. |
+| 13 | 117.21 to 123.15 | Weightless | 4.4 m under the hanging nights and 2.5 m behind the little one, along a circle of 20 m: through May, June and July into August. Slower and slower from 121.5. |
+| 14 | 123.15 to 131.11 | The whole year | First close under it, looking up, with a wide lens; then 44 m back until the whole wheel, with its rim and its rays, hangs free in the sky and the mirror closes the circle. |
 | 15 | 131.11 to 146.86 | All the moons are one moon | One take, nearly still. Goes 6 m back in sixteen seconds. |
 | 16 | 146.86 to 152.94 | Twelve hoops | Low, nine metres behind the five, looking up and through. Goes 3 m back. |
 | 17 | 152.94 to 158.87 | A flower from above | Straight down. Rises from 80 to 94 m. |
 | 18 | 158.87 to 170.81 | The year lies down on the water | In the air among the lanterns, 12 m up, sinks with them, a little slower than they do. At 5.4 m on the great drum. Then on down to the little one in front. |
 | 19 | 170.81 to 182.64 | Good night, one after another | Low, then slowly back and up into the fixed picture, there from 179.64. |
 
-**The one moment:** 138.22. The nights stand together as one full moon, and its light lies on the water right up to us. Its small twin is 107.19, when the flame climbs out of the water.
+**The one moment:** 138.22. The nights stand together as one full moon, and its light lies on the water right up to us; then the cranes cross it. Its small twin is 107.19, when the flame climbs out of the water.
 
 ## Shot by shot
 
@@ -120,28 +120,30 @@ Lens: hand 0 until 3, then .3, sharp at 3.7 from 6 to 11.5, blur K 30, begins wi
 **Way of the light:** (1.54, 0, -9, -34), (3.54, 0, -6.4, -28.5), (4.03, 0, -5.6, -26.6), (6, 0, -2.9, -19), (8.36, 0, -0.55, -12.2).
 **Way note:** second, x, y, z of the middle of the lantern. On this way it is always in the picture.
 
-### 2. A path to five small shapes: 16.08 to 24.00
+### 2. The light comes over the water: 16.08 to 24.00
 
-Five drums, five lanterns, one behind the other, like stepping stones of light. At the end of the path five people stand with their backs to us, black against the night. From then on every night comes up beside them inside a thin ring of light, each with a thinner moon, and it gets darker.
+Far out on the water stand five people, very small, with their backs to us. Beside them a lantern lights up, and then the next one, and the next: five drums, five lanterns, and the light comes over the water towards us. Then they get up, one after the other, like beads on a string, and the view goes with them. From then on every night comes up inside a thin ring of light, each with a thinner moon, and hangs itself on one great bow, from the full moon high on the right to the black one low on the left.
 
-**Camera.** Low over the path, then a slow climb to the left until we see where the nights go.
+**Camera.** Low over the water; then it gets up with the nights and turns after them, to the left: the five small shapes go out of the picture on the right, at 19.8.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 16.08 | (0.9, 0.55, -14.5) | (-0.2, 1, -24) | 44 |
-| 17.20 | (0.9, 0.55, -14.5) | (-0.2, 1, -24) | 44 |
-| 24.00 | (-3, 1.7, -17.5) | (1.5, 2.4, -32) | 46 |
+| 16.08 | (0.9, 0.55, -14.5) | (-0.2, 1.25, -24) | 44 |
+| 17.10 | (0.9, 0.55, -14.5) | (-0.2, 1.25, -24) | 44 |
+| 19.90 | (-1.05, 0.95, -15.8) | (-4.1, 2.65, -25.3) | 47.5 |
+| 22.40 | (-2, 1.3, -16.9) | (-5.9, 3.35, -25.7) | 50 |
+| 24.00 | (-2.2, 1.35, -17.1) | (-6.1, 3.45, -25.8) | 50 |
 
 Lens: hand 0.4, sharp at 9.5 to 13, blur K 14, begins with a cut.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 16.08, 16.30, 16.54, 16.72, 16.85 | deep drum (1.24, 1.41, 1.02, 0.94, 1.13) | 6 to 10 January come up from the lens to the feet of the five, who stand with their backs to us |
-| 17.51, 18.50, 19.49, 20.02, 21.16, 22.26, 22.76 | clap (0.70), clap (0.63), note (1.10), clap (0.76), note (1.03), note (0.57), note (0.59) | 11 to 17 January, each a thinner moon and a weaker light. They come up left of the five, a thin ring of light round each, the older nights breathe once, and they go up to a row behind them |
+| 16.08, 16.30, 16.54, 16.72, 16.85 | deep drum (1.24, 1.41, 1.02, 0.94, 1.13) | 6 to 10 January light up, the farthest first, at the feet of the five; the light comes over the water to us. From 17.55 they get up in the same order |
+| 17.51, 18.50, 19.49, 20.02, 21.16, 22.26, 22.76 | clap (0.70), clap (0.63), note (1.10), clap (0.76), note (1.03), note (0.57), note (0.59) | 11 to 17 January, each a thinner moon and a weaker light. They come up on the left, a thin ring of light round each, the older nights breathe once, and they hang themselves on the bow, each a little lower than the one before |
 | 23.54 | note (0.85) | 18 January, new moon: only a dark paper with a thin red rim. It is nearly night |
 
 **Needs:** part2/people.py: shapes; rise(); lantern_rows.
-**People:** where (0, 0, -24); away from us: five dark shapes from behind, against the light. from left to right smallest, child, father, mother, teenager.
+**People:** where (7.2, 0, -34), a seventh of the picture high; away from us: five dark shapes from behind, against the light. from left to right smallest, child, father, mother, teenager. Out of the picture from 19.8 on.
 
 ### 3. The moon comes back: 24.00 to 31.92
 
@@ -168,9 +170,9 @@ Lens: hand 0.35, sharp at 4.0 m, blur K 50, begins with a cut.
 
 ### 4. A page, and two more months: 31.92 to 43.83
 
-A big gate of light in the sky: February, 28 nights, four rows of seven, a page from a calendar. Then the page lets go, and out of the nights a wheel begins to form. In it hangs one copper-red moon. The five shapes under it are left behind by 39. At the end the last flake of the winter hangs before the lens, large and sharp, and becomes a drop with all the lights in it.
+A big gate of light in the sky: February, 28 nights, four rows of seven, a page from a calendar. Then the page lets go, and out of the nights a wheel begins to form. In it hangs one copper-red moon. At the end the last flake of the winter hangs before the lens, large and sharp, and becomes a drop with all the lights in it.
 
-**Camera.** Slowly back and up. From 36 it looks up after the nights: the people go out of the picture below. From 41.6 it looks at the last flake, 30 cm away.
+**Camera.** Slowly back and up. From 36 it looks up after the nights. From 41.6 it looks at the last flake, 30 cm away.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
@@ -196,11 +198,11 @@ Lens: hand 0.5, sharp at 30, then .3, blur K 8, begins with a cut.
 | 42.82 | clap (2.00) | the last snowflake, a quarter of the picture high, draws itself together into a raindrop. All the nights hang in it upside down, then it falls |
 
 **Needs:** year.py: page and wheel; lantern_rows; new picture on paper: the copper moon.
-**People:** where (0, 0, -24); away from us: five dark shapes from behind, against the light. from left to right smallest, child, father, mother, teenager. Out of the picture from 39.2 on.
+**People:** nobody.
 
 ### 5. April rain: 43.83 to 47.79
 
-Only water and drops, very close. In the mirror hangs a full moon, warm as a peach, a drop falls right into it, it breaks into rings of light and closes again. Then lanterns glow under the water, near and far: May.
+Only water and drops, very close. In the mirror hangs a full golden moon. Every drop falls into it and breaks it, and it lights up; the big one, in its middle, scatters it into rings of gold. Then the water comes to rest, the moon is whole again, and round it lanterns glow under the water, near and far: May.
 
 **Camera.** Down at the water, 1.2 m away. Nobody is in the picture.
 
@@ -213,10 +215,10 @@ Lens: hand 0.2, sharp at 2.6 m, blur K 55, begins with the melt of the shot befo
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 43.83, 44.18, 44.52 | tick (1.09, 1.04, 1.22) | the first drops |
-| 44.80 | clap (1.87) | a drop falls into the middle of the moon in the mirror; it breaks into three rings of light |
-| 45.01, 45.32, 45.81, 46.16 | tick (0.85, 0.85, 1.27, 1.11) | small drops, further and further apart |
-| 46.80 | note (0.83) | the water is smooth, the moon is whole. Deep under it a rose glow: May |
+| 43.83, 44.18, 44.52 | tick (1.09, 1.04, 1.22) | the first drops, each into the moon: it breaks and lights up |
+| 44.80 | clap (1.87) | the big drop falls into the middle of the golden moon; it breaks into rings of light |
+| 45.01, 45.32, 45.81, 46.16 | tick (0.85, 0.85, 1.27, 1.11) | small drops, nearly all of them into the moon |
+| 46.80 | note (0.83) | the water comes to rest, the moon is whole again. Deep under it a rose glow: May |
 | 47.29 | note (0.96) | seven nights of May come up from the deep, one near, the others further and further away |
 | 47.63 | note (1.29) | their crowns are just below the surface |
 
@@ -227,16 +229,16 @@ Lens: hand 0.2, sharp at 2.6 m, blur K 55, begins with the melt of the shot befo
 
 Out of the water, up, and into the wheel. On the lake four great flowers of light open, one on each deep drum, and the nights of May, June and July rise between them: rose, cream, gold.
 
-**Camera.** The one long flight of this part: 28 m up in twelve seconds, like a balloon. In the middle it looks down on the flowers.
+**Camera.** The one long flight of this part: 26 m up and 15 m back in twelve seconds, like a balloon. At the end all four flowers lie under it like a clover leaf, and the months hang over them.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
 | 47.79 | (5.9, 0.95, -46.9) | (6.2, 2.6, -60) | 54 |
 | 48.70 | (5.9, 1.6, -46.4) | (5.8, 2.9, -60) | 54 |
-| 51.00 | (5.8, 6.2, -44) | (3.2, 3.4, -64) | 56 |
-| 53.60 | (6, 13, -41.5) | (1.5, 8.2, -66) | 58 |
-| 56.40 | (6.7, 21.5, -41.8) | (-4, 15.5, -67) | 58 |
-| 59.70 | (7.5, 30, -43) | (-9, 21, -68) | 56 |
+| 51.00 | (5.8, 6.2, -43) | (3.2, 3.4, -64) | 56 |
+| 53.60 | (6, 12.6, -38.5) | (0.8, 5.2, -66) | 58 |
+| 56.40 | (6.6, 20, -34.6) | (-1.2, 7.4, -67) | 59 |
+| 59.70 | (7.4, 27, -32) | (-2.6, 10.4, -68) | 60 |
 
 Lens: hand 0.6, sharp at 18 m, blur K 8, begins with a cut.
 
@@ -429,8 +431,8 @@ Lens: hand 0.22, sharp on the little one, blur K 45, from 109 falling to 14, beg
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 101.17 | note (0.85) | in the water, 1.5 m deep, a lantern burns. Above it there is nothing |
-| 102.02 | clap (0.91) | the flame in the water gets up |
+| 101.17 | note (0.85) | in the water, 1.5 m deep, a lantern burns. Above it there is nothing. Behind it its light lies on the salt as a slow golden net |
+| 102.02 | clap (0.91) | the flame in the water gets up, the net brightens, and a breath of light goes out over a few stars that sleep on the water |
 | 103.32 | tick (0.75) | and again, higher. It has come nearer |
 | 104.30 | note (1.00) | a drop falls out of the dark above. The first rim comes into the picture |
 | 105.30 | tick (0.77) | a second drop. The dark one is a hand and a half over the water |
@@ -450,9 +452,9 @@ Lens: hand 0.22, sharp on the little one, blur K 45, from 109 falling to 14, beg
 
 ### 13. Weightless: 117.21 to 123.15
 
-We fly close behind the little lantern, round the whole wheel, under the hanging nights. Three months come towards us dark, wake when it passes, and rush softly past the lens. Then it slows down, and slips into the gap in its own row.
+We fly close behind the little lantern, round the whole wheel, under the hanging nights. Three months come towards us dark; each row wakes on its sound just before we fly under it, and passes softly over us. Then it slows down, and slips into the gap in its own row.
 
-**Camera.** 2.5 m behind it and a little lower, at 5 m a second along a circle of 20 m: through May, June and July into August. Slower and slower from 121.5.
+**Camera.** 4.4 m under the hanging nights and 2.5 m behind the little one, along a circle of 20 m: through May, June and July into August. Slower and slower from 121.5.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
@@ -468,15 +470,18 @@ Lens: hand 0.35, sharp on the little one, blur K 22, begins with a cut.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 117.21, 117.71, 118.17, 118.53 | clap (1.47, 1.57, 1.35, 0.98) | the nights of April and May wake where it flies through: first the nearest, then outwards along the month |
+| 117.21 | clap (1.47) | May wakes, close over us |
+| 117.71 | clap (1.57) | June, the next row: first the nights nearest to its way |
+| 118.17 | clap (1.35) | and further out along the row |
+| 118.53 | clap (0.98) | all of June. We fly under it |
 | 118.87 | clap (2.00) | far ahead one light goes on: the full moon of 27 August shows it the way home |
-| 119.20 | deep drum (1.32) | it flies through June: the near nights of the month wake |
-| 119.69 | clap (1.18) | and all of June |
-| 120.68 | deep drum (1.88) | July |
-| 121.50 | note (1.26) | all of July. It flies slower |
-| 122.00 | note (0.87) | its own row: the neighbours to left and right wake |
+| 119.20 | deep drum (1.32) | July: the nights nearest to its way |
+| 119.69 | clap (1.18) | all of July. We fly under it |
+| 120.68 | deep drum (1.88) | the far end of August, round the full moon: that is home |
+| 121.50 | note (1.26) | the light comes along the row towards the empty place. It flies slower |
+| 122.00 | note (0.87) | the neighbours to left and right of its place wake |
 | 122.65 | note (1.41) | and the next ones |
-| 122.98 | note (1.34) | the whole row. It hangs a hand's width under its place |
+| 122.98 | note (1.34) | the whole row, and September behind it. It hangs a hand's width under its place |
 
 **Needs:** year.py: wheel, brightness of each night by hand; lantern_rows.
 
@@ -484,13 +489,13 @@ Lens: hand 0.35, sharp on the little one, blur K 22, begins with a cut.
 
 For the first time we see all of it: 365 lanterns, one great wheel that stands up out of the lake, as high as a tower, and half of it again in the mirror. In its middle a rose window of light grows, one row of petals on each drum, and round it the whole sky turns again: every star draws a circle.
 
-**Camera.** First close under it, looking up, with a wide lens; then 36 m back until the mirror closes the circle.
+**Camera.** First close under it, looking up, with a wide lens; then 44 m back until the whole wheel, with its rim and its rays, hangs free in the sky and the mirror closes the circle.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 123.15 | (4, 2.4, 12) | (1.2, 25.5, -58) | 71 |
-| 126.40 | (2, 2.8, 27) | (0.8, 25.5, -58) | 68 |
-| 131.11 | (0, 3.4, 48) | (0, 21.2, -58) | 64 |
+| 123.15 | (5, 2.4, 18) | (1.4, 31.5, -58) | 72 |
+| 126.40 | (2.5, 2.8, 38) | (0.8, 29.3, -58) | 68 |
+| 131.11 | (0, 3.4, 62) | (0, 26, -58) | 63 |
 
 Lens: hand 0.5, sharp at 85 m, blur K 4, begins with a cut.
 
@@ -506,7 +511,7 @@ Lens: hand 0.5, sharp at 85 m, blur K 4, begins with a cut.
 
 ### 15. All the moons are one moon: 131.11 to 146.86
 
-The wheel lets go. The nights drift apart, dark embers in the sky. And then they stand as one great moon: thin, half, three quarters, full. The 128 darkest nights of the year are its dark seas. A road of light lies on the water, right up to us.
+The wheel lets go. The nights drift apart, dark embers in the sky. And then they stand as one great moon: thin, half, three quarters, full. The 128 darkest nights of the year are its dark seas. A road of light lies on the water, right up to us. Then five cranes fly over the moon, one behind the other, small and dark, a wing beat on every second beat of the song.
 
 **Camera.** One take, nearly still. Goes 6 m back in sixteen seconds.
 
@@ -527,10 +532,13 @@ Lens: hand 0.5, sharp at 120 m, blur K 3, begins with a cut.
 | 137.53 | note (1.68) | it holds its breath |
 | 138.01 | clap (1.27) | only the left edge is missing |
 | 138.22 | deep drum (2.00) | FULL. The great moon stands in the sky, and its road of light on the water |
-| 140.51, 141.69, 143.00 | deep drum (2.00, 1.42, 1.43) | a ring runs along the road of light |
-| 143.82, 143.97 | note (2.00, 1.94) | in the middle of the darkest sea the little one glints, twice |
+| 140.51 | deep drum (2.00) | the first of five cranes flies before the moon, a small dark shape. A ring runs along the road of light |
+| 141.69 | deep drum (1.42) | the third crane (the second came on 141.01). A ring runs along the road of light |
+| 143.00 | deep drum (1.43) | the fifth crane (the fourth came on 142.33). A ring runs along the road of light |
+| 143.82 | note (2.00) | in the middle of the darkest sea the little one glints |
+| 143.97 | note (1.94) | and once more. The first crane leaves the moon; the others follow on 144.47, 144.97 and 145.64 |
 | 144.65 | note (1.36) | the moon breathes |
-| 146.45 | note (1.35) | it loosens, twelve circles can be seen in it |
+| 146.45 | note (1.35) | the last crane is out of the moon, and it loosens: twelve circles can be seen in it |
 
 **Needs:** year.py: moon, moonlight; part2/people.py: shapes.
 **People:** where (0, 0, -24); away from us: five dark shapes from behind, against the light. from left to right smallest, child, father, mother, teenager.
@@ -621,7 +629,7 @@ Lens: hand 0.35, sharp at 7, from 166 on the little one, blur K 16, begins with 
 
 ### 19. Good night, one after another: 170.81 to 182.64
 
-The nights sink. From the horizon towards us, month after month, each lantern goes down through its own reflection and its light with it. The little one is last. Then there is the still water, as it was.
+The nights sink. Month after month goes down through its own reflection and takes its light with it, from the edges of the picture towards the middle, until only the little one is left. It is the last. Then there is the still water, as it was.
 
 **Camera.** Low, then slowly back and up into the fixed picture, there from 179.64.
 
@@ -636,7 +644,7 @@ Lens: hand .4, falling to 0 at 179.64, sharp at 12 m, blur K 10, begins with a c
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 171.47, 171.81, 172.31, 172.97, 173.54, 175.03, 175.23, 175.42, 175.61, 175.81, 175.99, 176.38 | note (0.52), tick (0.94), deep drum (0.55), deep drum (1.10), deep drum (0.76), note (0.83), note (1.47), note (1.01), note (0.95), note (0.99), note (1.07), note (0.92) | one month each, January to December, from the horizon to us |
+| 171.47, 171.81, 172.31, 172.97, 173.54, 175.03, 175.23, 175.42, 175.61, 175.81, 175.99, 176.38 | note (0.52), tick (0.94), deep drum (0.55), deep drum (1.10), deep drum (0.76), note (0.83), note (1.47), note (1.01), note (0.95), note (0.99), note (1.07), note (0.92) | one month each, January to December: the light goes out from both edges of the picture towards the little one in the middle |
 | 177.22 | note (1.02) | only the little one is left, at (0,0,-12.2), where the first moon of the year came up |
 | 177.67 | note (0.77) | it dips |
 | 178.19 | note (0.63) | it is under |

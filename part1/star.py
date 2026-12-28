@@ -16,7 +16,7 @@ if ENG not in sys.path:sys.path.insert(0,ENG)
 import numpy as np,cv2
 from scipy.interpolate import PchipInterpolator
 from scipy.special import j0
-from kit import *
+from kit import *;import stage2
 from more import rise_out,settle
 SHOTS=json.load(open(HERE+'/shots.json'));SONG=Song(HERE+'/song.json');RAIN=np.array(SHOTS[0]['stars']['rows'],float)     # second strength tone x z wave, and where it comes up again: x z
 smooth=lambda x:(lambda t:t*t*t*(t*(t*6-15)+10))(np.clip(x,0,1));F32=np.float32
@@ -25,6 +25,9 @@ def swell(T,t,up=.12,down=.5):
     """a breath of light: 0, 1 at second t, 0 again.  it sets off up seconds earlier, so that it is there on the sound"""
     u=np.asarray(T,float)-t;return np.where(u<0,smooth(1+u/up),np.exp(-np.maximum(u,0)/down)*(1+np.maximum(u,0)/down))
 CUTS=[float(s['from']) for s in SHOTS]+[float(SHOTS[-1]['to'])];_path=lambda K:tuple(keys(*[(q[0],*np.atleast_1d(q[k])) for q in K]) for k in(1,2,3));_L=[_path(s['camera']['keys']) for s in SHOTS]
+def _two(A,B,t):return tuple((lambda T,a=a,b=b:a(T) if T<t else b(T)) for a,b in zip(A,B))                # a cut inside a shot: keys until keys2 begins
+for i_,s_ in enumerate(SHOTS):
+    if 'keys2' in s_['camera']:_L[i_]=_two(_L[i_],_path(s_['camera']['keys2']),s_['camera']['keys2'][0][0])
 OURS={}                                                                                                # shots whose camera is not that of shots.json, from 0
 def shot(T):
     """0 for the first shot"""
@@ -42,7 +45,7 @@ FROM_WHEELS=V(-.92,0,-.39)                                                      
 PAPERS=np.array([(4.55,0,-18.10),(6.02,0,-19.42),(5.32,0,-21.20),(3.36,0,-21.04),(2.92,0,-19.12)],float)      # five folded papers on the water, in a ring; the first one is lit by the star
 _way=keys((LAND,*SPOT),(105.9,*SPOT),(106.6,4,.006,-17),(107.41,4,.062,-17),(108.67,4,.225,-17),(109.7,4,.300,-17),(111.49,4,.335,-17),(112.67,4.10,.325,-17.30),(114.54,4.47,.215,-17.95),(115.59,4.55,.062,-18.10),(116.5,4.55,.045,-18.10),(BURN,4.55,.045,-18.10))      # it lies, lets itself be lifted out of the water in a drop, floats to the paper, and sinks into the middle of it
 _pow=keys((23.0,.55),(24.2,1.),(26.6,.80),(90.0,.80),(90.75,1.25),(94.,1.),(99.,1.),(107.4,1.10),(111.5,1.05),(115.6,.95),(117.2,.86),(117.95,.68),(119.2,.62),(119.85,.46),(122.7,.36),(123.5,.34),(124.6,.24),(126.4,.105),(127.2,.075),(130.6,.060),(131.35,.030),(BURN-.03,.024))
-_beats=[(24.65,.30,.05,.30),(25.01,.24,.05,.3),(25.29,.2,.05,.3),(25.67,.16,.05,.35),(26.04,.12,.05,.4),(29.31,.75,.40,1.1),(33.87,.30,.35,.9),(36.94,.2,.4,1.),(43.76,.2,.4,.9),(45.26,.2,.4,.9),(47.51,.35,.4,.7),(49.70,.45,.12,.16),(49.96,.45,.10,.55),(51.83,.6,.35,.8),(57.88,.2,.2,.5),(59.40,.6,.3,1.1),(63.20,.3,.35,1.),(79.88,.35,.12,.5),(80.40,.5,.4,1.),(81.91,.4,.4,1.),(90.69,.75,.35,.8),(96.65,.3,.3,.7),
+_beats=[(24.65,.30,.05,.30),(25.01,.24,.05,.3),(25.29,.2,.05,.3),(25.67,.16,.05,.35),(26.04,.12,.05,.4),(29.31,.75,.40,1.1),(33.87,.30,.35,.9),(34.40,1.6,.06,.45),(36.94,.2,.4,1.),(43.76,.2,.4,.9),(45.26,.2,.4,.9),(47.51,.35,.4,.7),(49.70,.45,.12,.16),(49.96,.45,.10,.55),(51.83,.6,.35,.8),(57.88,.2,.2,.5),(59.40,.6,.3,1.1),(63.20,.3,.35,1.),(79.88,.35,.12,.5),(80.40,.5,.4,1.),(81.91,.4,.4,1.),(90.69,.75,.35,.8),(96.65,.3,.3,.7),
     (97.92,.3,.35,.9),(100.50,.75,.05,.045),(100.62,.75,.05,.045),(100.77,.95,.06,.55),(104.58,.6,.05,.045),(104.70,.6,.05,.045),(104.85,.9,.06,.55),(107.41,.3,.3,.8),(109.19,.15,.3,.8),(112.67,.15,.4,.9),(116.34,.22,.10,.25),(120.36,.16,.07,.16),(120.69,.08,.07,.2),(123.78,.42,.42,.62),(128.892,.30,.42,.34),(129.915,.05,.07,.07),(130.089,.065,.07,.07),(130.254,.055,.07,.07),(130.429,.05,.07,.07),(130.593,.045,.07,.10),(130.927,.13,.12,.16)]           # second, how much brighter, up, down
 _hue=[(0.,(1.,.10,.012)),(.05,(1.,.13,.020)),(.12,(1.,.25,.055)),(.26,(1.,.46,.17)),(.45,(1.,.70,.42)),(.68,(.98,.88,.82)),(.95,(.70,.87,1.18)),(2.,(.62,.84,1.28))];_hx=np.array([a for a,_ in _hue]);_hc=np.array([b for _,b in _hue])
 hue=lambda p_:np.stack([np.interp(p_,_hx,_hc[:,j]) for j in range(3)],-1)                              # a cooling star goes from ice blue over white and amber to red
@@ -77,7 +80,7 @@ def ripple(s):
     """height of the rings of a dent, by the law of water: distance in widths of the dent, s how far a long wave has run"""
     return -_J@(_kap**3/4*np.exp(-_kap**2/4)*np.cos(_om*s)*np.exp(-.0035*_kap**2*s)*_dk).astype(F32)
 _far=np.array([np.linalg.norm(V(r[3],0,r[4])-lens(r[0])[0]) for r in RAIN]);WIDE=.045+.0042*_far;DEEP=.0052*(.55+.45*RAIN[:,1])*(WIDE/.075)**.9;RUN=.95+.030*_far     # far stars make wider rings, else nobody would see them
-MORE=[(48.68,2.7,-17.9,.06,.006,1.0),(49.01,5.2,-17.7,.06,.005,1.0),(148.34,4.34,-17.37,.22,.0050,1.2),(182.515,0.,-13.,.13,.016,1.35)]+[(t,x,z,.07,.007,.9) for q,xs in(((83.18,83.52,83.64,83.94,84.22),-2.5),((87.19,87.58,87.73,87.89,88.38),-2.5),((91.28,91.57,91.84,92.07,92.33),-.62)) for t,(x,z) in zip(q,((-5.5,-15),(-4.7,-15.1),(-3.95,-14.95),(-3.2,-15.05),(xs,-15.55 if xs>-2 else -15.)))]    # rings that no star of the list has made: second x z width depth speed
+MORE=[(48.68,2.7,-17.9,.06,.006,1.0),(49.01,5.2,-17.7,.06,.005,1.0),(148.34,4.34,-17.37,.085,.0045,1.0),(182.515,0.,-13.,.13,.016,1.35)]+[(t,x,z,.07,.007,.9) for q,xs in(((83.18,83.52,83.64,83.94,84.22),-2.5),((87.19,87.58,87.73,87.89,88.38),-2.5),((91.28,91.57,91.84,92.07,92.33),-.62)) for t,(x,z) in zip(q,((-5.5,-15),(-4.7,-15.1),(-3.95,-14.95),(-3.2,-15.05),(xs,-15.55 if xs>-2 else -15.)))]    # rings that no star of the list has made: second x z width depth speed
 def rings(T,back=4.5):
     """rows: second x z width depth speed"""
     k=(RAIN[:,0]<=T)&(RAIN[:,0]>T-back)&(RAIN[:,0]<64.4);o=np.stack([RAIN[k,0],RAIN[k,3],RAIN[k,4],WIDE[k],DEEP[k],RUN[k]],1);m=[r for r in MORE if T-back<r[0]<=T];u=np.nonzero((UP_T<=T)&(UP_T>T-back))[0];x_,z_=spots(T)
@@ -132,6 +135,7 @@ def fall_(u,dur,h,slant=.16):
 DUR=np.clip(.80+.012*_far,.85,1.35);HIGH=2.0+.30*_far;SHARE=np.clip(.26+.62*RAIN[:,1],0,1.35);TONE=np.clip((RAIN[:,2]-50)/36,0,1)
 FALLS=(RAIN[:,5]>0)&(RAIN[:,0]>.5)&(RAIN[:,0]<64.4)                                                   # our own star has its own way; at .14 only the ring; the last nine are drops from the truck
 GUIDE=[(t,V(x,-.012,z)) for t,x,z in zip((79.16,79.53,79.66,80.06,80.23),(-14.05,-13.95,-13.80,-13.58,-13.28),(-18.63,-18.53,-18.42,-18.30,-18.18))]                                # five notes, five small lights under the water, from the red boots out of the picture: this way
+WAIT=[]                                                                                                # (second, place, power): small lights under the water that stay until the lantern burns.   middle.py fills it
 def rain(T):
     """all stars that fall now or are going out under the water: rows of  place, a moment ago (4 places back along its way), power, colour, seconds since it landed"""
     o=[]
@@ -142,10 +146,18 @@ def rain(T):
             die=float(ss(4.5,2.2,u));q=SHARE[i]*(.95*math.exp(-u/.13)+.62*math.exp(-u/1.25)*(1+.10*math.sin(T*3.1+i)))*die;o.append(dict(p=p_+V(0,-.012+ring_at(T,*p_[[0,2]]),0),tail=None,power=q,col=c*mix(1,V(.72,.86,1.10),float(ss(0,2.5,u))),u=u))
     for t,p_ in GUIDE:
         if t-.12<T<t+3.4:o.append(dict(p=p_,tail=None,power=.72*float(swell(T,t,.12,.9))+(.60*float(swell(T,79.88,.10,.7)) if t<79.88 else 0.),col=V(.66,.86,1.24),u=max(T-t,1e-3)+.4))
+    if WAIT and WAIT[0][0]-.5<T<BURN+1.7:                                                          # the fallen stars wait under the water round the dying lantern
+        for i,(t,p_,k) in enumerate(WAIT):
+            on_=float(ss(t-.10,t+.30,T))
+            if on_>0:o.append(dict(p=p_,tail=None,power=k*on_*(.44+.10*math.sin(T*1.7+i*2.1)+.55*float(swell(T,t,.10,.5))+.5*float(swell(T,BURN,.10,.35)))*(1-.62*float(ss(BURN-1.05,BURN-.25,T)*ss(BURN+.12,BURN-.03,T)))*float(ss(BURN+1.8,BURN+.45,T)),col=mix(V(.62,.84,1.26),V(1.25,.78,.36),float(ss(BURN,BURN+.35,T))),u=T-t+.4))
     if LAND-1.2<T<LAND:s=star(T);o.append(dict(p=s['at'],tail=SPOT+fall_(T-LAND-np.linspace(0,.22,7),1.2,9.5,.55),power=s['power'],col=s['col'],u=T-LAND,ours=True))
     return o
 # ================================================================ the painter of small lights.  B a picture (h w 3) of light, Z how far everything is, c the camera
 def _view(X,Z,w,h,cc):n=np.ctypeslib.as_array;f_=ct.POINTER(ct.c_float);return n(ct.cast(X,f_),(h,w,3)),n(ct.cast(Z,f_),(h,w)),cc._obj
+def edges_rest(film,X,Z,w,h,k=27.):
+    """call this before light is laid over the picture by hand.  the painter keeps the rims of bodies back until everything behind them is there (edges.inc), and light that is added meanwhile does not reach them: a truck in the shine of its own lamps got a black dotted outline.   now they go into the picture first"""
+    S=film.S
+    if stage2.EDGES and (w,h) in((S.W,S.H),(S.W+2*S.mx,S.H+2*S.my)):C.edges_close();C.edges_open(X,Z,w,h,k,0)
 def on(c,q):
     """place in the world -> place in the picture, depth, distance"""
     e=np.asarray(q,float)-[c.px,c.py,c.pz];z=e@[c.fx,c.fy,c.fz];zz=np.maximum(z,1e-3);return c.cx+c.f*(e@[c.rx,c.ry,c.rz])/zz,c.cy-c.f*(e@[c.ux,c.uy,c.uz])/zz,z,np.linalg.norm(e,axis=-1)
@@ -224,7 +236,7 @@ def bed(B,q,c,at,p_,col,T,size=.55,un=False):
     if x1<=x0 or y1<=y0:return
     d=.020;X,Z_,t,cs=_plane(c,h,w,x0,x1,y0,y1,q,d if D<9 else 0.);dx,dz=at[0]-X,at[2]-Z_;r=np.sqrt(dx*dx+dz*dz)+1e-6;up=.017;fp=t/c.f
     I=.30*(up*up/(r*r+up*up+(fp*.6)**2))**1.25+.020/(1+(r/.085)**2)**1.35;t0=.040;ri=ss(t0*.72,t0*1.22,r)*np.exp(-np.maximum(r-t0,0)/.045);I=I+.034*ri
-    N=q.get('near');rel=1.;al=.52
+    N=q.get('near') if q.get('patch') is not None else None;rel=1.;al=.52                              # while a wind goes over the lake the close water lends its place to the ripples
     if D<9:
         if N is not None:x_,z_,S,_=q['patch'];n=N['fn'];F_=N['floor'][:n*n*4].reshape(n,n,4);g=cv2.remap(F_,((X-x_)/S*n-.5).astype(F32),((Z_-z_)/S*n-.5).astype(F32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);al,gx,gz=g[...,3],g[...,1],g[...,2]
         else:M=_salt();n=M.shape[0];g=cv2.remap(M,((X/20*n-.5)%(n-1.01)).astype(F32),((Z_/20*n-.5)%(n-1.01)).astype(F32),cv2.INTER_LINEAR);al,gx,gz=g[...,0],g[...,1]*.8,g[...,2]*.8
@@ -307,7 +319,8 @@ def stand_out(stage,T):
     return 1+(_C['more']-1)*float(ss(.1,6.,T)*ss(END-.15,END-3.2,T))
 def lamps(T,film):
     """all lanterns of this second as rows for the painter (A Ad U Ud), and what has turned into light: shoot (stars), partsU (lights under the water), parts (drops from their rims)"""
-    s=film.S;cat=catalog(s);sky=s.star_list(.889,T,s.H).copy();sky[:,3:6]*=.055*sees(T)['gstar'];more=stand_out(s,T);g=1-np.asarray(ss(GONE,GONE+.35,T));shoot=[];F=five(T);W_=crowd(T);k=np.nonzero(W_['there']>0)[0] if T>144 else np.zeros(0,int);e=lens(T)[0];k5=np.arange(5)
+    # the last shot counts its seconds back from the last picture (more.settle), and the stars twinkle by that clock: the light of a star that is taken away must be of the same moment, or a black speck stays behind
+    s=film.S;cat=catalog(s);sky=s.star_list(.889,T if T<LAST else T-185+1/30,s.H).copy();sky[:,3:6]*=.055*sees(T)['gstar'];more=stand_out(s,T);g=1-np.asarray(ss(GONE,GONE+.35,T));shoot=[];F=five(T);W_=crowd(T);k=np.nonzero(W_['there']>0)[0] if T>144 else np.zeros(0,int);e=lens(T)[0];k5=np.arange(5)
     P5,s5,f5,t5=F['pos'],F['size'],F['fire'],F['there'];Pc,sc,fc,u=(W_[n][k] for n in('pos','size','fire','u'));o={}
     for j,(t,_) in enumerate(BELLS):                                                                # high bells: each makes one lantern brighter, now here, now there
         if t-.2<T<t+3:fc=fc*(1+1.1*float(swell(T,t,.14,.45))*(k==BELL_AT[j]))
@@ -380,14 +393,15 @@ def into(q,T,film,rain_=True,sea_=True,ours=True,home=True,eye=True,close=True):
             if show and s['phase']!='paper' and s['at'][1]-wet<.02:bed(B,q,c,s['at'],s['power'],s['col'],T,.8)
         if layer==1:
             for r in R_:
-                if r['u']<0:tail(B,Zm,c,L,r['tail'],r['power'],r['col'],un)
-                if r['u']<0 or not un:spark(B,Zm,c,L,r['p'],r['power'],r['col'],T,un,seed=float(r['p'][0]*.37%1),halo=.8)
+                f_=.30 if un and 18.3<T<34.38 else 1.                                              # looking down into the water: the small waves would break the bright mirror images of falling stars into curls
+                if r['u']<0:tail(B,Zm,c,L,r['tail'],r['power']*f_*(.5+.5*(f_==1.)),r['col'],un)
+                if r['u']<0 or not un:spark(B,Zm,c,L,r['p'],r['power']*f_,r['col'],T,un,seed=float(r['p'][0]*.37%1),halo=.8)
             if show and (not un or s['at'][1]-wet>.004):spark(B,Zm,c,L,s['at'],s['power']*(float(ss(.004,.07,s['at'][1]-wet)) if un else 1.),s['col'],T,un,through=float(ss(122.9,123.4,T)),seed=.3)
     if rg or R_ or show:
         inner=(old or {}).get('own')
         def own(layer,*a):
             if layer==0:paint(0,*a)
             if inner:inner(layer,*a)
-            if layer==1:paint(1,*a)
+            if layer==1:edges_rest(film,*a[:4],q.get('expo',9.)*4);paint(1,*a)
         q['truck']=dict(old,own=own) if old else dict(x=1e6,z=1e6,yaw=0.,lamps=0.,own=own)                # the painter lets a truck bring its own brush: we use it to paint small lights in front of and behind everything else
     return q

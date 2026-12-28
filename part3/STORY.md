@@ -71,8 +71,8 @@ Then everybody is there once, together. Only one is still missing, and the crane
 | 13 | 116.18 to 124.18 | The ground answers | Straight down on the smallest. Rises from 8.6 to 62 m so that everything shrinks evenly, and moves with the middle of the animal, so that she is whole at 122.90. |
 | 14 | 124.18 to 132.19 | Seven lamps on a hill | Low, far behind the five, hardly moves. Half of the picture is sky. |
 | 15 | 132.19 to 140.19 | The dance on her back | From four metres up a slow arc of ten metres round them, left to right, so that the shell reads as a shell. |
-| 16 | 140.19 to 144.19 | The oldest and the smallest | Close, no movement of the hand, comes 16 cm closer. |
-| 17 | 144.19 to 152.20 | Everybody, once | From up here everything fits. Sinks 2 m, comes 3 m closer. Almost still. |
+| 16 | 140.19 to 144.19 | The oldest and the smallest | Close, no movement of the hand, comes 32 cm closer. The foot lies on the edge of her nose as the lens sees it, so that nobody has to guess whether it touches. |
+| 17 | 144.19 to 152.20 | Everybody, once | Low over the water, everything round one middle line, above and below alike. Comes 2 m closer. Almost still. |
 | 18 | 152.20 to 160.40 | One more invitation | The fixed picture from the first to the last second. No movement at all. |
 
 **The one moment:** 113.87 to 116.18. The smallest hops twice on the same spot. Nothing. Then the ground answers, twice, and lights up.
@@ -298,7 +298,7 @@ Lens: hand 0.3, sharp at 24 m, blur K 4, tilt 0 to 6 degrees, begins with a cut.
 
 ### 9. And her other half: 88.19 to 96.18
 
-From far off, at the water: the umbrella above, the umbrella below, one great lantern of glass, and five small dark figures in the middle of it, with their backs to us. Then something far away calls. All heads turn. Nobody comes.
+From far off, at the water: the umbrella above, the umbrella below, one great lantern of glass, and five small dark figures in the middle of it, with their backs to us. The umbrella turns slowly, like a roundabout, and her petals play the tune: every tone lights the petals of its colour, first above, and half a beat later in the mirror. Then something far away calls. All heads turn. Nobody comes.
 
 **Camera.** Almost at the water, sinks from 1.8 m to 45 cm until both halves are equal.
 
@@ -311,15 +311,16 @@ Lens: hand 0.4, sharp at 40 m, blur K 4, begins with a cut.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 88.19 | deep drum (1.06) | above and below, whole |
+| 88.19 | deep drum (1.06) | above and below, whole, all petals at once |
+| 88.51 to 95.67 | 20 notes | the petals of the tone's colour light up; the picture in the water answers a quarter of a second later. All the while the umbrella turns slowly, a seventh of a circle in the whole shot |
 | 90.16 to 90.90 | swell (loudness 0.48) | a long tone from far out: the mirror bends, slowly, from the horizon to us. She has called |
 | 90.52 | tick (1.06) | the middle of the call: a ring as wide as the picture |
 | 91.36 | clap (0.97) | the five dark heads begin to turn a little, towards the call |
 | 93.35 | note (0.83) | all look to the horizon |
 | 95.67 | note (0.90) | the small blue one answers, one ring |
-| 95.85 | clap (1.09) | all seven answer |
+| 95.85 | clap (1.09) | all seven answer, and all petals |
 
-**Needs:** models/guests: umbrella at (0,26,-46) R 27, r0 .62; models/family, light detail; the voice.
+**Needs:** models/guests: umbrella at (0,23.3,-46) R 25, turned by hand, her petals drawn twice, above and in the mirror; models/family, light detail; the voice.
 **People:** (-0.2, 0, 2).
 
 ### 10. All the way up: 96.18 to 104.18
@@ -347,7 +348,7 @@ Lens: hand 0.5, sharp at 46 m, blur K 5, begins with a cut.
 
 ### 11. A light to hold: 104.18 to 112.17
 
-The smallest sits alone on the water. Seven small lights come down one thread of the umbrella, one for each tone, and six lie down round it. It looks from one to the next. The last one hangs before its nose. It swallows it. And is lit from inside, in all colours, one after another. Then it sings, and out comes one white light that runs up the thread, the six others after it. The smallest turns away in one hop, looks after them, and far above the whole great umbrella lights up, once.
+The smallest sits alone on the water. Seven small lights come down one thread of the umbrella, one for each tone, and six lie down round it. It looks from one to the next. The last one hangs before its mouth. It swallows it, and is lit from inside. Then the six others jump after it, one on every tone, in a bow from the water into its mouth, and each time the frog takes that colour. It holds them all in its cheeks. Then it sings, and out comes one white light that runs up the thread. The smallest turns away in one hop, looks after it, and far above the whole great umbrella lights up, once.
 
 **Camera.** A forearm away, nearly still, until 108. Then it leans back and opens, until the frog is small and the umbrella stands over it.
 
@@ -365,8 +366,9 @@ Lens: hand 0.35, sharp on the frog, blur K 26, 5 from 109.6, begins with a cut.
 | Second | Sound (strength) | What happens |
 |---|---|---|
 | 104.35, 104.66, 105.02, 105.16, 105.66, 105.85, 106.16 | note (1.16, 1.05, 0.95, 0.84, 0.97, 1.09, 1.02) | a small light comes down the thread and lies down on the water, a ring in its colour: green, rose, blue, blue, teal, teal. The seventh, violet, stays before its nose |
-| 106.51 | note (1.04) | it swallows the last one. Its eyes close. From here it is lit from inside: violet, blue, teal, green, orange, red, rose |
-| 108.17 | deep drum (1.32) | it sings: all colours come out as one white light and run up the thread, the others after it. At 109.85 it lands turned away from us, looking up |
+| 106.51 | note (1.04) | it swallows the last one, violet. Its eyes close. From here it is lit from inside |
+| 106.85, 107.01, 107.16, 107.35, 107.51, 107.84 | note | the six others jump up from the water in a bow and into its mouth, one on every tone, each with a small tail. On the same picture the frog takes its colour: green, teal, rose, blue, teal, blue |
+| 108.17 | deep drum (1.32) | it sings: all colours come out as one white light that runs up the thread. At 109.85 it lands turned away from us, looking up |
 | 110.17 | deep drum (1.24) | the umbrella above lights up once, whole, every petal in its colour, and all the water with it. Dark by 112.17 |
 
 **Needs:** frogs.py: gaze, swallow, light inside (inner), a hop that turns it round; one thread with small lights; models/guests: umbrella 40 m behind, R 19.
@@ -417,8 +419,8 @@ Lens: hand 0.4, sharp at 8.6 to 62 m, blur K 4, tilt 0 to -5 degrees, begins wit
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 116.18 | deep drum (1.81) | KNOCK. A ring of gold as wide as the picture, with three finer ones after it: the water itself moves |
-| 116.53 | deep drum (1.33) | KNOCK. The second one |
+| 116.18 | deep drum (1.81) | light lies on the wet salt, in its cracks are stars. KNOCK. A ring of gold as wide as the picture, with three finer ones after it: the water itself moves |
+| 116.53 | deep drum (1.33) | KNOCK. The second one. After it, faintly, long pale lines under the water that are no cracks: the edges of something |
 | 117.15 | clap (0.98) | the smallest lands, and one of her thirteen great plates lights up at its edges, first the one under it, then round it, wider and wider |
 | 117.35, 117.66, 117.85, 118.01, 118.16, 118.35, 118.67, 118.84, 119.02, 119.14 | note (0.71, 0.70, 0.71, 0.72, 0.77, 0.74, 0.65, 1.12, 0.59, 0.74) | one of her thirteen great plates lights up at its edges, first the one under the smallest, then round it, wider and wider |
 | 118.52 | tick (1.09) | one of her thirteen great plates lights up at its edges, first the one under the smallest, then round it, wider and wider |
@@ -444,15 +446,15 @@ Lens: hand 0.5, sharp at 12 to 20 m, blur K 8, begins with a cut.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 124.18, 124.52 | deep drum (1.30, 1.16) | the hill rises (it begins at 124.18 and is up at 128), water runs off |
+| 124.18, 124.52 | deep drum (1.30, 1.16) | something pale stirs under the water; on the second drum her brow breaks through. She rises slowly, a metre and a half in a second at most, and is up at 130; the line where she stands in the water shines, and water runs down over her in bright beads |
 | 125.16 | note (0.70) | the five look up at it |
-| 126.02, 126.18, 126.36, 126.52, 126.69, 126.87, 127.03 | deep drum (1.48, 1.43, 0.90, 0.78, 0.99, 0.87, 1.04) | seven drums, seven frogs light up on the hill: red, orange, violet, green, teal, rose, blue; each colour runs once through the lines of her skin |
+| 126.02, 126.18, 126.36, 126.52, 126.69, 126.87, 127.03 | deep drum (1.48, 1.43, 0.90, 0.78, 0.99, 0.87, 1.04) | seven drums, seven frogs light up on the hill, each just clear of the water: red, orange, violet, green, teal, rose, blue; each colour runs once through the lines of her skin |
 | 127.50 to 128.12 | quiet (loudness 0.27) | in the quiet the lid lifts |
 | 128.18 | deep drum (1.55) | the eye is open, gold, kind, sleepy, and the lines of her skin stay golden |
 | 129.69 | deep drum (1.25) | it finds the five |
 | 130.87 | deep drum (1.69) | she breathes out: her breath rolls over the five, scarves blow back, the lanterns swing |
 
-**Needs:** models/guests: salt head at (5.4,2.9,-12.5) yaw pi-.90 size 19 (look.salt_at), open_, y rising from -3 m; new: seats for the frogs on the moving head; models/family: up, point, wind by hand.
+**Needs:** models/guests: salt head at (5.4,2.55,-12.5) yaw pi-.90 size 19 (salt_at), rising from -4.35 m, open_; water running down 170 ways over her skin; seats for the frogs on the moving head; models/family: up, point, wind by hand.
 **People:** (-0.9, 0, -6.4); from behind, dark, an eighth of the picture high.
 
 ### 15. The dance on her back: 132.19 to 140.19
@@ -483,22 +485,22 @@ Lens: hand 0.7, sharp on the crane, blur K 9, begins with a cut.
 
 ### 16. The oldest and the smallest: 140.19 to 144.19
 
-Suddenly quiet. The smallest sits before the great golden eye and lays one small foot on the tip of her nose. Under it the colours of the word light up, and it wears each of them itself. The old eye closes. She smiles.
+Suddenly quiet. The smallest sits before the great golden eye and lays one small foot on the tip of her nose. Her eye comes down from the sky to it. Every colour of the word sets out from under the foot and runs through her skin and her golden lines, and the smallest wears each of them itself. The old eye closes, and so does the small one. She smiles.
 
-**Camera.** Close, no movement of the hand, comes 16 cm closer.
+**Camera.** Close, no movement of the hand, comes 32 cm closer. The foot lies on the edge of her nose as the lens sees it, so that nobody has to guess whether it touches.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 140.19 | (0.22, 0.26, 1.62) | (0.42, 0.26, -0.1) | 36 |
-| 144.19 | (0.25, 0.25, 1.46) | (0.46, 0.255, -0.1) | 36 |
+| 140.19 | (0.13, 0.25, 1.62) | (0.35, 0.25, -0.1) | 36 |
+| 144.19 | (0.16, 0.225, 1.3) | (0.385, 0.225, -0.1) | 36 |
 
 Lens: hand 0, sharp on the frog, blur K 17, begins with a cut.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 140.19 | deep drum (1.37) | all lights sink |
-| 140.69, 140.87, 141.03, 141.68, 142.18, 142.69, 142.87 | note (0.58, 0.54, 0.48, 0.57, 0.74, 0.57, 0.52) | a light under the small foot, in her skin and in the frog: rose, red, green, blue, violet, teal, rose |
-| 143.86 | note (1.13) | the lid is closed. She smiles, as far as turtles can |
+| 140.19 | deep drum (1.37) | all lights sink. Her eye is still on the sky, the foot reaches out |
+| 140.69, 140.87, 141.03, 141.68, 142.18, 142.69, 142.87 | note (0.58, 0.54, 0.48, 0.57, 0.74, 0.57, 0.52) | the first tone: the foot touches, and her eye is on the frog. Each tone is a soft wave of light that starts under the foot and runs through her skin; her golden lines and the frog take its colour: rose, red, green, blue, violet, teal, rose |
+| 143.86 | note (1.13) | the lid is closed, its snout leans on her nose and it closes its eyes too. She smiles, as far as turtles can, and her lines glow golden |
 
 **Needs:** models/guests: salt, only the head, close; frogs.py: a foot that lies on something (hand); models/guests: spot and on_skin.
 **Salt:** head at (1.17,.195,-.36), looking left, size 3.35 only for this shot: the eye is as wide as the frog is long. open_ .8 to 0.
@@ -506,33 +508,33 @@ Lens: hand 0, sharp on the frog, blur K 17, begins with a cut.
 
 ### 17. Everybody, once: 144.19 to 152.20
 
-One single time we see all of it at once: the umbrella above, the old one below, the frogs, the crane, the lanterns, five tiny dark figures with their backs to us, and every tone lights up in all of them in the same colour. With every tone of the word a thread runs from star to star, and at the end the smallest stands in the sky. Then the last three knocks, and this time everybody knocks.
+One single time we see all of it at once, and it is one tower: the old one, who faces us and opens her arms, six frogs in a bow on her shell, the smallest on her head, the crane on top of everybody, and over them the umbrella. Round them stands a wreath of lanterns, and the water makes it a full circle. Before it five small dark figures with their backs to us. With every tone frog, petal and plate of the same colour light up and one more pair of lanterns joins the wreath, from the water upwards, until it closes. Then the last three knocks, and this time everybody knocks.
 
-**Camera.** From up here everything fits. Sinks 2 m, comes 3 m closer. Almost still.
+**Camera.** Low over the water, everything round one middle line, above and below alike. Comes 2 m closer. Almost still.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 144.19 | (0, 25, 43) | (0, 10.4, -24) | 62 |
-| 152.20 | (0, 23.5, 40.5) | (0, 10.4, -24) | 62 |
+| 144.19 | (0, 5, 28.6) | (0, 1.35, -4) | 54 |
+| 152.20 | (0, 4.7, 26.6) | (0, 1.25, -4) | 54 |
 
-Lens: hand 0.4, sharp at 75 m, blur K 3, begins with a cut.
+Lens: hand 0.2, sharp at 28 m, blur K 4, begins with a cut.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 144.19 | deep drum (1.21) | all of it, whole |
-| 144.54, 144.68, 144.87, 145.02, 145.16, 145.37, 145.52, 145.68, 145.87, 146.02, 146.18, 146.36, 146.67 | note (1.09, 1.18, 1.19, 1.35, 1.34, 1.19, 0.82, 1.18, 1.14, 1.28, 1.28, 1.25, 0.86) | the word, sung by all: frog, petal and plate of the same colour together |
-| 145.17, 147.17 | clap (1.61, 1.56) | the lanterns brighten |
-| 146.69 | deep drum (1.01) | a light down the threads |
-| 148.19 | deep drum (1.43) | and through all plates |
-| 148.54, 148.69, 148.86, 149.03, 149.17, 149.36, 149.53, 149.68, 149.87, 150.03, 150.18, 150.36, 150.68 | note (0.91, 0.87, 1.03, 1.32, 1.37, 1.00, 0.80, 0.86, 0.92, 1.14, 1.25, 0.67, 0.59) | the word, for the last time |
-| 149.18 | clap (1.59) | the five wave, to all of them, not to us |
+| 144.19 | deep drum (1.21) | all of it, whole, the wreath still dark |
+| 144.54, 144.68, 144.87, 145.02, 145.16, 145.37, 145.52, 145.68, 145.87, 146.02, 146.18, 146.36, 146.67 | note (1.09, 1.18, 1.19, 1.35, 1.34, 1.19, 0.82, 1.18, 1.14, 1.28, 1.28, 1.25, 0.86) | the word, sung by all: frog, petal and plate of the same colour together, and with every tone a pair of lanterns lights up, from the water upwards |
+| 145.17, 147.17 | clap (1.61, 1.56) | one more pair of lanterns, brighter |
+| 146.69 | deep drum (1.01) | the lantern on top: the wreath is closed. A light down the threads |
+| 148.19 | deep drum (1.43) | the crane bows deep, and a light runs down the threads |
+| 148.54, 148.69, 148.86, 149.03, 149.17, 149.36, 149.53, 149.68, 149.87, 150.03, 150.18, 150.36, 150.68 | note (0.91, 0.87, 1.03, 1.32, 1.37, 1.00, 0.80, 0.86, 0.92, 1.14, 1.25, 0.67, 0.59) | the word, for the last time: the light climbs up the wreath once more |
+| 149.18 | clap (1.59) | the arms of the old one are wide open, the crane turns to us, and the five wave, to all of them, not to us |
 | 150.19 | deep drum (1.61) | KNOCK: the frogs. Each of the four adds its light and keeps it, so it is one rise in four steps and not four flashes |
 | 150.54 | clap (1.01) | KNOCK: the umbrella |
 | 150.90 | deep drum (1.10) | KNOCK: the old one |
-| 151.17 | clap (1.57) | all together |
+| 151.17 | clap (1.57) | all together. The crane lands from her leap with open wings, on top of everybody |
 
-**Needs:** models/guests: umbrella at (-43,36,-66) R 27, salt at (16.8,-10.5,-19) size 22 yaw -.62 head_up .45, frog; models/crane: fly, detail 0; heavens.py: figures, the frog as a constellation, a thread for every tone; 106 lanterns.
-**People:** (15.3, 0, -11); on her back, from behind, a thirtieth of the picture high; the frogs round them.
+**Needs:** models/guests: umbrella at (0,8.35,-4) R 8.3, salt at (0,.15,-4) size 7.2 yaw pi (she faces us) head_up .22, the frogs on her shell, the smallest on her head; models/crane: dance, 3.5 times her size, leap on 151.17; 27 lanterns in a wreath of 15.4 m; models/family, light detail.
+**People:** (0, 0, 12.6); on the water before her, from behind, dark, an eighth of the picture high.
 
 ### 18. One more invitation: 152.20 to 160.40
 
@@ -603,7 +605,7 @@ Part 4 begins today with a picture of its own (1.35 m lower, brighter stars) and
 - The shadow (154.90) is worth a test of its own. If it reads as a cloud, make only the tail clear.
 - "Nothing" from 114.17 to 116.18 must really be nothing: no camera shake, no new light.
 - Order and colours of the word were measured, not heard. Ask noiz where the tune is felt.
-- Draw one still first of each: 7.00, 41.20, 47.75, 60.30, 107.20, 114.45, 123.40, 136.30, 143.20, 150.60.
+- Draw one still first of each: 7.00, 41.20, 47.75, 60.30, 107.20, 114.45, 123.40, 136.30, 143.20, 151.30.
 
 ## How to read shots.json
 

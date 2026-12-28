@@ -188,8 +188,13 @@ export void water2(uniform float out[],uniform float ZO[],uniform int W,uniform 
         #pragma ignore warning(perf)
         float m2=min(UD[b*UW+a0],UD[b*UW+a1]);f2_=min(f2_,max(min(m1,m2)-t,.02f));}
       if(it==0)far=min(far,f2_)*.5f+f2_*.5f;else if(it<4)far=mix(far,f2_,.6f);else if(abs(f2_-far)>.10f*max(min(far,f2_),.05f)){far=min(far,f2_);f3 Q2=P+D*far;f3 e2={Q2.x-c.px,Q2.y-c.py,Q2.z-c.pz};float z2=max(e2.x*c.fx+e2.y*c.fy+e2.z*c.fz,.01f);sx=c.cx+c.f*(e2.x*c.rx+e2.y*c.ry+e2.z*c.rz)/z2+mx;sy=c.cy-c.f*(e2.x*c.ux+e2.y*c.uy+e2.z*c.uz)/z2+my;}}
+    bool on=false;if(w.hr>.5f){int j=clamp((int)sy,0,UH-1)*UW+clamp((int)sx,0,UW-1);
+      #pragma ignore warning(perf)
+      float b1=w.rim[j];on=b1<2999.f;}
     f3 M=samp3(U,UW,UH,sx,sy);float m_=min(min(sx,UW-sx),min(sy,UH-sy));float ko=max(ss(30.f,2.f,m_),ins*ss(.13f,.30f,sqrt(gx*gx+gz*gz)));if(ko>0){float cu=2*fm*abs(lap)+fp;M=mix3(M,envmap(ev,r,cu),ko);}
-    if(w.rough>0){float sg=w.rough*sqrt(sat(fl*2.2f+.15f));sg=sqrt(sg*sg+lost*.55f);if(sg>.0015f){float jt=frac_((x+.5f)*.7548777f+(y+.5f)*.5698403f)*.36f-.18f;f3 a={0,0,0};float wt=0;for(uniform int q=0;q<21;q++){float o=((uniform float)q-10.f+jt)*.24f;float g=ex(-.5f*o*o);f3 E1=D;E1.y=min(D.y+sg*o,-.0005f);E1=norm(E1);f3 Q=P+E1*far;f3 e={Q.x-c.px,Q.y-c.py,Q.z-c.pz};float zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);float ax=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/zz+mx;float ay=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my;a=a+samp3(U,UW,UH,ax,ay)*g;wt+=g;}M=mix3(a*(1.f/wt),M,ko);}}
+    if(w.rough>0){float sg=w.rough*sqrt(sat(fl*2.2f+.15f));sg=sqrt(sg*sg+lost*.55f);if(sg>.0015f){float jt=frac_((x+.5f)*.7548777f+(y+.5f)*.5698403f)*.36f-.18f;f3 a={0,0,0};float wt=0;bool nb=false;if(w.hr>.5f)nb=body_near(w,UW,my,c,P,D,far,sg,sx,sy);
+      cif(nb){bool seam=seam_at(w,UW,UH,sx,sy,on);for(uniform int q=0;q<21;q++){float o=((uniform float)q-10.f+jt)*.24f;float g=ex(-.5f*o*o);f3 E1=D;E1.y=min(D.y+sg*o,-.0005f);E1=norm(E1);a=a+below_soft(U,UD,UW,UH,mx,my,c,w,P,E1,far,on,t,seam,sx,sy,q)*g;wt+=g;}}
+      else for(uniform int q=0;q<21;q++){float o=((uniform float)q-10.f+jt)*.24f;float g=ex(-.5f*o*o);f3 E1=D;E1.y=min(D.y+sg*o,-.0005f);E1=norm(E1);f3 Q=P+E1*far;f3 e={Q.x-c.px,Q.y-c.py,Q.z-c.pz};float zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);float ax=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/zz+mx;float ay=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my;a=a+samp3(U,UW,UH,ax,ay)*g;wt+=g;}M=mix3(a*(1.f/wt),M,ko);}}
     float F=w.r0+(1-w.r0)*pow(max(1-sat(-nd),.0001f),3.2f);F*=1-dry;f3 o=M*F;float fr=(1-F)*w.floor;
     if(fr>.001f){float ex_=clamp((x+.5f)/estep-.5f,0.f,EW-1.01f);float ey=clamp((y+.5f)/estep-.5f,0.f,EH-1.01f);int xi=(int)ex_;int yi=(int)ey;float fa=ex_-xi;float fb=ey-yi;uniform int n=EW*EH;int i=yi*EW+xi;float g[5];for(uniform int q=0;q<5;q++){
         #pragma ignore warning(perf)

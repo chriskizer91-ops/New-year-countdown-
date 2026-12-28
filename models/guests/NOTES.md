@@ -49,8 +49,8 @@ It reads `part3/shots.json`. A row is (second, number, colour, strength, stays).
 | seven frogs | .8 s (one: .3) | .36 s | 1.78 M | red one sings 2.8 cm, blue one .9 | 1.15 cm, .56 | 26 of 1080 points, 7 |
 | a blink | | | | 1.1 cm | .73 cm | 8 |
 | Umbrella | 1.2 s | .31 s | 1.69 M | edge on a beat 21 cm, opening in 3 s 35 cm (she is 40 m wide) | 3.0 cm, 1.9 | 11 |
-| Old Salt, all of her | 2.5 s | .76 s | 5.04 M | swimming 26 cm (60 m) | .7 cm | 2 |
-| Old Salt, her head | .6 s | .26 s | 1.86 M | rising 14 cm, eye opens 11 cm (head 6.6 m) | .3 cm, 3.6 | 10, 7 |
+| Old Salt, all of her | 2.5 s | .76 s | 3.8 M | swimming 26 cm (60 m) | .7 cm | 2 |
+| Old Salt, her head | .6 s | .24 s | 1.3 M | rising 14 cm, eye opens 7 cm (head 6.6 m) | .3 cm, 1.2 | 10, 5 |
 | nose to nose | | | | 2.0 cm | .9 cm | 11 |
 
 60 pictures of each, every corner. "Ready" is the first time in a program, "to move" is without the painting; a machine shared with others.
@@ -71,8 +71,15 @@ Measured on small pictures, 15 a second.
 
 ## Sculpting again
 
-`python3 sculpt_frogs.py [red blue ...]` (about 40 s, all seven), `python3 sculpt_salt.py` (her head), `python3 sculpt.py octo ring`. Umbrella and the shell are arithmetic, worked out when they are opened.
+`python3 sculpt_frogs.py [red blue ...]` (about 40 s, all seven), `python3 sculpt_salt.py` (her head: a minute and three quarters, 3.5 GB of memory; `h=.0075` is a quick one), `python3 sculpt.py octo ring`. Umbrella and the shell are arithmetic, worked out when they are opened.
 Each frog's proportions are one line in `sculpt_frogs.py` (`WHO`), its way of carrying itself is in `guests_choir.py` (`CHAR`).
+
+## Old Salt's skin
+
+One mosaic covers her whole head: 38 plates laid by hand (`PLATES`), 622 small scales that get finer towards the eye, two pieces of horn (`BEAK`) with worn places (`NICKS`). `Mosaic` says for every point which plate it belongs to and how far the next groove is; everything else follows from that distance: the groove, the gold in it, the pale worn rim, a line for every hundred years, the night with its stars inside the plate, moss and salt.
+In the file: `h_z` 0 plate, 1 skin, 2 horn, 3 groove; `h_g` gold, `h_s` night, `h_star` 700 points that are stars, `h_salt` the 1378 corners that carry a crystal of salt. A crystal flashes for a tenth of a second, each at its own time.
+Where the film touches her, the skin goes exactly through the places of the head before this one (`TOUCH`): the seats of the seven frogs (`SEATS` in `guests_salt.py`: `seats()` gives exactly these back for the camera of shot 14) and the foot of the smallest (`FOOT`). Move them, and part 3 has to be looked at again. `SALT=other.npz` opens another head for trying.
+`salt()` has the same names and numbers as before. Shot 16 of part 3 reads the numbers of her materials: 0 plates (their light is the cool night), 1 skin and lids (gold), 2 horn (gold), 9 the gold in the grooves, 10 salt. The last 28 are still the plates of the shell. Half of the drawing of her skin is kept in "how open" (`inlay`), so it stays when shot 16 lays a colour over her.
 
 ## Weak spots
 
@@ -80,8 +87,9 @@ Each frog's proportions are one line in `sculpt_frogs.py` (`WHO`), its way of ca
 - The seven on Old Salt's head are 24 to 70 cm on a head of 6.6 m. Seen from the family they are coloured lamps, not frogs; the two on the neck are the hardest to see. True to the story, but nobody will count eyes there.
 - In shot 17 frogs, people and the crane are a few dots high. The colours tell it, the figures do not.
 - Shot 13 lights up half of the picture with the drums. It stays inside the rule of three a second, and is the closest to it of all shots here. Measure the finished shot.
-- Old Salt's eye rings are thick and still look a little like a frame. When she looks far forward, much of the brown of the eye shows.
-- Her shell is somewhat glossy where the light falls flat; the border of a plate that is lit on one side only has a slightly stepped edge when enlarged.
+- Old Salt's horn (beak) is the plainest part of her: bands, no light of its own. From nearer than two metres its colours turn soft, because colour sits on the corners of the net (3 cm apart on the 6.6 m head).
+- When she looks far forward, much of the brown of the eye shows. Shut, the lid is a round ball with one sleeping line; only shot 14 shows it, for three seconds.
+- Her shell is somewhat glossy where the light falls flat; a line between two plates now burns over its whole width, as bright as the brighter of its two plates.
 - The upper edge of a full throat is a clear line on the big red one when he is very near.
 - Shot 4 in my picture has only the child and the frogs. The four others who watch are still to be added when the shot is made.
 - The first moments of the red one (16.15) are dark on purpose; if a bright room swallows him, raise `bright`.

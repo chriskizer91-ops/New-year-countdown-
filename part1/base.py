@@ -21,7 +21,7 @@ def _look(e,az,d):a=math.radians(az);return e[0]-d*math.sin(a),e[2]-d*math.cos(a
 def _fall_at(L):
     for t,(x,z) in L.items():
         i=int(np.argmin(np.abs(RAIN[:,0]-t)));RAIN[i,3:5]=x,z;d=star._far[i]=np.linalg.norm(V(x,0,z)-_lens(t)[0]);star.WIDE[i]=.045+.0042*d;star.DEEP[i]=.0052*(.55+.45*RAIN[i,1])*(star.WIDE[i]/.075)**.9;star.RUN[i]=.95+.030*d;star.DUR[i]=np.clip(.80+.012*d,.85,1.35);star.HIGH[i]=2.+.30*d;star.GONE[i]=t-star.DUR[i]
-_E3=V(3.2,.46,-12.6);CROWN=(1.05,-6.0)
+_E3=V(1.2,.5,-21.);CROWN=(1.15,-8.7)
 _lens=star.lens
 # ================================================================ the last daylight of the year
 SUN=hat(V(-.57,0,-.82));DAY=((2.26,1.,.85,2.5),(10.08,.60,.8,2.2),(18.29,.30,.7,2.6))                # second of the chord, how much, how long it swells before, how long it breathes out
@@ -46,7 +46,7 @@ def road(d):
     a=min(d,21.75);y=YAW1+a/ARC;p=END_AT-ARC*V(math.sin(y)-math.sin(YAW1),0,-(math.cos(y)-math.cos(YAW1)));return (p-V(math.cos(y),0,math.sin(y))*(d-a),y)
 SEAM=(53.09,54.11)
 _az=lambda T:(lambda u:math.degrees(math.atan2(-u[0],-u[2])))(road(togo(T))[0]-_E3)                  # where the lights stand, seen from shot 3
-_fall_at({10.23:CROWN,35.17:_look(_E3,_az(35.17)+2.6,95.),35.90:_look(_E3,_az(35.9)-11.,70.),41.46:_look(_E3,_az(41.46),62.),43.76:_look((4.37,0,-16.25),19.,15.),45.26:_look((4.41,0,-16.26),45.,10.),57.88:(-7.4,-17.7),58.17:(-4.7,-17.3),58.40:(-2.0,-17.0),58.90:(.7,-16.75),59.40:(3.35,-16.45),60.79:(-15.,-58.),62.30:(9.,-52.),63.20:(-1.,-75.)})
+_fall_at({10.23:CROWN,18.38:(3.15,-16.75),18.55:(4.95,-17.9),21.27:(3.1,-18.6),23.28:(5.0,-16.9),24.05:(3.45,-17.35),38.71:_look(_E3,_az(38.71)-6.,60.),39.43:_look(_E3,_az(39.43)+4.,85.),40.95:_look(_E3,_az(40.95)-9.,48.),41.46:_look(_E3,_az(41.46)-.9,62.),43.76:_look((4.37,0,-16.25),19.,15.),45.26:_look((4.41,0,-16.26),45.,10.),57.88:(-7.4,-17.7),58.17:(-4.7,-17.3),58.40:(-2.0,-17.0),58.90:(.7,-16.75),59.40:(3.35,-16.45),60.79:(-15.,-58.),62.30:(9.,-52.),63.20:(-1.,-75.)})
 def _nod(u,w=.95,d=.42):
     """a soft spring: 0, up, a little down, 0"""
     return math.exp(-u/d)*math.sin(TAU*u/w)*float(ss(0,.16,u)) if u>0 else 0.
@@ -58,7 +58,7 @@ def driving(T,**k):
 LAMPS_AT=(V(2.27,1.24,-.62),V(2.27,1.24,.62))
 def headlights(T,q):
     """the two lights as an eye sees them: a hard core, a glow in the damp air, and a long pillar.  for own="""
-    B_,t_=car.frame(q);at=[B_@p+t_ for p in LAMPS_AT];f=B_@V(1,0,0);on_=float(ss(58.98,58.62,T));born=float(ss(26.05,26.75,T));part=float(ss(34.20,34.75,T))                 # one light until 34.40, then two
+    B_,t_=car.frame(q);at=[B_@p+t_ for p in LAMPS_AT];f=B_@V(1,0,0);on_=float(ss(58.98,58.62,T));born=float(ss(26.05,26.75,T));part=float(ss(36.70,37.30,T))                 # one light until the wave of light reaches it, then two
     return at,f,on_*born,part
 WARM=V(1.,.50,.165)
 def disc(B,c,L,p,col,g,rim_=.35):
@@ -91,7 +91,7 @@ def lamplight(T,q,power=1.,road_=0.,ball=1.):
     def own(layer,X,Z,w,h,cc,un,S,S2,S3,tl,amb,ln,t):
         B,Zm,c=star._view(X,Z,w,h,cc);L=ln._obj;e=V(c.px,c.py,c.pz)
         for i,p in enumerate(at):
-            p=mix(m,p,part);u=e-p;D=np.linalg.norm(u);see=float(ss(-.05,.75,f@u/D));g=on_*see*power*(1.+.8*float(swell(T,33.12,.15,.35)))
+            p=mix(m,p,part);u=e-p;D=np.linalg.norm(u);see=float(ss(-.05,.75,f@u/D));g=on_*see*power*(1.+.8*float(swell(T,33.12,.15,.35))+1.1*float(swell(T,36.94,.12,.40))+.5*float(swell(T,37.41,.12,.35)))
             if g<.01:continue
             pm=p*[1,-1 if un else 1,1]
             if layer==0:
@@ -116,7 +116,7 @@ def with_lamps(T,q,near,**k):
     def own(layer,*a):
         if layer==0:f(0,*a)
         o(layer,*a)
-        if layer==1:f(1,*a)
+        if layer==1:star.edges_rest(film,*a[:4]);f(1,*a)
     return dict(q,own=own)
 # ---------------------------------------------------------------- what its wheels do to the water
 def wheels(T,back=3.2):
@@ -153,7 +153,7 @@ def dust(stage):
     return _X[0]
 def deepen(T,k=1.):
     """hook for behind=: the darker the eye, the further apart are the Milky Way and the night between"""
-    a=k*float(ss(58.8,62.4,T))
+    a=k*float(ss(58.8,62.4,T)*ss(68.5,64.3,T))
     if a<=0:return None
     def paint(X,c,un):
         L=X.mean(2);y=(np.arange(X.shape[0])+.5-c.cy)/c.f;m=.030;g=np.clip((np.maximum(L,1e-5)/m),.3,6.)**(.42*a);X*=g[...,None]
@@ -169,7 +169,7 @@ def deepsky(T,film):
 star.SQUARE.update({5:(-24,-40,42,1536),7:(-4,-24,16,1536),9:(1,-22,7,1536),10:(1,-22,7,1536),11:(-3,-27,16,1536),12:(-3,-27,16,1536)})
 star.CLOSE.clear();star.CLOSE.update({1:(2.55,-18.55,2.9,1536,3072),3:(2.6,-18.6,2.4,1024,3072),8:(3.05,-18.1,2.0,1024,3072),9:(3.1,-19.4,2.6,1024,3072),10:(3.1,-19.4,2.6,1024,3072)})
 star.MORE[:]=[r for r in star.MORE if not 83<r[0]<93]
-_SEA={};_POOL={}
+_SEA={};_POOL={};CALM={1:.0045}                                                                          # how restless the close water of a shot is
 def _keep(D,j,make):
     if j not in D:
         while len(D)>1:D.pop(next(iter(D)))
@@ -177,7 +177,7 @@ def _keep(D,j,make):
     return D[j]
 def sea(T):
     j=star.shot(T);s=_keep(_SEA,j,lambda:star.Sea(*star.SQUARE.get(j,(-6,-27,20,1024))));return s.at(T,wheels(T) if 50<T<62 and j==4 else ())
-def pool_(j):x,z,S,n,m=star.CLOSE[j];return _keep(_POOL,j,lambda:star._other('water').Pool(x,z,S,n,m,breath=.010,clear=.46,salt=1.15,light=1.4))
+def pool_(j):x,z,S,n,m=star.CLOSE[j];return _keep(_POOL,j,lambda:star._other('water').Pool(x,z,S,n,m,breath=CALM.get(j,.010),clear=.46,salt=1.15,light=1.4))
 AIR={}                                                                                                 # a wind over the water of shot j: f(T) gives h(x,z)
 def pool(T):
     j=star.shot(T);g=sea(T)
@@ -216,15 +216,15 @@ def calm_(T,least=.0003):
     """a smoother mirror than star.sees gives: with more wind the mirror images of fine star drawings and of the Milky Way fall into little blocks.  it still breathes with the low drum"""
     return least+.0008*float(star.breath(T))
 film=Film(end=185.,song=os.environ.get('SONG'),out=os.path.join(HERE,'..','out','part1'))
-def act(j,melt=0.):
-    """shot j (from 1) of the story.  its function is asked with NOW set, so that star.py answers for this shot and no other"""
-    s=SHOTS[j-1]
+def act(j,melt=0.,span=None):
+    """shot j (from 1) of the story.  its function is asked with NOW set, so that star.py answers for this shot and no other.   span: only these seconds of it (a cut inside a shot)"""
+    s=SHOTS[j-1];a,b=span or (float(s['from']),float(s['to']))
     def w(f):
         def g(T):
             if 'goal' not in star._C:NOW[0]=None;star.catalog(film.S)                                  # who goes home to which star: reckoned once, with the camera of the last shot
-            NOW[0]=j-1;lo=float(s['from'])-melt
+            NOW[0]=j-1;lo=a-melt
             if lo-.034<T<lo:T=lo+.0005                                                             # a cut falls between two pictures: the first one of a shot must not be reckoned as the last of the one before
             try:return f(T)
             finally:NOW[0]=None
-        g.__name__=f.__name__;film.act(float(s['from']),float(s['to']),melt=melt)(g);return g
+        g.__name__=f.__name__;film.act(a,b,melt=melt)(g);return g
     return w

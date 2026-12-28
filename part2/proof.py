@@ -127,8 +127,8 @@ class GATHER:
     def __init__(s,y):pass
     def __contains__(s,t):return 131.1<t<136
 def way(show=6):
-    import year as y
-    FPS=30;ts=np.arange(int(182.64*FPS))/FPS+1e-4;cut=[c for c in y.CUTS[1:-1]];S=[y.state(t) for t in ts];P=np.array([s['pos'] for s in S]);Z=np.array([s['size'] for s in S]);YA=np.array([s['yaw'] for s in S]);AX=np.array([s['lean'][0] for s in S]);AZ=np.array([s['lean'][1] for s in S]);FD=np.array([s['fade'] for s in S]);FI=np.array([s['fire'] for s in S]);E=np.array([np.r_[y.lens(t)[0],y.lens(t)[1],y.lens(t)[2]] for t in ts])
+    import year as y,measure as me                                                              # measure knows the layout and the cameras the film really uses
+    FPS=30;ts=np.arange(int(182.64*FPS))/FPS+1e-4;cut=[c for c in y.CUTS[1:-1]];S=[me.state(t) for t in ts];P=np.array([s['pos'] for s in S]);Z=np.array([s['size'] for s in S]);YA=np.array([s['yaw'] for s in S]);AX=np.array([s['lean'][0] for s in S]);AZ=np.array([s['lean'][1] for s in S]);FD=np.array([s['fade'] for s in S]);FI=np.array([s['fire'] for s in S]);E=np.array([np.concatenate([np.ravel(v) for v in me.lens(t)]) for t in ts])
     sh=np.array([y.shot(t) for t in ts]);same=(sh[1:]==sh[:-1]);same2=same[1:]&same[:-1];vis=FD>.01;C=P+Z[...,None]*np.array([0,.45,0])
     print('THE WAY.  30 pictures a second, all 365 lanterns, the cuts left out')
     # where in the picture, 1080 lines high

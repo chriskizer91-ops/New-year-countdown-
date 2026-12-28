@@ -19,7 +19,7 @@ POLE6=H.look(-3.2,.0)
 LONG=((64.46,0),(66.77,.012),(67.75,.028),(69.56,.05),(70.81,.075),(71.80,.10),(73.82,.14),(74.84,.19),(76.36,.27),(77.64,.38),(78.90,.70),(82.7,1.))
 @act(6,melt=.5)
 def circles(T):
-    cam,e,a,f=eye_(5,T,.12);t=PP.standing(T);B,Q=PP.walkers(T);k=float(ss(66,79,T));q=dict(cam=cam,focus=18.,K=5.,truck=t,bodies=B,amp=calm_(T),gsky=.62*(1-.42*k));q=lay(q,T,film,steps=PP.falls(T));L_=np.asarray(q['shoot'],float);L_[:,3:6]*=float(ss(66.3,64.4,T));q['shoot']=np.concatenate([L_]+[k_.reshape(1,7) for k_ in [np.r_[H.look(x,y),np.array([.9,1.05,1.4])*.030*float(swell(T,t_,.22,.9)),1.25*H_1080] for t_,x,y in SEVEN]])
+    cam,e,a,f=eye_(5,T,.12);t=PP.standing(T);B,Q=PP.walkers(T);k=float(ss(66,79,T));b=deepen(T);q=dict(**(dict(behind=b) if b else {}),cam=cam,focus=18.,K=5.,truck=t,bodies=B,amp=calm_(T),gsky=.62*(1-.42*k));q=lay(q,T,film,steps=PP.falls(T));L_=np.asarray(q['shoot'],float);L_[:,3:6]*=float(ss(66.3,64.4,T));q['shoot']=np.concatenate([L_]+[k_.reshape(1,7) for k_ in [np.r_[H.look(x,y),np.array([.9,1.05,1.4])*.030*float(swell(T,t_,.22,.9)),1.25*H_1080] for t_,x,y in SEVEN]])
     return H.into(q,H.trails(T,64.46,78.9,steps=LONG,pole=POLE6,speed=.6,light=1.25*(1-.72*float(ss(70,79.2,T))),many=.42,colour=1.7))
 H_1080=runner.H/1080
 # ---------------------------------------------------------------- 7  the sky draws
@@ -36,7 +36,7 @@ STONES=((94.11,2.30,-11.7),(95.63,2.62,-13.9),(95.89,3.32,-14.55),(96.17,3.18,-1
 star.MORE+=[(t,x,z,.075,.0085,.85) for t,x,z in STONES];star.GUIDE+=[(t,V(x,-.012,z)) for t,x,z in STONES[1:6]]
 @act(8)
 def glide(T):
-    cam,e,a,f=eye_(7,T,.3);q=lay(dict(cam=cam,focus=3.,K=2.,gsky=.30,amp=calm_(T)),T,film);return H.into(q,guest(T,'whale',(95.63,95.89,96.17,96.51,96.65),at=(8,23.6),size=74,beat=(95.,9.),off=(97.7,98.9),light=1.3))
+    cam,e,a,f=eye_(7,T,.3);q=lay(dict(cam=cam,focus=3.,K=2.,gsky=.30,amp=calm_(T)),T,film);return H.into(q,guest(T,'whale',(95.63,95.89,96.17,96.51,96.65),at=(8.5,28.9+2.4*float(ss(97.2,98.8,T))),size=69,roll=1.5,beat=(95.6,9.),off=(97.8,99.0),light=1.35))
 ICE_=V(.42,.72,1.30)
 def ice(T,p_,k,reach=1.7,mesh=.085,strong=1.,sharp=.9):
     """the net of light our star throws on the salt"""
@@ -75,12 +75,12 @@ def dark_(o,k=.80):
     f=np.array([.0036,.0032,.0092],np.float32)*(1.7*k)
     for b in o['bodies']:c=b['V'][:,6:9];b['V'][:,6:9]=c*c/(c+f)
     return o
-def flat_(o,p0,open_,born=1.):
-    """folded it is as thin as a leaf on the water, and a little wider.   born: before that it opens out of one point, turning, as a fan does"""
+def flat_(o,p0,open_,born=1.,petals=0.):
+    """folded it is as thin as a leaf on the water, and a little wider.   born: before that it opens out of one point, turning, as a fan does.   petals: its rim runs out in eight points, like a folded paper flower"""
     w=1-float(open_);g=float(born)
     if w>0 or g<1:
         for b in o['bodies']:
-            V_=b['V'];V_[:,1]=p0[1]-.006*w+(V_[:,1]-p0[1])*(1-.80*w)*(.25+.75*g);x=(V_[:,[0,2]]-p0[[0,2]])*(1+.22*w)*max(g,.002);t=2.2*(1-g);c,q=math.cos(t),math.sin(t);V_[:,0]=p0[0]+x[:,0]*c-x[:,1]*q;V_[:,2]=p0[2]+x[:,0]*q+x[:,1]*c
+            V_=b['V'];V_[:,1]=p0[1]-.006*w+(V_[:,1]-p0[1])*(1-(.93 if petals else .80)*w)*(.25+.75*g);x=(V_[:,[0,2]]-p0[[0,2]])*(1+.22*w)*max(g,.002);x=x if not petals else x*(1+petals*w*(np.abs(np.cos(4*np.arctan2(x[:,1],x[:,0])))**.7-.45))[:,None];t=2.2*(1-g);c,q=math.cos(t),math.sin(t);V_[:,0]=p0[0]+x[:,0]*c-x[:,1]*q;V_[:,2]=p0[2]+x[:,0]*q+x[:,1]*c
     return o
 _IX=np.array([0.,.012,.035,.09,.25]);_ICE=np.array([[.0012,.0022,.012],[.004,.012,.050],[.016,.042,.105],[.075,.115,.180],[.27,.30,.34]]);_ROSE=np.array([[.004,.0012,.011],[.026,.006,.030],[.075,.024,.040],[.170,.080,.060],[.34,.26,.17]])
 def cold_(c,T):
@@ -104,16 +104,18 @@ def others(T,eye,first=1,run=True,**k):
         if T<t-3.55:continue
                                                                        # it rises with an ember in it already; on its note the light climbs up in it, and the ember stays until the light is there
         def P_(B):
-            if (i,B) not in REST:REST[i,B]=leaf(PP5[i],S5[i],unfold=(t-3.1,t-.35),light=t-3.3,come='below',travel=.1,fire=((t-3.4,.002),(t-2.3,.035),(t-1.1,.10),(t-.35,.17),(t-.06,.13))+(((t+.09,1.4),(t+.6,1.),(t+30,1.)) if B else ((t+30,.13),)),run=(t-.03,t+.75) if B else None,seed=2+i,tint=TIN[i],yaw=.7*i,rows=260,cols=340)
+            if (i,B) not in REST:REST[i,B]=leaf(PP5[i],S5[i],unfold=(t-3.1,t-.35),light=t-3.3,come='below',travel=.1,fire=((t-3.4,.002),(t-2.6,.09),(t-1.9,.21),(t-1.3,.21),(t-.35,.22),(t-.06,.16))+(((t+.09,1.4),(t+.6,1.),(t+30,1.)) if B else ((t+30,.16),)),run=(t-.03,t+.75) if B else None,seed=2+i,tint=TIN[i],yaw=.7*i,rows=260,cols=340)
             return REST[i,B](T,eye)
         L=P_(B)
         if B and T<t+.95:
             for x,y in zip(L['bodies'],P_(False)['bodies']):
                 if len(x['V'])==len(y['V']):x['V'][:,6:9]=np.maximum(x['V'][:,6:9],y['V'][:,6:9])
         dark_(L,mix(1.,.45,float(ss(t-3.1,t-1.8,T))));g=float(ss(t-3.55,t-3.0,T)*ss(t-1.7,t-2.7,T))
-        if g>0:                                                                                 # while it is a leaf it shines by itself, violet at the edge, rose in the middle
-            for b in L['bodies']:r=np.clip(np.hypot(b['V'][:,0]-PP5[i][0],b['V'][:,2]-PP5[i][2])/(.42*S5[i]),0,1)[:,None].astype(np.float32);b['V'][:,6:9]+=np.float32(g)*(np.array([.17,.050,.060],np.float32)*(1-r)**2+np.array([.030,.014,.075],np.float32))
-        o.append(flat_(L,PP5[i],ss(t-3.1,t-1.5,T),ss(t-3.55,t-2.35,T)))
+        if g>0:                                                                                 # while it is a leaf it shines by itself: rose in the middle, violet further out, every fold a line of light, and a bright rim
+            for b in L['bodies']:
+                dx,dz=b['V'][:,0]-PP5[i][0],b['V'][:,2]-PP5[i][2];r=np.clip(np.hypot(dx,dz)/(.42*S5[i]),0,1);an=np.arctan2(dz,dx);fold=np.abs(np.cos(an*8))**9*ss(.10,.35,r);half=np.abs(np.cos(an*8+np.pi/2))**14*ss(.35,.6,r);rim=np.exp(-((r-.90)/.07)**2)
+                c=np.outer((1-r)**2.2,[.26,.085,.085])+np.outer(.30*(1-r)+.10,[.05,.018,.085])+np.outer(fold*(.45+.55*r),[.16,.085,.26])+np.outer(half*.5,[.07,.05,.15])+np.outer(rim,[.10,.075,.22]);b['V'][:,6:9]=b['V'][:,6:9]*(1-.75*g)+(g*c).astype(np.float32)
+        o.append(flat_(L,PP5[i],ss(t-3.1,t-1.5,T),ss(t-3.55,t-2.35,T),petals=.26))
     return o
 REST={}
 @act(10)
@@ -125,6 +127,13 @@ def floats(T):
     q=LP.lay(q,FIRST(T,e),*others(T,e),ice(T,S_,p_));q['lights']=np.concatenate([np.asarray(q.get('lights',[]),float).reshape(-1,6),[[*S_,*(V(.55,.78,1.25)*.010*p_)]]]);return q
 BREATH=dict(times=[130.93],dur=2.35,far=170.,to=1.75,strong=2.1,after=.8)
 AIR[10]=lambda T:(lambda b:b['waves'][0][0] if b else None)(LP.breath(T,eye=(3.98,.27,-16.62),at=(4.3,.28,-18.1),**BREATH)) if 128<T<135 else None
+def _wait():
+    """on every soft note between 124.5 and 131.5 one fallen star wakes under the water, the far ones first, nearer and nearer: they have all come to see whether it burns"""
+    g=np.random.default_rng(31);t=[x for x,s in star.SONG.note if 124.4<x<130.7];n=len(t);o=[]
+    for i,t_ in enumerate(t):
+        q=i/(n-1);D=22.*(1.05/22.)**q*g.uniform(.9,1.12);side=(-1,1,-1,-1,1)[i%5];a=side*(g.uniform(.16,.56) if side<0 else g.uniform(.29,.55));o.append((float(t_),V(3.98+D*math.sin(a+.10),-.012,-16.62-D*math.cos(a+.10)),float(.55+.20*q)))
+    return o
+star.WAIT[:]=_wait()
 @act(11)
 def lantern(T):
     cam,e,a,f=eye_(10,T,.22);s=star.star(T);B,_=PP.far(T) if T>131.8 else ([],{});g=float(ss(star.BURN-.05,star.BURN+.10,T));D=float(np.linalg.norm(e-PP5[0]))
@@ -133,6 +142,7 @@ def lantern(T):
     L=[FIRST(T,e),*others(T,e)]
     if g>0:run=float(ss(star.BURN-.05,star.BURN+1.7,T));L.append(LP.caustic(T,lamps=[(PP5[0][0],.30,PP5[0][2],.105*g,.058*g,.018*g)],mesh=.11,strong=1.*g,reach=.25+2.9*run))
     w=LP.breath(T,eye=tuple(e),at=(4.3,.28,-18.1),**BREATH) if 128<T<135 else {}
+    if T>126.6:q.pop('near',None)                                                               # from here on the salt under the lantern lies in the dark; left in, little islands of it stood out of the water when the breath came
     if w:G=q.pop('G');P0=q.pop('patch');q=LP.lay(q,*L,w)
     else:q=LP.lay(q,*L)
     return q
@@ -143,17 +153,20 @@ def running(T,k,t0,t1,col=LP.GOLD,n=170):
     a,b=star.PAPERS[k%5],star.PAPERS[(k+1)%5]
     if T<t0:return None
     u=np.linspace(.13,.87,n);m=(a+b)/2;o=m-MID;c=m+o*.62;p_=((1-u)**2)[:,None]*a+(2*u*(1-u))[:,None]*c+(u**2)[:,None]*b;p_[:,1]=.012;x=float(LP.quint((T-t0)/(t1-t0)))*1.1;vis=ss(x+.004,x-.02,u);head=np.exp(-np.maximum(x-u,0)/.05)*vis*(x<1.05)
-    k_=vis*(.16+.05*np.sin(u*40-T*3))+1.7*head;e=star.lens(T)[0];d=np.linalg.norm(p_-e,axis=1);return LP.glint(p_,np.tile(col,(n,1)),np.full(n,.0050),k_*.30*float(ss(147.4,145.2,T)),d,.8)
+    k_=vis*(.16+.05*np.sin(u*40-T*3))+1.7*head;e=star.lens(T)[0];d=np.linalg.norm(p_-e,axis=1);return LP.glint(p_,np.tile(col,(n,1)),np.full(n,.0050),k_*.30*float(ss(148.0,146.8,T)),d,.8)
 RUN=((0,135.2,136.09),(1,136.75,137.65),(2,139.2,140.23),(3,142.3,143.31),(4,143.35,144.36));TUNE12=(136.44,136.6,136.81,136.96,137.1)
 def patterns(T,e):
-    o=[]
+    o=[];z=float(LP.quint((T-146.05)/1.95));k_=1-.93*z;turn=.85*z                                        # it closes all round at once: everything draws together into the middle, turning a little
     for k,a,b in RUN:
         r=running(T,k,a,b)
-        if r is not None:o.append(dict(parts=r))
-    c=(MID[0],0,MID[2]);E_=tuple(e)
-    if T>135.3:o.append(LP.bloom(T,TUNE12,at=c,size=1.02,kind='lotus',petals=5,eye=E_,up=.65,yaw=.55,spin=.05,light=.85*float(ss(147.6,146.0,T)),dot=.7,cup=.42,col=(LP.GOLD,LP.ROSE,LP.VIOLET)))
-    if T>139.8:o.append(LP.bloom(T,(141.23,),at=c,size=.50,kind='lotus',petals=10,eye=E_,up=1.4,light=.7*float(ss(147.8,146.2,T)),dot=.6,cup=1.1,spin=-.04,col=(LP.GOLD,LP.EMBER,LP.ROSE)))
-    if T>142.8:o.append(LP.bloom(T,(144.36,),at=c,size=2.9,kind='rose',petals=10,n=9000,eye=E_,up=1.6,light=.40*float(ss(142.75,143.2,T)*ss(148.2,146.6,T)),dot=.8,spin=-.03,close=(146.0,148.6),col=(LP.GOLD,LP.ROSE,LP.VIOLET)))
+        if r is not None:
+            if z>0:r=r.copy();q=np.array([MID[0],0,MID[2]]*2);r[:,:6]=q+(r[:,:6]-q)*np.array([k_,1,k_]*2)
+            o.append(dict(parts=r))
+    c=(MID[0],0,MID[2]);E_=tuple(e);away=float(ss(148.05,147.3,T))
+    if T>135.3:o.append(LP.bloom(T,TUNE12,at=c,size=1.02*k_,kind='lotus',petals=5,eye=E_,up=.65,yaw=.55+turn,spin=.05,light=.85*away,dot=.7,cup=.42,col=(LP.GOLD,LP.ROSE,LP.VIOLET)))
+    if T>139.8:o.append(LP.bloom(T,(141.23,),at=c,size=.50*k_,kind='lotus',petals=10,eye=E_,up=1.4,light=.7*away,dot=.6,cup=1.1,spin=-.04,yaw=turn,col=(LP.GOLD,LP.EMBER,LP.ROSE)))
+    if T>142.8:o.append(LP.bloom(T,(144.36,),at=c,size=2.9*k_,kind='rose',petals=10,n=9000,eye=E_,up=1.6,light=.40*float(ss(142.75,143.2,T))*away,dot=.8,spin=-.03,yaw=turn,col=(LP.GOLD,LP.ROSE,LP.VIOLET)))
+    o=[x for x in o if x]
     return o
 @act(12)
 def theirs(T):

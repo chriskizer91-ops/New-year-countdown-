@@ -29,7 +29,11 @@ def model(name,file='model'):
         try:sp.loader.exec_module(m)
         except BaseException:sys.modules.pop(k,None);raise
         finally:sys.path.remove(d);[sys.modules.pop(n,None) for n in own];sys.modules.update(had)
+        if (name,file)==('guests','model'):on_the_note(m)
     return sys.modules[k]
+def on_the_note(m):
+    """the frogs of models/guests begin to shine a tenth of a second before they sing.  here the breath comes before the note, as it should, but the light comes with it: one picture up"""
+    d=m.frog.__globals__;old=d['swell_'];d['swell_']=lambda T,notes,a=.46,d=.50:old(T,notes,.036 if a==.10 else a,d)
 W_=model('guests','word');SHOTS=W_.SHOTS;COLOURS,RGB,KIND,CHOIR,TONES,WORD=W_.COLOURS,W_.RGB,W_.KIND,W_.CHOIR,W_.TONES,W_.WORD
 tones,cues,at,sing,petals,plates,answer,everybody,light=W_.tones,W_.cues,W_.at,W_.sing,W_.petals,W_.plates,W_.answer,W_.everybody,W_.light
 SIZE=dict(red=.70,orange=.52,violet=.46,green=.36,teal=.36,rose=.31,blue=.24);SONG=Song(HERE+'/song.json');END=float(SHOTS[-1]['to']);CUT={i+1:(float(s['from']),float(s['to'])) for i,s in enumerate(SHOTS)}

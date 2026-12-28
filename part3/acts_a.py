@@ -60,9 +60,9 @@ FOOT2=max(LW,key=lambda r:r[0])
 def steps_in(T):
     c=lens(2,T);eye=np.asarray(c[0]);b=CR.crane(T,act='walk',detail=0,cam=c,key=(-.75,.35,.45,.115,.070,.052),bl=11.,**WALK);S_=[]
     for n,t0 in SING2.items():
-        x,z=FROGS[n];l=t.kick(T,[t0],.8,.10)*.62+.34*float(ss(t0-.1,t0+.4,T));y=.34
+        x,z=FROGS[n];l=t.kick(T,[t0],.8)*.62+.34*float(ss(t0-.03,t0+.5,T));y=.34
         if n=='red':
-            for i,r in enumerate(RED2):y-=.065*float(ss(r-.30,r+.02,T));l+=.34*float(ss(r-.25,r,T))+.35*t.kick(T,[r],.3)
+            for i,r in enumerate(RED2):y-=.065*float(ss(r-.30,r+.02,T));l+=.34*float(ss(r-.03,r+.03,T))+.35*t.kick(T,[r],.3)
             x,z=x+.0,z+.26*float(ss(RED2[0]-.3,RED2[-1],T))
         if n=='blue':w=float(soft5(t0+.35,t0+1.5,T));a_=2.5-2.7*(T-t0-.4);x=mix(x,FOOT2[1]+.20*math.cos(a_),w);z=mix(z,FOOT2[2]+.05+.17*math.sin(a_),w);y=mix(y,.15,w);l*=1.+.5*w                       # the smallest one wants to know what this leg is
         S_.append((n,x+.015*math.sin(T*1.1+x*9),z,y+.02*math.sin(T*.9+x*5),l))
@@ -100,7 +100,7 @@ def eyes(T):
     q=G.into(q,*g);return contact(t.waves(q,R),T)
 # ================================================================ 4  nose to nose: the smallest and the biggest
 CROAK=at(4,'croak');SET4=at(4,'set');DARK4=at(4,'dark');FAR4=[c['t'] for c in t.cues(4,'far')];TUNE4={c['colour']:c['t'] for c in t.cues(4,'sing') if c.get('colour')};BLUE4=[c['t'] for c in t.cues(4,'sing') if not c.get('colour')]
-BACK4=(('green',-.02,-1.35,.40,-.05),('orange',.62,-1.05,.52,-.45),('violet',1.22,-1.35,.46,-.55),('rose',1.02,-.42,.31,-.95),('teal',-1.30,-1.25,.40,.55))
+BACK4=(('green',-.47,-1.95,.40,.12),('orange',.62,-1.05,.52,-.45),('violet',1.22,-1.35,.46,-.55),('rose',1.02,-.42,.31,-.95),('teal',-1.30,-1.25,.40,.55))
 HIGH4=threads([(x,9.2,z,5.6) for x,z in((-3.6,-13),(-.9,-14.5),(1.9,-13.5),(4.6,-15))])
 RED4=dict(at=(-.62,0,-.10),yaw=1.12,size=.90);ROSE4=V(.36,.0,-2.3);S4=.30
 def red4(T,cam=None,gaze=(.05,.2,.1),**k):
@@ -205,7 +205,7 @@ def poke7(w,T,dt):
         if hit(t0,T,dt):w.drop(x,z,.10,.006)
         if hit(t0+.09,T,dt):w.drop(x,z,.07,-.004)
 S7=1.12;ROW7=dict(red=(-3.55,3.30,math.pi-.10),violet=(-2.80,3.45,math.pi-.05),green=(-2.22,3.62,math.pi+.10),blue=(-1.83,3.86,math.pi+.16),orange=(-1.28,3.35,math.pi+.12),rose=(-.72,3.60,math.pi+.22),teal=(-.22,3.30,math.pi+.28))                 # the front row, seen from behind
-DARK7=lambda T:dict(key=(.22,.86,-.46,*(np.array([.066,.066,.105])*(1+1.5*float(ss(66.8,68.2,T))+1.2*t.kick(T,[at(7,'hem')],.8)))),amb=.85,bl=6.)
+DARK7=lambda T:dict(key=(.22,.86,-.46,*(np.array([.135,.135,.215])*(1+1.5*float(ss(66.8,68.2,T))+1.2*t.kick(T,[at(7,'hem')],.8)))),amb=.85,bl=6.)
 SIT7=at(7,'light');LOOK7=at(7,'look');B7={}
 for _i,(_n,(_x,_z,_y)) in enumerate(ROW7.items()):
     B7[_n]=F.Frog(_n,(_x,_z,_y),t.SIZE[_n]*S7*(1.15 if _n=='blue' else 1.),fine=_n=='blue');_w=.05*((_i*3)%5)
@@ -229,7 +229,7 @@ FOLD=[c['t'] for c in t.cues(8,'fold')];OPEN8=at(8,'open');LIGHT8=[c['t'] for c 
 STAR8=[dict(t=FOLD[-1],long=OPEN8-FOLD[-1],a=(-.80,1.,.34),b=(-.055,1.,-.105),col=(1.,.86,.66),light=2.6)]                                       # one star falls out of all of them, into the bud: then it opens
 @act(72.17,88.19)
 def under(T):
-    sh=float(np.mean([soft5(a-.62,a+.42,T) for a in FOLD]));op=float(soft5(OPEN8,OPEN8+3.,T));dark=sh*(1-op);c=lens(8,T,roll=float(np.interp(T,[72.17,88.19],[0,6.])));o_=mix(mix(1.,.075,sh),1.,op);br=mix(mix(1.0,.15,sh),.62,float(ss(OPEN8+.1,OPEN8+3.,T)));last=t.kick(T,[86.15],1.1,.12)
+    sh=float(np.mean([soft5(a-.62,a+.42,T) for a in FOLD]));op=float(soft5(OPEN8,OPEN8+3.,T));dark=sh*(1-op);c=lens(8,T,roll=float(np.interp(T,[72.17,88.19],[0,6.])));o_=mix(mix(1.,.075,sh),1.,op);br=mix(mix(1.0,.15,sh),.62,float(ss(OPEN8+.1,OPEN8+3.,T)));last=t.kick(T,[86.15],1.1,.04)
     g=G.umbrella(T,(0,24,-17),20.,beats=[74.5,86.15] if T<76.6 or T>84 else [],open_=o_,lit=PET8,light=[*[a for a in LIGHT8 if a<76.5],*([86.15] if T>85 else [])],bright=br,hem=mix(1.,.45,dark)+.5*last,rain=mix(1.,.25,dark),eye=c[0]);lamp=mix(1.,.42,dark)
     q=dict(cam=c,focus=24.,K=4.,**dict(base(expo=6.6,amp=.0012),gsky=.50+.16*dark,gstar=.85+5.*dark));q=together(q,far(T,84,12,((-46,46),(9,46),(-66,26)),fire=lamp,near=[(-9.0,17.5,-13.,1.,lamp),(9.4,16.,-12.4,1.,lamp),(4.4,9.,-18.6,1.,lamp),(-3.2,7.4,-7.8,.8,lamp),(-11.5,21.,-22.,1.,lamp)]))
     if FOLD[-1]<T<OPEN8+3:q['shoot']=shooting(T,STAR8)
@@ -237,13 +237,29 @@ def under(T):
     if h_>.004:q['parts']=np.concatenate([np.asarray(q.get('parts',np.zeros((0,11))),float).reshape(-1,11),np.array([[0,30.,-17,0,30.001,-17,r_,*(np.array([1.,.74,.46])*k_*h_),0.] for r_,k_ in((.30,5.),(1.1,.55),(3.4,.09))])])
     return G.into(q,g)
 # ================================================================ 9  and her other half
-V9=t.cues(9,'voice');VO9=(V9[0]['t'],V9[0]['to']);TURN9=[c['t'] for c in t.cues(9,'turn')];BLUE9,ALL9=at(9,'blue'),at(9,'all');AT9=(-.2,0,2.0)
+V9=t.cues(9,'voice');VO9=(V9[0]['t'],V9[0]['to']);TURN9=[c['t'] for c in t.cues(9,'turn')];BLUE9,ALL9=at(9,'blue'),at(9,'all');AT9=(-.2,0,2.0);ECHO9=.25
 F9=dict(red=(-3.2,5.4),orange=(-2.1,3.4),teal=(-4.6,4.2),green=(2.3,4.6),blue=(1.45,6.6),violet=(3.5,3.6),rose=(4.4,5.8))
+def turned(T,a,at_,R,eye,**k):
+    """the umbrella, turned by a round her own middle"""
+    c_,s_=math.cos(a),math.sin(a);Q=np.array([[c_,0,s_],[0,1,0],[-s_,0,c_]]);A_=np.asarray(at_,float);g=G.umbrella(T,at_,R,eye=(np.asarray(eye,float)-A_)@Q+A_,**k);w=lambda X:(np.asarray(X,float)-A_)@Q.T+A_
+    for b in g['bodies']:V_=b['V'];V_[:,:3]=w(V_[:,:3]);V_[:,3:6]=V_[:,3:6]@Q.T.astype(np.float32)
+    P_=np.asarray(g['parts'],float);P_[:,:3]=w(P_[:,:3]);P_[:,3:6]=w(P_[:,3:6]);g['parts']=list(P_);r=np.asarray(g['rings'],float).reshape(-1,8)
+    if len(r):q_=w(np.stack([r[:,0],0*r[:,0],r[:,1]],1));r[:,0],r[:,1]=q_[:,0],q_[:,2];g['rings']=list(r)
+    return g
+def echo(g,T,lit,late,K=16):
+    """her petals in the mirror answer later than those above the water: the bodies that carry petals stand twice, one only above, one only in the mirror"""
+    v2,c2=G.umbrella.__globals__['petal_light'](T-late,lit,K);v1=g['level'];D=[]
+    for b in g['bodies']:
+        M=np.asarray(b['M'],np.float32).reshape(-1,16)
+        if len(M)!=K or len(np.unique(b['V'][:,9]))<2:D.append(b);continue
+        V_=b['V'].copy();j=np.clip(V_[:,9].astype(int),0,K-1);V_[:,13]*=(v2/np.maximum(v1,1e-3))[j];M=M.copy();M[:,8:11]=c2;f=b.get('fade',1.);D+=[dict(b,mirror=0.),dict(b,V=V_,M=np.ascontiguousarray(M),fade=-f,mirror=-1.)]
+    g['bodies']=D;return g
+LIT9=[(80.,j,RGB[t.COLOURS[j%7]],.09,True) for j in range(16)]+[(88.19,j,RGB[t.COLOURS[j%7]],.42,False) for j in range(16)]+[(s_,j,RGB[n],.70+.30*k,False) for s_,k,n in t.tones(None,88.3,95.8) for j in range(16) if j%7==t.COLOURS.index(n)]+[(ALL9,j,RGB[t.COLOURS[j%7]],.62,True) for j in range(16)]
 @act(88.19,96.18)
 def halves(T):
-    c=lens(9,T);v=float(ss(VO9[0]-.1,VO9[0]+.3,T)*ss(VO9[1]+1.4,VO9[1],T));g=G.umbrella(T,(0,23.3,-46),25.,beats=[89.5,93.6],lit=[(80.,j,RGB[t.COLOURS[j%7]],.46,True) for j in range(16)],light=[87.6,at(9,'voice',1)-.55,TURN9[-1]-.6],bright=.70*(1-.16*v),eye=c[0]);fr=[]
+    c=lens(9,T);v=float(ss(VO9[0]-.1,VO9[0]+.3,T)*ss(VO9[1]+1.4,VO9[1],T));g=echo(turned(T,.115*(T-92.),(0,23.3,-46),25.,c[0],beats=[89.5,93.6],lit=LIT9,light=[87.6,at(9,'voice',1)-.55,TURN9[-1]-.6],bright=.60*(1-.16*v)),T,LIT9,ECHO9);fr=[]
     for n,(x,z) in F9.items():
-        s=[BLUE9] if n=='blue' else [ALL9+.03*(t.KIND[n]%4)];fr.append(G.frog(T,(x,0,z),p.to((0,0,0),(-x*.35,0,1.)) if False else math.pi*0+float(np.clip(-x*.16,-.6,.6)),t.SIZE[n]*1.0,t.KIND[n],s,seed=t.KIND[n]*.37,gaze=mix(V(x*.3,1.,12.),V(x+7.,1.7,z+1.6),float(soft5(TURN9[0]-.35,TURN9[1]-.1,T))),cam=c[0],bright=1.5,lamp=(x*.2,2.2,9.),glow=.34,halo=.35))
+        s=[BLUE9] if n=='blue' else [ALL9+.03*(t.KIND[n]%4)];fr.append(G.frog(T,(x,0,z),float(np.clip(-x*.16,-.6,.6)),t.SIZE[n]*1.0,t.KIND[n],s,seed=t.KIND[n]*.37,gaze=mix(V(x*.3,1.,12.),V(x+7.,1.7,z+1.6),float(soft5(TURN9[0]-.35,TURN9[1]-.1,T))),cam=c[0],bright=1.5,lamp=(x*.2,2.2,9.),glow=.34,halo=.35))
     tn=[float(soft5(TURN9[0]-.25+.28*i,TURN9[0]+.95+.28*i,T)) for i in range(5)];hor=V(9.,1.3,-70.);umb=V(0,24.,-34.);lk=lambda i:mix(umb,hor,tn[i])
     ac={'smallest':[p.do('point',.85*(1-tn[2]),side='R'),p.look(lk(2)),p.do('up',.4*(1-tn[2]))],'child':[p.do('up',.6*(1-tn[0])),p.look(lk(0))],'father':[p.do('up',.6*(1-tn[3])),p.look(lk(3))],'mother':[p.do('up',.7*(1-tn[1])),p.look(lk(1))],'teen':[p.do('up',.8*(1-tn[4])),p.look(lk(4))]}
     fo=p.five(T,p.group(AT9),ac,key=(.15,.55,-.80,.070,.062,.105),habits=True);wh={n:xz for n,xz in F9.items()}

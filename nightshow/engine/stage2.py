@@ -8,6 +8,9 @@ C.rig.argtypes=[p,p,i,i,p,p,i,i,i,i,p,p,p,p,p,p,p,p,p,i,p,f,p,f]
 class Env(ct.Structure):_fields_=[('p',p),('n',i),('lv',i),('off',i*14)]+[(k,f) for k in 'fr fg fb r0 sx sy sz fake pop'.split()]+[('cau',p),('flo',p),('cn',i),('fn',i)]+[(k,f) for k in 'x0 z0 size deep'.split()]
 class Near(ct.Structure):_fields_=[('x0',f),('z0',f),('size',f),('n',i),('h',p),('cau',p),('fn',i),('flv',i),('foff',i*14),('f',p)]+[(k,f) for k in 'hi lo peak deep caus glint wetk tr tg tb sub lk'.split()]
 C.envpack.argtypes=[p,i,p,p,p,p,p,i];C.clear_tree.argtypes=[p,p,i,p,p];C.clearv.argtypes=[p,p,i,i,p,p,i,p,p,i,p,p,f,f,i,i];C.beads.argtypes=[p,p,i,i,p,p,i,i,p,p,f,f,i];C.mips4.argtypes=[p,i,p,i];C.bokeh.argtypes=[f];C.planeblur.argtypes=[p,i,i,p,p];C.water2.argtypes=[p,p,i,i,p,p,p,p,p,p,i,i,i,i,p,i,p,i,i,p,i,i,f]
+EDGES=hasattr(C,'edges_strips') and os.environ.get('EDGES','1')!='0'                         # a painter that does not know them yet paints as before
+if EDGES:C.edges_open.argtypes=[p,p,i,i,f,i];C.edges_bodies.restype=p;C.edges_strips.restype=p
+class Wat2(ct.Structure):_fields_=Wat._fields_+[('rim',p),('col',p)]
 def chain(n,ch,least=4):
     o=[];t=0
     while n>=least:o.append(t);t+=n*n*ch;n//=2
@@ -60,6 +63,7 @@ class Stage2(Stage):
         for b in CL:
             if 'tree' not in b:n_=len(b['I'])//3;nd=np.empty((2*n_+2,8),np.float32);tr_=np.empty(n_*3,np.uint32);k_=C.clear_tree(P(b['V']),P(b['I']),n_,P(nd),P(tr_));b['tree']=(nd[:k_].copy(),tr_)
         def world(X,Z,w,h,cc,L_,d,un,ln=ln,env=False):
+            if EDGES and not env:C.edges_open(P(X),P(Z),w,h,q.get('expo',9.)*q.get('edge',4.),un)      # soft edges, see edges.inc
             C.ztest(None)
             for wq in q.get('whales',[]):
                 if wq.get('near') is not None:s.near_whale(X,Z,w,h,cc,wq,q,un,S,S2,wl,amb,ln,t,deep);continue            # the finer one of models/whale
@@ -93,6 +97,7 @@ class Stage2(Stage):
             Q=PM if un else PT
             if len(Q):C.drops(P(X),w,h,br(cc),P(Q),len(Q),br(ln),-1 if un else 1)
             C.ztest(None)
+            if EDGES:C.edges_close()
         C.bokeh(q.get('bokeh',9. if CL or BD is not None or NR is not None else 3.2))
         if CL or BD is not None or NR is not None:EV=s.around(q,S,world,A,Ad,lg,CL,BD,NR,t,s_=(gs,wh,tr) if gs>0 else None)
         world(U,D,UW,UH,cu,UL,Ud,1)
@@ -104,7 +109,7 @@ class Stage2(Stage):
         if T is not None and T.get('ground'):T['ground'](E,px,pz)                                   # light that falls out of its doors
         G=q.get('G');pt=q.get('patch',(0.,0.,1.,0))
         if G is None:G=[np.zeros((2,2,3),np.float32)];pt=(1e9,1e9,1.,2)
-        Gp=(p*len(G))(*[g.ctypes.data for g in G]);TT=T or dict(x=1e6,z=1e6,yaw=0.);w=Wat(pt[0],pt[1],pt[2],pt[3],q.get('amp',.0016),t,q.get('r0',.5),q.get('floor',1.),*q.get('famb',(.0035,.0030,.0085)),q.get('caus',.03),0.,0,0,0,TT['x'],TT['z'],math.cos(TT['yaw']),math.sin(TT['yaw']),.62,q.get('rough',0.))
+        Gp=(p*len(G))(*[g.ctypes.data for g in G]);TT=T or dict(x=1e6,z=1e6,yaw=0.);w=(Wat2 if EDGES else Wat)(pt[0],pt[1],pt[2],pt[3],q.get('amp',.0016),t,q.get('r0',.5),q.get('floor',1.),*q.get('famb',(.0035,.0030,.0085)),q.get('caus',.03),0.,float(EDGES),0,0,TT['x'],TT['z'],math.cos(TT['yaw']),math.sin(TT['yaw']),.62,q.get('rough',0.),*([C.edges_bodies(),C.edges_strips()] if EDGES else []))
         rg=q.get('rough',0.);sv=.24*rg*.39*c.f*.62                                              # the shaken mirror looks at a picture that is already smooth down its length
         if rg>0 and sv>.6:U=np.ascontiguousarray(cv2.GaussianBlur(U,(1,2*int(sv*2.6)+1),sigmaX=.01,sigmaY=sv)) # smooth down
         if NR is not None:

@@ -6,10 +6,10 @@
 import math,numpy as np,ctypes as ct,cv2
 ICE=(.30,.60,1.);ROSE=(1.,.19,.40);VIOLET=(.47,.19,1.);LILAC=(.72,.42,1.)
 G=None
-MIDNIGHT=[
+MIDNIGHT=[                                                                                             # the first seven have no comet: it would have to climb through the last number
  (0.,'crown-',(-176,158,-372),88,None),(0.,'crown-',(176,158,-372),88,None),(.03,'willow-',(0,206,-410),108,None),                              # the year turns: three giants in gold
- (1.37,'peony',(-232,176,-370),58,(ICE,'rose')),(1.52,'chrys',(226,190,-390),66,(ROSE,ROSE)),                                                   # rose, all of it
- (2.51,'ring',(-168,214,-390),60,(ICE,'rose')),(2.71,'saturn',(212,150,-380),58,('violet',LILAC)),
+ (1.37,'peony-',(-232,176,-370),58,(ICE,'rose')),(1.52,'chrys-',(226,190,-390),66,(ROSE,ROSE)),                                                   # rose, all of it
+ (2.51,'ring-',(-168,214,-390),60,(ICE,'rose')),(2.71,'saturn-',(212,150,-380),58,('violet',LILAC)),
  (4.01,'palm',(-236,150,-370),76,None),(4.04,'palm',(236,150,-370),76,None),
  (5.37,'chrys',(-196,212,-400),70,(VIOLET,VIOLET)),(5.52,'peony',(250,186,-390),60,(ICE,LILAC)),                                                # violet, all of it
  (6.51,'glitter',(238,196,-385),66,('silver',)),(6.71,'chrys',(-244,180,-385),64,(ICE,ICE)),                                                    # ice, all of it

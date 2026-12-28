@@ -141,6 +141,15 @@ _eye=np.array([LENS[17][0](t)[[0,2]] for t in np.linspace(158.87,170.81,60)]);_c
 _r=2.6+40*np.sqrt(_c/N);LIES=np.array([-.55,-11.7]);CARPET=_clear(_clear(np.stack([_r*np.cos(_c*GOLD),-24+_r*np.sin(_c*GOLD)],1),_eye,1.55),LIES[None],1.5)
 _h=hoop(ROUND,16.8,19,25,12.8);_q=((_h[:,None,[0,2]]-CARPET[None])**2).sum(2);_q[LITTLE]=1e9;_q[LITTLE,0]=0;CARPET=CARPET[linear_sum_assignment(_q)[1]];CARPET[LITTLE]=LIES      # on the shortest way down.  in the next shot they lie in the order of the year
 _i=364-K;_r=42*np.sqrt((_i+.5)/N);_eye=np.concatenate([np.array([LENS[18][0](t)[[0,2]] for t in np.linspace(170.81,179.64,40)]),np.stack([0*np.linspace(-13.5,-3,30),np.linspace(-13.5,-3,30)],1)]);SLEEP=_clear(np.stack([_r*np.cos(_i*GOLD),-20+_r*np.sin(_i*GOLD)],1),_eye,1.35);SLEEP[LITTLE]=[0,-12.2]
+def _iris():
+    """who lies where: seen from the lens the months go out from the edges of the picture towards the little one in the middle.  every month has its share of the places that we see"""
+    o=np.nonzero(K!=LITTLE)[0];p=SLEEP[o];far=np.full(len(o),-1.)
+    for t in(171.5,174.5,178.5):
+        e,a=LENS[18][0](t),LENS[18][1](t);w=unit(a-e);r=unit(np.cross(w,V(0,1,0)));u=np.cross(r,w);d=np.stack([p[:,0],0*p[:,0]+.3,p[:,1]],1)-e;z=d@w;x,y=(d@r)/np.maximum(z,.1)/.79,(d@u)/np.maximum(z,.1)/.44;c=V(0,.3,-12.2)-e;y0=(c@u)/(c@w)/.44;far=np.where((z>.5)&(np.abs(x)<1.08)&(y>-1.1),np.maximum(far,np.hypot(x,(y-y0)*.8)),far)
+    see=far>0;far=np.where(see,far,np.hypot(p[:,0],p[:,1]));q=np.empty(len(o))
+    for g in(see,~see):n=int(g.sum());q[np.nonzero(g)[0][np.argsort(-far[g],kind='stable')]]=(np.arange(n)+.5)/n
+    r_=np.empty_like(SLEEP);r_[LITTLE]=SLEEP[LITTLE];r_[o]=p[np.argsort(q,kind='stable')];return r_
+SLEEP=_iris()
 _i0=hoop(ROUND,16.8,19,25)[LITTLE];_L7=keys((158.87,*_i0),(160.3,-.3,2.8,-22.8),(162.6,-.9,1.7,-17.2),(164.6,-.80,1.15,-13.4),(165.81,-.60,.62,-12.0),(166.35,-.55,.13,-11.7),(166.65,-.55,0.,-11.7))
 DRUM=np.array([0,1,1,2,2,3,3,4,4,5,6,6])[MONTH-1];OPEN=np.array([near(t) for t in(161.85,162.03,162.19,162.33,162.50,162.69,162.84)])[DRUM];TOUCH=near(166.65)
 LATE=np.random.default_rng(64).uniform(0,.45,N)-.2;LATE[[60,109,152]]=.454,.604,.586;LATE[[100,31,20,87]]=.3,0.,.45,.15                                                     # chosen so that nobody brushes past anybody near the lens
@@ -195,16 +204,19 @@ _b=_beside();_dn=-NORMAL;_sd=2.2*unit(np.cross(HOME-_b,V(0,1,0)));_L2=keys((67.6
 _L3=keys((99.,0,0,0),(99.45,0,0,0),(99.9,.02,-.10,0),(100.4,.07,-.62,.05),(100.8,.13,-1.45,.09),(101.17,.18,-2.5,.12))
 _L4=keys((101.17,2.45),(102.02,1.78),(103.32,.98),(104.3,.86),(105.30,.50),(106.29,.10),(106.97,.016),(107.19,0),(114.9,0),(115.72,.06),(116.2,.50),(116.70,1.25),(117.21,1.95))
 # shot 13: the little one flies home round the wheel, a little under the hanging nights: through May, June and July into its own row.  we follow close behind it
-R13=float(RAD[LITTLE])+.35;_A13=keys((115.9,-28.),(117.21,-54.5),(117.9,-68.6),(119.20,-98.6),(120.68,-128.2),(121.6,-143.8),(122.3,-153.6),(122.98,math.degrees(ANG[LITTLE])+.45),(123.3,math.degrees(ANG[LITTLE])),(124,math.degrees(ANG[LITTLE])))
+R13=float(RAD[LITTLE])+.35;_A13=keys((115.9,-44.),(117.21,-66.),(117.9,-76.5),(119.20,-101.),(120.68,-128.2),(121.6,-143.8),(122.3,-153.6),(122.98,math.degrees(ANG[LITTLE])+.45),(123.3,math.degrees(ANG[LITTLE])),(124,math.degrees(ANG[LITTLE])))
 def under13(a,r,h):return disc(np.array([r]),np.radians([a]),np.zeros(1),V(0,32,-46),TILT)[0]-NORMAL*h
-def _L5(T):e=float(smooth((T-121.35)/1.63));return under13(float(_A13(T)),mix(R13,float(RAD[LITTLE]),e),(1.05+.22*math.sin((T-117.21)*1.9))*(1-e))-V(0,.10,0)*float(e*(1-smooth((T-122.7)/.8)))
+def _L5(T):e=float(smooth((T-121.35)/1.63));return under13(float(_A13(T)),mix(R13,float(RAD[LITTLE]),e),(2.5+.26*math.sin((T-117.21)*1.9))*(1-e))-V(0,.10,0)*float(e*(1-smooth((T-122.7)/.8)))
 def lens13(T):
-    """behind the little one and a little lower, outside its bow, and as it slows down we come nearer"""
-    u=float(smooth((T-117.21)/5.94));a=float(_A13(T-.05));e=under13(a+mix(7.6,6.4,u),R13+mix(.75,.55,u),mix(2.02,1.66,u));l=_L5(T);g=under13(a-mix(24.,16.,u),R13+.2,mix(.2,.9,u));w=unit(l-e)*.62+unit(g-e)*.38;return e,e+6*unit(w),58.
+    """behind the little one and a little lower, outside its bow, and as it slows down we come nearer.  the look follows softly: the mean of a second and a half, or the last climb would turn the sky too fast for 30 pictures"""
+    e=_eye13(T)[0];h=(np.arange(9)-4)*.21;k=1+np.cos(np.pi*h/1.);w=unit(sum(k_*_eye13(min(T+h_,123.3))[1] for k_,h_ in zip(k,h)));return e,e+6*w,58.
+def _eye13(T):
+    u=float(smooth((T-117.21)/5.94));a=float(_A13(T-.05));e=under13(a+mix(7.6,6.4,u),R13+mix(.75,.55,u),mix(4.4,3.0,u));l=_L5(T);g=under13(a-mix(24.,16.,u),R13+.2,mix(.2,.9,u));w=unit(l-e)*.62+unit(g-e)*.38;return e,unit(w)
 def trail13(T,eye):
     """a breath of gold dust that the little one leaves in the air behind it"""
-    n=150;g=np.random.default_rng(13);b=T-np.arange(n)*.0137-(T%.0137);u=T-b;i=np.round(b/.0137).astype(int);f=np.array([np.random.default_rng(int(k)).normal(size=3) for k in i]);p=np.array([_L5(t) for t in b])+V(0,.10,0)+f*(.045+.10*u)[:,None]-V(0,.16,0)*(u**1.5)[:,None];d=np.linalg.norm(p-eye,axis=1);k=(b>116.6)*np.exp(-u/.7)*ss(0,.08,u)*ss(.5,1.1,d)*(.6+.4*np.sin(i*7.1+T*13));h=_L5(T)+V(0,.25,0)-eye;k=k*ss(.17,.32,np.linalg.norm(np.cross(p-eye,h),axis=1)/np.maximum(d,.1))      # never across its own moon
-    w=np.maximum(.0035,.0011*d);return np.concatenate([p,p+1e-4,w[:,None],V(1.,.55,.22)*(1.5*k)[:,None],np.zeros((n,1))],1)
+    n=340;h_=.0068;b=T-np.arange(n)*h_-(T%h_);u=T-b;i=np.round(b/h_).astype(int);f=np.array([np.random.default_rng(int(k)).normal(size=3) for k in i]);t=np.linspace(b[-1],b[0],60);q=np.array([_L5(x) for x in t]);p=np.stack([np.interp(b,t,q[:,k]) for k in range(3)],1)+V(0,.05,0)+f*(.075+.21*u**.7)[:,None]-V(0,.22,0)*(u**1.4)[:,None]
+    d=np.linalg.norm(p-eye,axis=1);k=(b>116.4)*np.exp(-u/.75)*ss(0,.05,u)*ss(1.2,2.4,d)*(.35+.65*np.sin(i*2.399+T*(5+i%7))**2)*np.array([.25,.5,1.,.4,.7])[i%5];h=_L5(T)+V(0,.25,0)-eye;k=k*ss(.17,.32,np.linalg.norm(np.cross(p-eye,h),axis=1)/np.maximum(d,.1))      # never across its own moon
+    w=np.maximum(.0026,.00085*d);return np.concatenate([p,p+1e-4,w[:,None],V(1.,.55,.22)*(1.15*k)[:,None],np.zeros((n,1))],1)
 _L6=keys((177.22,0),(177.67,-.06),(178.19,-.50),(178.75,-.98),(179.28,-1.5),(180,-2.0))
 def little(T,p):
     if T<67.63:return _L1(T)
@@ -235,9 +247,11 @@ def places(T):
 # ------------------------------------------------ light
 BASE=.35+.95*MOON;PAPERS=dict(cream=(.95,1.36,2.9),rose=(1.06,.84,3.1),gold=(1.05,1.20,.62),copper=(1.16,.66,.42));TINT=np.array([PAPERS[r[5]] for r in TABLE],float);TINT[LITTLE]=(1.,.86,1.9)
 WALK=[near(t) for t in(95.38,95.72,96.37,96.86,97.05,97.36,97.70,98.04,98.35,98.70)]                         # 2 to 11 August
-_wk=np.full(N,near(123.15));_out=np.abs(RAD-RAD[LITTLE])                                                      # the nights wake as it flies past them: first those beside its way, then outwards along the month
-for m_,q_ in((4,(117.21,117.21)),(5,(117.71,118.17,118.53)),(6,(119.20,119.69)),(7,(120.68,121.50)),(8,(122.00,122.65,122.98))):
-    for i_ in np.nonzero(MONTH==m_)[0]:_wk[i_]=near(q_[min(int(_out[i_]/(5.5 if m_<8 else 4.2)),len(q_)-1)])
+_wk=np.full(N,near(123.15));_out=RAD-RAD[LITTLE]                                                            # the nights wake while we see them: each row just before we fly under it, on every sound a wider piece of it
+for m_,q_ in((4,((117.21,99),)),(5,((117.21,99),)),(6,((118.53,99),(118.17,11),(117.71,5.5))),(7,((119.69,99),(119.20,5.5)))):
+    for t_,w_ in q_:_wk[(MONTH==m_)&(np.abs(_out)<=w_)]=near(t_)
+for t_,u_,v_ in((122.98,-99,99),(120.68,9,99),(121.50,5.5,9),(122.65,-5.5,5.5),(122.00,-2.4,2.4)):_wk[(MONTH==8)&(_out>u_)&(_out<=v_)]=near(t_)          # its own row: the light comes from the far end, where the full moon hangs, to the empty place
+_wk[(MONTH==9)&(np.abs(_out)<9)]=near(122.98)
 _wk[238]=near(118.87)                                                                                  # the full moon of 27 August wakes far ahead of it on the great clap, and shows it the way home
 WAKE=_wk
 def _near5():

@@ -8,7 +8,7 @@ Length 185 seconds. Song map: `part1/song.json`. The same shots as data: `part1/
 
 The last light of the year goes out behind the water. Then every note drops one star, and every star goes out. One does not.
 
-A truck comes over the water, stops because of it, and switches everything off. The sky takes over: the stars draw circles, then they draw animals. When they have gone home again, one light is left in the water. From close up it is a whole galaxy, no wider than a hand. It lifts itself out of the lake in a drop, looks for a place, and lies down in folded paper. When it is nearly dead a breath comes over the whole lake, as on a birthday candle, only the other way round: it burns.
+On the first deep drum a wave of light runs out of it over the whole lake and shows for a breath what lies in the salt. A truck comes over the water, stops because of it, and switches everything off. The sky takes over: the stars draw circles, then they draw animals. When they have gone home again, one light is left in the water. From close up it is a whole galaxy, no wider than a hand. It lifts itself out of the lake in a drop, looks for a place, and lies down in folded paper. When it is nearly dead the fallen stars wake under the water round it, and a breath comes over the whole lake, as on a birthday candle, only the other way round: it burns.
 
 And then every star that fell comes back up out of the water as a lantern, 192 of them, and goes home.
 
@@ -19,7 +19,7 @@ And then every star that fell comes back up out of the water as a lantern, 192 o
 - Crane, turtle, umbrella and whale stand in the sky here as drawings of stars. Later they come in the flesh.
 - The colours are held back: cold blue and white, and one single gold. Rose and copper belong to part 2, the seven colours to part 3.
 - Lanterns leave the water here only seen from far away. How that looks from close up is the first surprise of part 2.
-- Once in every part we look straight down and see what nobody down there can see: here the ring of a fallen star, in part 2 a flower, in part 3 the animal under the water.
+- Once in every part we look straight down and see what nobody down there can see: here the ring of a fallen star, in part 2 a flower, in part 3 the animal under the water. The drawing in the salt that the wave of light shows (34.4 to 38) is a first hint of that animal: plates, each with rings and rays.
 - Stars fall on notes: part 4 begins with exactly this again. It is the frame round the whole film.
 
 ## The song in sections
@@ -27,13 +27,13 @@ And then every star that fell comes back up out of the water as a lantern, 192 o
 | Seconds | How loud (0 to 1) | What the song does | What the picture does |
 |---|---|---|---|
 | 0.00 to 18.29 | 0.31 | Single notes, long gaps, three soft chords | stars and rings, the last daylight |
-| 18.29 to 34.40 | 0.29 | The fourth chord, then longer lines of notes | one star stays, one light far away |
-| 34.40 to 50.56 | 0.42 | The first steady deep drum | the light comes closer |
-| 50.56 to 66.77 | 0.42 | It rolls out, then the bare five-note tune | it stops, lamps out, the sky comes on |
+| 18.29 to 34.40 | 0.29 | The fourth chord, then longer lines of notes | nets of light on the salt; one star stays, one light far away |
+| 34.40 to 50.56 | 0.42 | The first steady deep drum | a wave of light over the whole lake, then the light comes closer |
+| 50.56 to 66.77 | 0.42 | It rolls out, then the bare five-note tune | a shower of shooting stars, it stops, lamps out, the sky comes on |
 | 66.77 to 82.95 | 0.38 | A quiet beat, small steps | the stars draw circles, five small dark figures walk away |
 | 82.95 to 99.24 | 0.36 | The tune four times, wider | crane, turtle, umbrella, whale |
 | 99.24 to 115.59 | 0.48 | Warm, full, unhurried | the galaxy in the water, the drop |
-| 115.59 to 131.97 | 0.22 | Sinks for sixteen seconds, down to almost nothing | the light nearly dies |
+| 115.59 to 131.97 | 0.22 | Sinks for sixteen seconds, down to almost nothing | the light nearly dies, and the fallen stars wake and wait |
 | 131.97 to 148.52 | 0.54 | The deepest drum of the song (.28 to 1.10 in a tenth of a second), then warm | it burns, then five burn |
 | 148.52 to 165.12 | 0.41 | Drum, claps and bells, wide and calm | all fallen stars come back |
 | 165.12 to 185.00 | 0.27 | Holds once more, thins out, one last note | they go home |
@@ -55,11 +55,11 @@ And then every star that fell comes back up out of the water as a lantern, 192 o
 | No. | Seconds | Shot | Camera |
 |---|---|---|---|
 | 1 | 0.00 to 18.29 | One star for each note | Quite still for three seconds, then a glide as slow as a boat, forward and a little down. Nothing else moves. |
-| 2 | 18.29 to 34.40 | The one that does not go out | Very low beside the place where the star will lie. Sinks 20 cm. From 26.5 the view turns 6 degrees to the left, to the warm point, so slowly that nobody notices. |
-| 3 | 34.40 to 42.49 | One light is two | A long lens on the far light, resting; the view only follows the light, very slowly. The Milky Way and its picture in the water stand beside it, our star lies in front on the right. |
+| 2 | 18.29 to 34.40 | The one that does not go out | Leans over the water and looks down into it: for seven seconds the sky is only a strip at the top, and everything else is its picture in the water. From 25 the view comes up to the horizon and turns to the warm point, so slowly that nobody notices. |
+| 3 | 34.40 to 42.49 | The lake answers | Floats 13 to 16 m above our star and looks over the lake; it only rises. At 38.45, on the drum, one cut to a long lens on the far lights, resting. |
 | 4 | 42.49 to 50.56 | It lies in the way | A hand above the water, 90 cm from the star. Slides 25 cm to the right. The star and its net of light are sharp, the lamps behind it are soft discs. |
-| 5 | 50.56 to 64.46 | The lamps go out and the sky comes on | From a distance, still until 58.6. The truck in the left third, the star in the right third. Then the view rises five seconds long into the sky. |
-| 6 | 64.46 to 82.95 | The stars draw circles | Low over the water, far from the truck, so slow that one hardly notices: 3.3 m forward in 18 seconds. The point everything turns round lies on the horizon, in the middle of the picture. |
+| 5 | 50.56 to 64.46 | The lamps go out and the sky comes on | From a distance, still until 58.6. The truck in the left third, the star in the right third. Then the view rises four seconds long into the sky, until the truck stands small and dark at the foot of the picture. It stays there. |
+| 6 | 64.46 to 82.95 | The stars draw circles | Begins on the picture shot 5 ends on, the truck small at the foot of it and the sky above. Then it sinks slowly until the point everything turns round lies in the middle of the picture; from 71 on low over the water, so slow that one hardly notices. |
 | 7 | 82.95 to 94.11 | The sky draws | Quite calm, one step to the right and a metre forward in eleven seconds. Two thirds sky, one third mirror. |
 | 8 | 94.11 to 99.24 | Something is left behind on the water | Low over the water, 6.5 m forward to the star, slower and slower; stops at 97.9, from 98.2 it does not move at all. |
 | 9 | 99.24 to 111.49 | Hello | A hand above the water, looking down at it. From 106 the view comes up with the drop, until the horizon stands behind it. |
@@ -99,7 +99,7 @@ Lens: hand 0.3, sharp at 40 m, blur K 10.
 | 2.50, 3.71 | note (1.29, 1.26) | one star each, high notes on the right, low notes on the left |
 | 8.23, 8.72, 9.21, 9.83 | note (1.00, 1.45, 1.22, 1.18) | four stars in a line that comes nearer; the last one lands exactly where the first one of the film landed |
 | 10.08 | deep drum (1.76) | second chord, the daylight again, weaker (.6 of the first) |
-| 10.25 | deep drum (1.79) | a star lands 3 m in front of the lens: a small crown of water, one drop thrown up, a wave that bends the whole Milky Way |
+| 10.25 | deep drum (1.79) | a star lands 3 m in front of the lens, in the middle of the Milky Way: a small crown of water, one drop thrown up, a wave that bends the whole Milky Way |
 | 11.74 | note (1.06) | a star far out |
 | 15.23 | note (1.04) | one lonely star in the long silence |
 | 17.01, 17.25, 17.52, 17.76, 18.01 | note (1.40, 1.40, 0.90, 1.37, 1.28) | five stars in a line straight towards us: 60, 40, 26, 16 and 9 m away |
@@ -109,24 +109,27 @@ Lens: hand 0.3, sharp at 40 m, blur K 10.
 
 ### 2. The one that does not go out: 18.29 to 34.40
 
-Down at the water. The stars fall closer. One of them lands an arm away, in front of us, and does not go out. It lies in the mirror and breathes. While we look at it, one warm point appears at the end of the world.
+Down at the water, looking into it. The stars fall close by; each one wakes a net of light on the salt under it, a ring runs out, and it goes out. One of them lands an arm away, in front of us, and does not go out. It lies in the mirror and breathes. Then the view rises, and one warm point appears at the end of the world.
 
-**Camera.** Very low beside the place where the star will lie. Sinks 20 cm. From 26.5 the view turns 6 degrees to the left, to the warm point, so slowly that nobody notices.
+**Camera.** Leans over the water and looks down into it: for seven seconds the sky is only a strip at the top, and everything else is its picture in the water. From 25 the view comes up to the horizon and turns to the warm point, so slowly that nobody notices.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 18.29 | (4.6, 0.75, -14.2) | (2.6, 0.75, -60) | 46 |
-| 26.50 | (4.6, 0.62, -14.2) | (2.6, 0.7, -60) | 46 |
-| 34.40 | (4.6, 0.55, -14.2) | (-2.2, 0.55, -60) | 46 |
+| 18.29 | (4.5, 0.8, -14.9) | (3.9, 0, -17.45) | 44 |
+| 21.50 | (4.42, 0.76, -14.95) | (3.95, 0, -17.4) | 44 |
+| 24.60 | (4.3, 0.7, -15) | (3.95, 0, -17.35) | 44 |
+| 26.40 | (4.15, 0.6, -15.05) | (3.6, 0.1, -18.6) | 45 |
+| 29.60 | (3.96, 0.44, -15.1) | (0.2, 0.6, -60) | 46 |
+| 34.40 | (3.9, 0.4, -15.1) | (-0.6, 0.55, -60) | 46 |
 
-Lens: hand 0.4, sharp at 2.85 m, blur K 14.
+Lens: hand 0.4, sharp at 2.6 m, blur K 8.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
 | 18.29 | deep drum (1.30) | third chord: only a red thread of daylight is left (.3) |
-| 18.38, 18.55 | note (1.33, 1.06) | two stars, 5 m and 2.5 m away; their rings run through under the lens |
+| 18.38, 18.55 | note (1.33, 1.06) | two stars, one to two metres away, clearly in the picture; their light runs over the salt as a net, their rings through under the lens |
 | 24.05 | note (1.18) | a star falls just left of the place, and goes out like all the others |
-| 24.30 | note (1.21) | OUR star lands at (4,0,-17). It has been falling since 23.10. Its ring runs out, and the point stays in the water and burns on |
+| 24.30 | note (1.21) | OUR star lands at (4,0,-17). It has been falling since 23.10. Its ring runs out, its net of light opens, and the point stays in the water and burns on |
 | 24.65, 25.01, 25.29, 25.67, 26.04 | tick (1.03, 0.86, 1.00, 1.00, 1.03) | it glimmers, five small answers, each a little calmer |
 | 26.32 | deep drum (2.00) | fourth chord. The daylight does not come back. In its place, 430 m away, one warm point opens |
 | 27.05, 27.72 | note (1.32, 1.09) | two stars, 40 m and 70 m behind ours |
@@ -135,35 +138,36 @@ Lens: hand 0.4, sharp at 2.85 m, blur K 14.
 | 33.12 | clap (1.36) | the warm point swells for a moment, between the third star and the fourth |
 | 33.36, 33.63, 33.87 | note (1.22, 0.59, 1.46) | six stars in a line from ours out to the warm point: 4, 9, 18, 45, 80 and 140 m |
 
-**Uses:** kit: fallen, Water.drop, ring_glow; new: star(T), the star that stays; a far warm point (one light, later the truck).
+**Uses:** kit: fallen, Water.drop, ring_glow; lightplay.py: caustic, the net of light round every star that lands close; star.py: star(T), the star that stays; a far warm point (one light, later the truck).
 
-### 3. One light is two: 34.40 to 42.49
+### 3. The lake answers: 34.40 to 42.49
 
-Through a long lens. The warm point is two lights, and two more under it in the mirror. Something is coming, without a sound, over water as if it were a road.
+From high above the lake. The first drum with real weight, and out of our star runs a wave of light, over the whole water to the end of the world. Wherever it passes one sees for a breath what the salt under the water is: not cracks but a drawing, plate beside plate, too big to understand. Then a long lens on the far end, where the wave went out: the warm point is two lights, and two more under it in the mirror. Something is coming, without a sound, over water as if it were a road.
 
-**Camera.** A long lens on the far light, resting; the view only follows the light, very slowly. The Milky Way and its picture in the water stand beside it, our star lies in front on the right.
+**Camera.** Floats 13 to 16 m above our star and looks over the lake; it only rises. At 38.45, on the drum, one cut to a long lens on the far lights, resting.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 34.40 | (3.2, 0.46, -12.6) | (2.11, 1.66, -112.59) | 20 |
-| 37.00 | (3.2, 0.46, -12.6) | (0.09, 1.66, -112.55) | 20 |
-| 38.45 | (3.2, 0.46, -12.6) | (-2.53, 1.66, -112.44) | 20 |
-| 40.00 | (3.2, 0.46, -12.6) | (-6.18, 1.66, -112.16) | 20 |
-| 41.30 | (3.2, 0.46, -12.6) | (-9.46, 1.66, -111.8) | 20 |
-| 42.49 | (3.2, 0.46, -12.6) | (-12.29, 1.66, -111.39) | 20 |
+| 34.40 | (9.3, 13, 4.3) | (-3, 0, -45) | 50 |
+| 36.94 | (9, 15.4, 3.6) | (-3.6, 0, -47) | 50 |
+| 38.45 | (8.9, 16.4, 3.2) | (-4, 0, -48) | 50 |
+| 38.45 | (1.2, 0.5, -21) | (-17.2, 1.75, -119.29) | 15 |
+| 40.00 | (1.2, 0.5, -21) | (-18.57, 1.75, -119.03) | 15 |
+| 41.30 | (1.2, 0.5, -21) | (-20.61, 1.75, -118.59) | 15 |
+| 42.49 | (1.2, 0.5, -21) | (-22.65, 1.75, -118.11) | 15 |
 
-Lens: hand 0.1, sharp at 150 m, blur K 70.
+Lens: hand 0.25 and sharp at 60 m; in the long lens hand 0.1 and sharp at 150 m.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
-| 34.40 | deep drum (2.00) | the drum with the first real weight: the one light parts into two, and two under them |
-| 35.17, 35.90 | note (1.23, 1.19) | a star far left of the lights, then one far right |
-| 36.94 | deep drum (1.34) | the wave of an old ring passes: the two lights in the mirror break into strings of beads |
-| 38.45 | deep drum (2.00) | the beads run together again, four clean discs |
-| 40.98 | deep drum (2.00) | between the discs the first dark outline: a roof, a rack, bags on it |
-| 41.46 | clap (1.58) | a star falls exactly between the two lights |
+| 34.40 | deep drum (2.00) | the drum with the first real weight: our star flares, and a ring of light runs out from it, in it the cells of the salt light up |
+| 35.17, 35.90 | note (1.23, 1.19) | two stars far out, before the wave; behind it the great drawing glows on, violet, and slowly goes out |
+| 36.94 | deep drum (1.34) | the wave reaches the far light, and the light answers: it swells |
+| 38.45 | deep drum (2.00) | the cut. The far light is two lights, with two long roads of light on the water towards us |
+| 40.98 | deep drum (2.00) | the two lights swell; between them the first dark outline: a roof, a rack |
+| 41.46 | clap (1.58) | a star falls beside the two lights |
 
-**Uses:** models/truck: parked or tr with road and yaw, lamps 1, beam .05.
+**Uses:** part1/salt.py: wave, the light that runs out and what it shows; models/truck: parked or tr with road and yaw, lamps 1, beam .05.
 
 ### 4. It lies in the way: 42.49 to 50.56
 
@@ -192,26 +196,27 @@ Lens: hand 0.35, sharp at 0.9 m, blur K 17.
 
 ### 5. The lamps go out and the sky comes on: 50.56 to 64.46
 
-The truck rolls to a stop on the left, our star lies on the right. Five notes: five stars fall one after another, from the truck across to the star. On the fourth beat of the drum the lamps go out, and the whole sky comes on.
+The song lets go, and for three seconds every note is a shooting star: they come out of one point high above us, over the whole sky and once more in the mirror, the brightest ones exactly on their notes. Under them the truck rolls to a stop on the left, our star lies on the right. Five notes: five stars fall one after another, from the truck across to the star. On the fourth beat of the drum the lamps go out, and the whole sky comes on.
 
-**Camera.** From a distance, still until 58.6. The truck in the left third, the star in the right third. Then the view rises five seconds long into the sky.
+**Camera.** From a distance, still until 58.6. The truck in the left third, the star in the right third. Then the view rises four seconds long into the sky, until the truck stands small and dark at the foot of the picture. It stays there.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 50.56 | (-5, 0.8, -1) | (-5, 1.3, -19) | 41 |
-| 58.60 | (-5, 0.8, -1) | (-5, 1.3, -19) | 41 |
-| 62.00 | (-5, 0.55, -4.4) | (-6, 7.4, -22) | 60 |
-| 64.10 | (-5, 0.5, -5.4) | (-6.6, 14.6, -24) | 62 |
-| 64.46 | (-5, 0.5, -5.5) | (-6.6, 14.6, -24) | 62 |
+| 50.56 | (-5, 0.8, -1) | (-5, 1.3, -19) | 44 |
+| 58.60 | (-5, 0.8, -1) | (-5, 1.3, -19) | 44 |
+| 62.60 | (-5, 0.62, -2) | (-4.6, 8.6, -24) | 58 |
+| 64.46 | (-4.92, 0.62, -2.2) | (-4.4, 9, -24) | 58 |
 
 Lens: hand 0.4, sharp at 18 m, blur K 12.
 
 | Second | Sound (strength) | What happens |
 |---|---|---|
 | 50.56 | deep drum (2.00) | the truck turns towards us, its beams wander once over the water, below the lens |
+| 50.81 | note (1.13) | the shower: every strong note one bright shooting star, and between them small ones, out of one point; until 53.6 ten of them on their notes |
 | 51.83 | note (0.91) | our star answers the lamps |
 | 53.09 | deep drum (1.65) | the front wheels cross a white seam of salt on the ground: a short soft nod, a line of foam |
 | 54.11 | deep drum (1.92) | the back wheels cross the same seam |
+| 55.59 | note (1.16) | one late one, and another at 56.11 |
 | 57.40 | deep drum (2.00) | it stands. The nose is at its lowest, a red glow lies on the water behind it (the brake lights themselves point away from us), then it leans back |
 | 57.88, 58.17, 58.40 | note (1.39, 1.25, 1.00) | the five-note tune, first time: stars one, two, three, from the truck towards our star |
 | 58.65 | deep drum (2.00) | all lamps go out, softly, in a third of a second |
@@ -219,19 +224,20 @@ Lens: hand 0.4, sharp at 18 m, blur K 12.
 | 60.79, 62.30 | note (0.95, 0.72) | two stars, small under the great sky |
 | 63.20 | note (0.92) | the last star that falls from the sky for a long time |
 
-**Uses:** models/truck: parked, brake, lamps; new: soft nod and foam at the seam; new: eyes that get used to the dark.
+**Uses:** nightshow/engine/heavens.py: shower; models/truck: parked, brake, lamps; new: soft nod and foam at the seam; new: eyes that get used to the dark.
 **Light:** gstar .8 to 1.5, expo 6.2 to 7.2 between 58.65 and 63.
 
 ### 6. The stars draw circles: 64.46 to 82.95
 
 The dark truck, far away. The stars begin to turn round one point on the horizon, and each leaves its line behind it. One after another, five small dark figures step out on the far side of the truck and walk away from us, and with every quiet drum the lines grow, until sky and mirror together are full of circles.
 
-**Camera.** Low over the water, far from the truck, so slow that one hardly notices: 3.3 m forward in 18 seconds. The point everything turns round lies on the horizon, in the middle of the picture.
+**Camera.** Begins on the picture shot 5 ends on, the truck small at the foot of it and the sky above. Then it sinks slowly until the point everything turns round lies in the middle of the picture; from 71 on low over the water, so slow that one hardly notices.
 
 | Second | Eye | Looks at | Angle |
 |---|---|---|---|
-| 63.80 | (-4.9, 0.62, -2.2) | (-4.2, 3.1, -24) | 58 |
-| 68.00 | (-4.8, 0.62, -2.7) | (-4.3, 2.7, -24) | 58 |
+| 63.80 | (-4.96, 0.62, -2.14) | (-4.45, 9, -24) | 58 |
+| 64.46 | (-4.92, 0.62, -2.2) | (-4.4, 9, -24) | 58 |
+| 70.80 | (-4.75, 0.62, -3.1) | (-4.25, 2.6, -24) | 58 |
 | 80.00 | (-4.4, 0.7, -5.2) | (-4.2, 2, -24) | 60 |
 | 82.95 | (-4.35, 0.7, -5.5) | (-4.2, 1.9, -24) | 60 |
 
@@ -324,12 +330,12 @@ Lens: hand 0.3, sharp at 3 m, blur K 2.
 |---|---|---|
 | 94.11 | clap (1.30) | the glide begins: a ring opens in front of us |
 | 95.63 | note (0.99) | the whale: its mouth. The first stepping stone |
-| 95.89 | note (1.07) | the head and the eye side. The second |
-| 96.17 | note (0.93) | the back and the flippers. The third |
+| 95.89 | note (1.07) | the head: her eye, a ring with one warm star in it. The second |
+| 96.17 | note (0.93) | the grooves of her throat and the flippers. The third |
 | 96.51 | note (0.93) | the tail stem. The fourth |
-| 96.65 | note (0.64) | the great fluke, slowly up. The fifth, beside our star |
-| 97.34 | note (0.91) | the whale begins to let go, its stars drift home |
-| 97.92 | note (0.77) | the glide has arrived, a last ring runs round our star |
+| 96.65 | note (0.64) | the great fluke, both halves of it, turned towards us. The fifth, beside our star |
+| 97.34 | note (0.91) | she rises a little. The sixth stone |
+| 97.92 | note (0.77) | the glide has arrived, a last ring runs round our star. The whale begins to let go, from the head on, and her stars drift home |
 | 98.20 to 98.90 | quiet (0.06) | nothing moves. One breath |
 
 **Uses:** part1/figures.py: guest whale; star.py: rings, lights under the water.
@@ -394,7 +400,7 @@ Lens: hand 0.2, sharp at the star, blur K 9.
 
 ### 11. The first lantern: 115.59 to 136.09
 
-One long look. The star sinks into the folded paper; the paper rises round it and takes on its light. But the star gets weaker, from ice blue over violet and rose to amber and red, until only a red point is left in dark paper. Silence. A breath comes over the whole lake. And it burns.
+One long look. The star sinks into the folded paper; the paper rises round it and takes on its light. But the star gets weaker, from ice blue over violet and rose to amber and red, until only a red point is left in dark paper. It is not alone: on every soft note one of the fallen stars wakes under the dark water, far out first, then nearer and nearer, and they wait. A breath comes over the whole lake, and everything sinks once more. And it burns, and all of them with it.
 
 **Camera.** One take of twenty seconds, one and a half metres from the lantern. Comes 20 cm closer and lower while it gets dark, stands dead still from 128.9 to 134, then a hand back.
 
@@ -420,6 +426,7 @@ Lens: hand 0.22, sharp at the lantern, blur K 9.
 | 120.36 | note (0.64) | a flutter |
 | 122.73 | note (1.40) | the crown closes: it is a lantern now |
 | 123.78 | deep drum (2.00) | one breath of light, warm for the first time |
+| 124.47 | note (1.03) | on every soft note one of the fallen stars wakes under the water, far out first and then nearer and nearer, 22 of them until 130.6. They wait |
 | 124.79 | clap (1.90) | it sinks back to an ember |
 | 126.51 | note (1.18) | only a red point is left |
 | 127.10 to 128.60 | quiet (0.19) | almost silence. Nothing moves |
@@ -430,7 +437,7 @@ Lens: hand 0.22, sharp at the lantern, blur K 9.
 | 130.43 | note (0.63) | the fourth |
 | 130.59 | note (0.53) | the fifth |
 | 130.93 | note (1.07) | the line of ripples runs past the lantern, the mirror breaks; one glimmer, then dark |
-| 131.97 | deep drum (2.00) | IT BURNS. The light climbs up in the paper, a net of gold runs out over the whole lake |
+| 131.97 | deep drum (2.00) | IT BURNS. The light climbs up in the paper, a net of gold runs out over the whole lake. The stars that waited turn gold with it and go out |
 | 132.18 | note (0.78) | in its light, far behind: a small dark figure, from behind |
 | 132.49 | note (0.54) | a second one |
 | 132.69 | note (0.65) | a third |
@@ -444,7 +451,7 @@ Lens: hand 0.22, sharp at the lantern, blur K 9.
 
 ### 12. The light runs on: 136.09 to 144.36
 
-From the first lantern a line of light runs over the water to the next leaf of paper, which has opened there, rises and burns, and on to the next, in a wide circle. Inside the circle a flower of light opens.
+From the first lantern a line of light runs over the water to the next leaf of paper. The leaves open there like folded paper flowers, rose in the middle and violet at the rim; they stand up, an ember wakes in each, and it burns. So it goes on, in a wide circle. Inside the circle a flower of light opens.
 
 **Camera.** Rises slowly from 65 cm to 1.55 m and slides a little to the right, looking down into the circle.
 
@@ -469,11 +476,11 @@ Lens: hand 0.25, sharp at the middle of the circle, blur K 8.
 | 141.23 | clap (1.35) | the heart of the flower opens |
 | 143.31 | clap (1.41) | the fifth lantern |
 
-**Uses:** lightplay.py: paper, bloom, caustic, glint.
+**Uses:** lightplay.py: paper, bloom, caustic, glint; middle.py: others, the folds and the light of the leaves.
 
 ### 13. Five go up, five go down: 144.36 to 148.52
 
-The circle closes. A great flower opens under all five lanterns, and they leave the water: five go up, five go down in the mirror. The flower folds again, and deep below there are lights that nobody has lit.
+The circle closes. A great flower opens under all five lanterns, and they leave the water: five go up, five go down in the mirror. The flower draws together from all sides at once, turning a little, into one point, and deep below there are lights that nobody has lit.
 
 **Camera.** Stands back and looks across the flower; follows the five up a little and then sinks to the lights in the deep.
 
@@ -490,10 +497,10 @@ Lens: hand 0.25, sharp at 5 m, blur K 6.
 |---|---|---|
 | 144.36 | deep drum (2.00) | the circle is closed, the great flower is open, all five flare up |
 | 145.73 | note (1.09) | they are free of the water: five go up, five go down |
-| 146.95 | note (0.88) | the flower folds. The first strange light, far below |
+| 146.95 | note (0.88) | the flower is closing, all round at once; at 148 it is gone. The first strange light, far below |
 | 147.14, 147.46, 147.66, 147.82, 147.99 | note (1.15, 1.36, 1.09, 1.14, 1.02) | another strange light, coming up |
 | 148.18 | note (1.48) | one is right under the surface |
-| 148.34 | note (1.10) | the water bulges over it |
+| 148.34 | note (1.10) | the water lifts over it: three fine rings |
 
 **Uses:** star.py: five, NOBODY; lightplay.py: bloom, caustic.
 
@@ -595,6 +602,7 @@ Of these notes only the ones in the tables above are seen from close by. The oth
 |---|---|
 | `star.py` | `star(T)`, the light that stays: point in the water, drop, paper, flame, lantern, star. The rain of notes, the five lanterns, the 187 others and their way home, the rings on the water |
 | `galaxy.py` | the star from close up: a spiral with dust, rose knots and a warm heart, in the water and inside a drop that bends it |
+| `salt.py` | the wave of light at 34.40 and the drawing in the salt that it shows. `wave(q,T)` is a brush for the truck's `own` hook |
 | `figures.py`, `figures.npz`, `bake_figures.py` | the star animals. The real models of crane, turtle, umbrella and whale, baked once as moving clouds of stars (`python3 part1/bake_figures.py`). `guest(T, name, five seconds, at, size, ...)` |
 | `people.py` | the five, dark and from behind. Nobody ever turns round |
 | `base.py` | the ground everybody stands on: camera, sea, truck, light, and `lay` |

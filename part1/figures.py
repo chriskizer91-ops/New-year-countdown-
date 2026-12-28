@@ -10,11 +10,13 @@ def _load(n):
     if n in _D:return _D[n]
     z=np.load(HERE+'/figures.npz');o=z[n].astype(F32);b=z[n+'_b'].astype(F32);g=np.random.default_rng(7);r=o[0];N=len(b)
     if n=='umbrella':u=-r[:,1]
-    elif n=='whale':u=-r[:,0]                                                                # from her mouth on the right to her tail
+    elif n=='whale':u=-r[:,0]+.055*np.random.default_rng(8).normal(size=N)                                                                # from her mouth on the right to her tail
     elif n=='turtle':h=np.array([r[:,0].min(),r[:,1].max()]);u=np.hypot(r[:,0]-h[0]*.62,(r[:,1]-h[1]*.62))
     else:h=r[np.argmax(r[:,0]-r[:,1])][:2];u=np.hypot(r[:,0]-h[0],r[:,1]-h[1])
     u=np.argsort(np.argsort(u))/N if n!='umbrella' else (u-u.min())/np.ptp(u);x=g.random(N);m=.30*(1-x)**-.42;m=np.minimum(m,3.2)                    # many small stars, few great ones
-    a=g.uniform(0,2*np.pi,N);R=g.gamma(2.,.30,N);far=np.stack([np.cos(a),np.sin(a)*.8],1)*R[:,None];_D[n]=dict(o=o,b=b,u=u.astype(F32),m=m,far=far,w=g.uniform(1.2,4.5,N),p=g.uniform(0,6.28,N),c=g.choice(3,N,p=(.58,.30,.12)));return _D[n]
+    a=g.uniform(0,2*np.pi,N);R=g.gamma(2.,.30,N);far=np.stack([np.cos(a),np.sin(a)*.8],1)*R[:,None];_D[n]=dict(o=o,b=b,u=u.astype(F32),m=m,far=far,w=g.uniform(1.2,4.5,N),p=g.uniform(0,6.28,N),c=g.choice(3,N,p=(.58,.30,.12)))
+    if n=='whale':m[9500:]=np.clip(m[9500:]*1.25,.55,1.7);c=_D[n]['c'];c[9500:]=c[9500:]%2;m[-5:]=3.2;c[-5:]=2                                    # her drawn lines, and the light in her eye
+    return _D[n]
 class guest(H.Piece):
     def __init__(s,T,name,ts,at=(0,20),size=40.,roll=0.,turn=1,dim=1.,beat=(0.,4.),light=1.,off=None,gather=1.25,run=.42,amp=1.):
         f=lambda x:x(T) if callable(x) else x

@@ -128,7 +128,7 @@ export void ground_light(const uniform float xs[],const uniform float zs[],unifo
     lw=1.f/(lw+1e-9f);out[i]=e.x;out[i+n]=e.y;out[i+2*n]=e.z;out[i+3*n]=lx*lw;out[i+4*n]=lz*lw;}}
 // ---------- the water: two centimetres over salt
 struct Wat{float x0,z0,size;int n;float amp;   // the moving patch: corner, side, dots; amp of the breath of wind
-  float t,r0,floor,ax,ay,az;float caus,haze,hr,hg,hb;float tx,tz,tc,ts,shade,rough;};  // tx.. the truck, for the shadow under it
+  float t,r0,floor,ax,ay,az;float caus,haze,hr,hg,hb;float tx,tz,tc,ts,shade,rough;const uniform float*uniform rim;const uniform float*uniform col;};  // tx.. the truck, for the shadow under it
 static inline f3 grid(const uniform float*uniform G,uniform int n,float u,float v){float x=clamp(u*n-.5f,0.f,n-1.01f),y=clamp(v*n-.5f,0.f,n-1.01f);int xi=(int)x,yi=(int)y;float a=x-xi,b=y-yi;int i=(yi*n+xi)*3,j=i+3,k=i+n*3,l=k+3;f3 o;
   #pragma ignore warning(perf)
   o.x=mix(mix(G[i],G[j],a),mix(G[k],G[l],a),b);
@@ -143,6 +143,36 @@ static inline f3 samp3(const uniform float*uniform U,uniform int W,uniform int H
   o.y=mix(mix(U[i+1],U[j+1],a),mix(U[k+1],U[l+1],a),b);
   #pragma ignore warning(perf)
   o.z=mix(mix(U[i+2],U[j+2],a),mix(U[k+2],U[l+2],a),b);return o;}
+// one look into the world below, from P the way E.  far: how far we think it goes.  w.rim: how far the bodies are (3000: none).  if a body begins or ends where the look arrives, it is asked again: so the outline of a mirrored truck stays whole, however the water shakes it
+static inline f3 below(const uniform float*uniform U,const uniform float*uniform UD,uniform int UW,uniform int UH,uniform int mx,uniform int my,const uniform Cam &c,const uniform Wat &w,f3 P,f3 E,float far,bool on,float t,float ox,float oy){
+  f3 Q=P+E*far;f3 e={Q.x-c.px,Q.y-c.py,Q.z-c.pz};float zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);float ax=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/zz+mx+ox;float ay=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my+oy;int j=clamp((int)ay,0,UH-1)*UW+clamp((int)ax,0,UW-1);
+  #pragma ignore warning(perf)
+  float b1=w.rim[j];bool on1=b1<2999.f;float g0=t/(t+far);
+  if(on1!=on||on&&abs(t/max(b1,t)-g0)>.05f){
+    #pragma ignore warning(perf)
+    float f1=max(UD[j]-t,.02f);if(on1)f1=max(b1-t,.02f);Q=P+E*f1;e=v3(Q.x-c.px,Q.y-c.py,Q.z-c.pz);zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);float bx=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/zz+mx+ox;float by=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my+oy;j=clamp((int)by,0,UH-1)*UW+clamp((int)bx,0,UW-1);
+    #pragma ignore warning(perf)
+    float b2=w.rim[j];if(f1<far||(b2<2999.f)==on1){ax=bx;ay=by;}}
+  return samp3(U,UW,UH,ax,ay);}
+// does a body begin or end at the dots beside this one?  then every look asks at a place of its own, up to one dot away, and the border falls softly
+static inline bool seam_at(const uniform Wat &w,uniform int UW,uniform int UH,float sx,float sy,bool on){int a=clamp((int)sx,1,UW-2),b=clamp((int)sy,1,UH-2)*UW;
+  #pragma ignore warning(perf)
+  float m1=w.rim[b+a-1],m2=w.rim[b+a+1];
+  #pragma ignore warning(perf)
+  float m3=w.rim[b-UW+a],m4=w.rim[b+UW+a];return (m1<2999.f)!=on||(m2<2999.f)!=on||(m3<2999.f)!=on||(m4<2999.f)!=on;}
+static inline f3 below_soft(const uniform float*uniform U,const uniform float*uniform UD,uniform int UW,uniform int UH,uniform int mx,uniform int my,const uniform Cam &c,const uniform Wat &w,f3 P,f3 E,float far,bool on,float t,bool seam,float sx,float sy,uniform int k){
+  float ox=0,oy=0;if(seam){uniform float jx=k*.7548777f+.5f,jy=k*.5698403f+.5f;jx=2*(jx-floor(jx))-1;jy=2*(jy-floor(jy))-1;ox=jx;oy=jy;int j=clamp((int)(sy+oy),0,UH-1)*UW+clamp((int)(sx+ox),0,UW-1);
+    #pragma ignore warning(perf)
+    float b=w.rim[j];on=b<2999.f;
+    #pragma ignore warning(perf)
+    float f=UD[j];far=max((on?b:f)-t,.02f);}
+  return below(U,UD,UW,UH,mx,my,c,w,P,E,far,on,t,ox,oy);}
+// do the looks of this dot come past a body at all?  if not, everything stays as simple as it was
+static inline bool body_near(const uniform Wat &w,uniform int UW,uniform int my,const uniform Cam &c,f3 P,f3 D,float far,float sg,float sx,float sy){int b=clamp((int)sx,0,UW-1)>>5;
+  #pragma ignore warning(perf)
+  float lo=w.col[b*2],hi=w.col[b*2+1];if(lo>hi)return false;float r0=sy,r1=sy;
+  for(uniform int k=0;k<2;k++){f3 E1=D;E1.y=min(D.y+sg*(k*2-1)*2.45f,-.0005f);E1=norm(E1);f3 e={P.x+E1.x*far-c.px,P.y+E1.y*far-c.py,P.z+E1.z*far-c.pz};float zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);float y=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my;r0=min(r0,y);r1=max(r1,y);}
+  return r1>=lo-3&&r0<=hi+3;}
 export void water(uniform float out[],uniform int W,uniform int H,uniform int y0,uniform int y1,const uniform Cam &c,const uniform Wat &w,
     const uniform float*uniform U,const uniform float*uniform UD,uniform int UW,uniform int UH,uniform int mx,uniform int my,    // the world below, with a margin
     const uniform float*uniform const uniform G[],uniform int levels,const uniform float*uniform const uniform salt[],uniform int sn,uniform int slev,
@@ -157,12 +187,21 @@ export void water(uniform float out[],uniform int W,uniform int H,uniform int y0
     // look the same way into the world below
     f3 D;D.x=r.x;D.y=-r.y;D.z=r.z;float sx=x+.5f+mx,sy=y+.5f+my;int ui=((int)sy*UW+(int)sx);
     #pragma ignore warning(perf)
-    float far=max(UD[ui]-t,.02f);
+    float far=max(UD[ui]-t,.02f);float far0=far;float farm=far;int jm=ui;
     for(uniform int it=0;it<2;it++){f3 Q=P+D*far;f3 e={Q.x-c.px,Q.y-c.py,Q.z-c.pz};float zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);sx=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/zz+mx;sy=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my;
       if(it==0){int a=clamp((int)sx,0,UW-1),b=clamp((int)sy,0,UH-1);
         #pragma ignore warning(perf)
-        float f2_=max(UD[b*UW+a]-t,.02f);far=min(far,f2_)*.5f+f2_*.5f;}}
-    f3 M=samp3(U,UW,UH,sx,sy);if(w.rough>0){float sg=w.rough*sqrt(sat(fl*2.2f+.15f));sg=sqrt(sg*sg+lost*.55f);float jt=frac_((x+.5f)*.7548777f+(y+.5f)*.5698403f)*.36f-.18f;f3 a={0,0,0};float wt=0;for(uniform int k=0;k<21;k++){float o=((uniform float)k-10.f+jt)*.24f;float g=ex(-.5f*o*o);f3 E1=D;E1.y=min(D.y+sg*o,-.0005f);E1=norm(E1);f3 Q=P+E1*far;f3 e={Q.x-c.px,Q.y-c.py,Q.z-c.pz};float zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);float ax=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/zz+mx;float ay=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my;a=a+samp3(U,UW,UH,ax,ay)*g;wt+=g;}M=a*(1.f/wt);}float F=w.r0+(1-w.r0)*pow(1-sat(-nd),3.2f);
+        float f2_=max(UD[b*UW+a]-t,.02f);farm=f2_;jm=b*UW+a;far=min(far,f2_)*.5f+f2_*.5f;}}
+    bool on=false;bool rim=false;if(w.hr>.5f){                                                  // does this dot see a body, and is it near where one ends
+      #pragma ignore warning(perf)
+      float b0=w.rim[ui];on=b0<2999.f;int j=clamp((int)sy,0,UH-1)*UW+clamp((int)sx,0,UW-1);
+      #pragma ignore warning(perf)
+      float b1=w.rim[j];
+      #pragma ignore warning(perf)
+      float b2=w.rim[jm];rim=(b1<2999.f)!=on||(b2<2999.f)!=on||on&&abs(t/(t+farm)-t/(t+far0))>.05f;if(rim)far=far0;}
+    f3 M;if(rim)M=below(U,UD,UW,UH,mx,my,c,w,P,D,far,on,t,0.f,0.f);else M=samp3(U,UW,UH,sx,sy);if(w.rough>0){float sg=w.rough*sqrt(sat(fl*2.2f+.15f));sg=sqrt(sg*sg+lost*.55f);float jt=frac_((x+.5f)*.7548777f+(y+.5f)*.5698403f)*.36f-.18f;f3 a={0,0,0};float wt=0;bool nb=false;if(w.hr>.5f)nb=body_near(w,UW,my,c,P,D,far,sg,x+.5f+mx,y+.5f+my);
+      cif(nb){bool seam=seam_at(w,UW,UH,x+.5f+mx,y+.5f+my,on);for(uniform int k=0;k<21;k++){float o=((uniform float)k-10.f+jt)*.24f;float g=ex(-.5f*o*o);f3 E1=D;E1.y=min(D.y+sg*o,-.0005f);E1=norm(E1);a=a+below_soft(U,UD,UW,UH,mx,my,c,w,P,E1,far,on,t,seam,x+.5f+mx,y+.5f+my,k)*g;wt+=g;}}
+      else for(uniform int k=0;k<21;k++){float o=((uniform float)k-10.f+jt)*.24f;float g=ex(-.5f*o*o);f3 E1=D;E1.y=min(D.y+sg*o,-.0005f);E1=norm(E1);f3 Q=P+E1*far;f3 e={Q.x-c.px,Q.y-c.py,Q.z-c.pz};float zz=max(e.x*c.fx+e.y*c.fy+e.z*c.fz,.01f);float ax=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/zz+mx;float ay=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/zz+my;a=a+samp3(U,UW,UH,ax,ay)*g;wt+=g;}M=a*(1.f/wt);}float F=w.r0+(1-w.r0)*pow(1-sat(-nd),3.2f);
     // the salt under it
     f3 o=M*F;float fr=(1-F)*w.floor;
     if(fr>.001f){float su=(P.x-gx*.15f)/20.f,sv=(P.z-gz*.15f)/20.f;float lv=clamp((1.442695f*log(max(fm*sn/20.f,1e-4f))),0.f,slev-1.01f);int li=(int)lv;f4 a={0,0,0,0},b={0,0,0,0};for(uniform int q=0;q<slev;q++){if(li==q)a=tex4(salt[q],sn>>q,su,sv);if(li+1==q)b=tex4(salt[q],sn>>q,su,sv);}float m=lv-li;a=a+(b-a)*m;
