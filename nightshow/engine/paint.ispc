@@ -11,13 +11,15 @@ static inline f3 mix3(f3 a,f3 b,float t){return a+(b-a)*t;}
 static inline float frac_(float x){return x-floor(x);}
 static inline float ss(float a,float b,float x){float t=sat((x-a)/(b-a));return t*t*(3-2*t);}
 static inline float ex(float x){return exp(x);}
+// atan2, but straight up has a direction, too.  atan2(0,0) is not a number here: one dot of the truck that mirrored exactly the zenith stopped a whole film
+static inline float ang(float z,float x){return atan2(z,abs(x)+abs(z)<1e-12f?1e-6f:x);}
 struct Cam{float px,py,pz,rx,ry,rz,ux,uy,uz,fx,fy,fz,f,cx,cy;};
 static inline f3 ray(const uniform Cam &c,float x,float y){float a=(x-c.cx)/c.f,b=(c.cy-y)/c.f;f3 d={c.fx+a*c.rx+b*c.ux,c.fy+a*c.ry+b*c.uy,c.fz+a*c.rz+b*c.uz};return norm(d);}
 // ---------- the sky: picture all round, 4 half floats, x = atan2(z,x)/2pi + turn, y = sqrt(height/90)
 struct Sky{const uniform float*uniform p;int w,h;float turn,gain;};
 static inline f3 skyat(const uniform Sky &S,f3 d){
-  float e=asin(clamp(d.y,0.f,1.f))*.63661977f;float u=atan2(d.z,d.x)*.1591549431f+S.turn;u-=floor(u);float x=u*S.w-.5f,y=sqrt(e)*S.h-.5f;y=clamp(y,0.f,(float)(S.h-1.001f));
-  int xi=(int)floor(x),yi=(int)y;float fx=x-xi,fy=y-yi;int x0=xi<0?xi+S.w:xi,x1=xi+1>=S.w?xi+1-S.w:xi+1;
+  float e=asin(clamp(d.y,0.f,1.f))*.63661977f;float u=ang(d.z,d.x)*.1591549431f+S.turn;u-=floor(u);float x=u*S.w-.5f,y=sqrt(e)*S.h-.5f;y=clamp(y,0.f,(float)(S.h-1.001f));
+  int xi=clamp((int)floor(x),-1,S.w-1),yi=(int)y;float fx=x-xi,fy=y-yi;int x0=xi<0?xi+S.w:xi,x1=xi+1>=S.w?xi+1-S.w:xi+1;
   #pragma ignore warning(perf)
   int a=(yi*S.w+x0)*3,b=(yi*S.w+x1)*3,c=a+S.w*3,e2=b+S.w*3;f3 o;
   #pragma ignore warning(perf)
@@ -45,7 +47,7 @@ struct Lan{float x,y,z;float m[9];     // place of the rim's middle; rows of m: 
 static inline float prof(float y){float a=.265f+.095f*sin(1.5707963f*min(y/.60f,1.f));float t=sat((y-.60f)/.40f);float q=t*t;return a*sqrt(max(0.f,1-q*t*sqrt(t+1e-6f)*(1.f))) ;}
 static inline float radius(float y,float c4){return prof(y)*(1.f+.030f*c4*ss(1.02f,.75f,y));}
 static inline f4 tex4(const uniform float*uniform T,uniform int n,float u,float v){ // repeats
-  u=(u-floor(u))*n;v=(v-floor(v))*n;int x=min((int)u,n-1),y=min((int)v,n-1);float a=u-x,b=v-y;int x1=x+1>=n?0:x+1,y1=y+1>=n?0:y+1;int i=(y*n+x)*4,j=(y*n+x1)*4,k=(y1*n+x)*4,l=(y1*n+x1)*4;f4 o;
+  u=(u-floor(u))*n;v=(v-floor(v))*n;int x=clamp((int)u,0,n-1),y=clamp((int)v,0,n-1);float a=u-x,b=v-y;int x1=x+1>=n?0:x+1,y1=y+1>=n?0:y+1;int i=(y*n+x)*4,j=(y*n+x1)*4,k=(y1*n+x)*4,l=(y1*n+x1)*4;f4 o;
   #pragma ignore warning(perf)
   o.x=mix(mix(T[i],T[j],a),mix(T[k],T[l],a),b);
   #pragma ignore warning(perf)
@@ -78,7 +80,7 @@ export void lantern(uniform float out[],uniform int w,uniform int h,uniform floa
       if(!hit)continue;
       float wy=L.y+L.size*(L.m[1]*p.x+L.m[4]*p.y+L.m[7]*p.z);if(L.side>.5f&&wy<0)continue;if(L.side<-.5f&&wy>0)continue;
       // the skin
-      float phi=atan2(p.z,p.x),rp=max(r,.02f);float c4=cos(4*phi);float e=.004f;float slope=(prof(min(p.y+e,.999f))-prof(p.y-e))/(2*e);slope=clamp(slope,-6.f,2.f);f3 N={p.x/rp,-slope,p.z/rp};N=norm(N);
+      float phi=ang(p.z,p.x),rp=max(r,.02f);float c4=cos(4*phi);float e=.004f;float slope=(prof(min(p.y+e,.999f))-prof(p.y-e))/(2*e);slope=clamp(slope,-6.f,2.f);f3 N={p.x/rp,-slope,p.z/rp};N=norm(N);
       f4 P=tex4(paper,pn,phi*.1591549f*1.9f+L.seed,p.y*.85f+L.seed*3.7f);f4 P2=tex4(paper,pn,phi*.1591549f*6.f+L.seed*1.7f,p.y*2.7f);
       f3 T1={-p.z/rp,0,p.x/rp};float crump=.11f;f3 Nb=N+T1*(P.y*crump)+v3(0,1,0)*(P.z*crump);Nb=norm(Nb);
       float thin=max(.25f,P.x*.55f+P2.x*.45f);
@@ -375,7 +377,7 @@ export void leviskin(uniform float out[],const uniform float G[],uniform int n,c
     else if(kd==4){
       // the eye: a ball with a bright ring of amber round a long soft pupil, and a lantern in the wet of it.  e = which way this dot looks, in the eye's own frame (x out)
       uniform float dk=prm[14];uniform float ia=1.f/(.285f+.255f*dk);uniform float ib=1.f/(.195f+.335f*dk);
-      float rr=sqrt(e1*e1+e2_*e2_);float an=atan2(e2_,e1);float ir_=rr*(1.f/mix(.53f,.74f,dk));
+      float rr=sqrt(e1*e1+e2_*e2_);float an=ang(e2_,e1);float ir_=rr*(1.f/mix(.53f,.74f,dk));
       float pw=sqrt((e1*e1)*(ia*ia)+(e2_*e2_+.0004f)*(ib*ib));float pu=ss(1.10f,.90f,pw);if(dk>.5f)pu=ss(1.30f,.80f,pw);
       float fib=.5f+.5f*sin(an*46.f+5*vn(an*4.f,rr*9.f));float fib2=vn(an*22.f+40,rr*14.f);float fur=.42f+.30f*fib2*fib+.42f*fib2+.35f*vn(an*9.f+11,rr*30.f);float iris=ss(1.02f,.90f,ir_)*(1-pu);float lim=ss(.62f,1.0f,ir_);float col=ss(1.10f,1.55f,pw);
       f3 am=mix3(v3(.56f,.245f,.070f),v3(.165f,.074f,.032f),col)*fur*(1-.88f*lim);am=am+v3(.75f,.46f,.17f)*(ex(-min((pw-1.20f)*(pw-1.20f)*100.f,60.f))*.08f);
