@@ -3,17 +3,25 @@
    python3 part3/show.py go 0 2 & python3 part3/show.py go 1 2    films it in pieces (two workers), carries on where it stopped
    python3 part3/show.py join part3.mp4                           SONG=path/to/The-Guests.mp3 adds the song (it is not in the repo)
    python3 part3/show.py check                                    after filming: every jump must be a cut or a sound
-   python3 part3/show.py pictures [a|b] [seconds ...]             the strongest moment of every shot into part3/pictures, and a sheet for each half
+   python3 part3/show.py pictures [best|all]                      the twelve strongest moments full size and a sheet of thirty into part3/pictures
    python3 part3/show.py flash 83 87                              how often a quarter of the picture flashes there (small pictures, nothing is kept)
    python3 part3/show.py strip 77.5 79 80.5 82                    a strip of small pictures into nightshow/out/<name>
-   shots 1 to 10 stand in acts_a.py, 11 to 18 in acts_b.py; tones.py is the light of every tone, people.py the family.  HALF=a or HALF=b opens only one half"""
-import sys,os;HERE=os.path.dirname(os.path.abspath(__file__));ENG=os.environ.get('NIGHTSHOW_ENGINE',os.path.join(HERE,'..','nightshow','engine'))
+   shots 1 to 10 stand in acts_a.py, 11 to 18 in acts_b.py; tones.py is the light of every tone, frogs.py the frogs that move, people.py the five dark figures from behind.  HALF=a or HALF=b opens only one half"""
+import sys,os,gc;HERE=os.path.dirname(os.path.abspath(__file__));ENG=os.environ.get('NIGHTSHOW_ENGINE',os.path.join(HERE,'..','nightshow','engine'))
 os.environ.setdefault('NIGHTSHOW_OUT',os.path.join(HERE,'..','nightshow','out','part3'));sys.path[:0]=[p for p in(HERE,ENG) if p not in sys.path]
 from runner import *
 import runner,tones as t
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.modules.setdefault('show',sys.modules[__name__])                                              # the halves say  from show import film,act
 film=Film(end=t.END,song=os.environ.get('SONG'),out=OUT+'film',base=dict(amp=.0008,gstar=.8,gsky=.55));act=film.act
+def tidy(draw,n=[0]):
+    """a moment and its painter hold each other; without this one worker grows to 5.7 GB, with it to 4.3"""
+    def f(i):
+        n[0]+=1
+        if n[0]%4==0:gc.collect()
+        return draw(i)
+    return f
+film.draw=tidy(film.draw)
 half=os.environ.get('HALF','ab')
 if 'a' in half:import acts_a
 if 'b' in half:
@@ -32,7 +40,8 @@ def gaps():
         x=max(x,a[1] if len(a)>1 else x)
     for a,b in o:act(a,b)(lambda T:dict(more.STILL))
 gaps()
-BEST={'a':(8.0,14.7,29.2,47.32,53.0,57.95,71.0,86.6,96.03,98.86),'b':(106.75,113.9,123.4,128.75,137.69,142.9,150.6,154.9)}
+BEST=(7.00,28.20,47.75,71.50,93.40,110.30,113.30,119.00,129.80,138.00,143.20,150.60)
+ALL=(2.90,5.40,7.00,14.70,28.20,33.80,41.20,47.75,49.60,55.45,57.95,60.30,66.70,71.50,80.17,86.60,93.40,101.00,104.60,107.20,110.30,113.30,116.62,119.00,122.90,129.80,138.00,143.20,150.60,154.90)
 def picture(T):return film.draw(int(round(float(T)*FPS)))
 def sheet(files,out,cols=3,w=853):
     from PIL import Image,ImageDraw,ImageFont
@@ -42,10 +51,17 @@ def sheet(files,out,cols=3,w=853):
     for k,im in enumerate(I):S.paste(im,((k%cols)*w,(k//cols)*(w*9//16)))
     S.save(out,quality=90);print(out)
 def pictures(a):
-    d=HERE+'/pictures';os.makedirs(d,exist_ok=True);h=[x for x in a if x in BEST] or list(BEST);ts=[float(x) for x in a if x not in BEST]
-    for k in h:
-        for T in(ts or BEST[k]):t0=time.time();f=f'{d}/t{T:06.2f}.jpg';cv2.imwrite(f,picture(T)[...,::-1],[1,90]);print(f,round(time.time()-t0,1),'s',flush=True)
-        L=[f'{d}/t{T:06.2f}.jpg' for T in BEST[k]];L=[f for f in L if os.path.exists(f)];sheet(L,f'{d}/half_{k}.jpg') if L else None
+    """best: the twelve, full size (SIZE=1920x1080).   all: the sheet of thirty; its pictures are drawn into nightshow/out, a picture that is there already is taken as it is"""
+    d=HERE+'/pictures';w=OUT+'sheet/';os.makedirs(d,exist_ok=True);os.makedirs(w,exist_ok=True)
+    if not a or 'best' in a:
+        for T in BEST:
+            if half=='ab' or (T<104.18)==(half=='a'):t0=time.time();f=f'{d}/t{T:06.2f}.jpg';cv2.imwrite(f,picture(T)[...,::-1],[1,90]);print(f,round(time.time()-t0,1),'s',flush=True)
+    if not a or 'all' in a:
+        for T in ALL:
+            f=f'{w}t{T:06.2f}.jpg'
+            if not os.path.exists(f) and (half=='ab' or (T<104.18)==(half=='a')):cv2.imwrite(f,picture(T)[...,::-1],[1,92]);print(f,flush=True)
+        L=[f'{w}t{T:06.2f}.jpg' for T in ALL]
+        if all(os.path.exists(f) for f in L):sheet(L,d+'/all.jpg',5,640)
 def flash(a,b,fps=15):
     """pairs of a rise and a fall of a tenth of full light within one second, and over how much of the picture"""
     n=int((b-a)*fps);L=[]

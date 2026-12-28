@@ -10,7 +10,8 @@
 import math,numpy as np,sys
 import tones as t
 from kit import ss,mix,V
-fam=t.model('family');WHO=('smallest','child','teen','mother','father')
+fam=t.model('family');sys.path.append(fam.__file__.rsplit('/',1)[0])                                                                                      # models/family opens its other files only when it is asked to draw
+WHO=('smallest','child','teen','mother','father')
 LAMP=(-.80,.30,.52,.17,.10,.055);BACK=(.10,.35,-.93,.12,.085,.10);SKY=(.15,.93,.30,.13,.125,.19);GOLD=(.2,.9,.35,.20,.14,.09)
 SAME=dict(open_palm='palm',rest_hand='touch',hold_rim='rim',kneel_lean='knees',shoulders='laugh')                                                        # what the story calls it, what models/family calls it
 NEAREST=dict(cup=[('lantern',1.)],lean=[('bend',.3)],knees=[('kneel',1.),('bend',.35)],stoop=[('kneel',1.),('bend',.5)],blow=[('bend',.25)],rim=[('lantern',1.)],pat=[('crouch',1.)],palm=[('point',.55)],touch=[('point',.7)],wave=[('cheer',.8)],wonder=[('smile',.55)],tender=[('smile',.5)],laugh=[('smile',1.)],round=[],knee=[],shut=[],eyes=[])      # if a gesture is not there (any more)

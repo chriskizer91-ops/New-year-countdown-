@@ -53,7 +53,8 @@ def wheel(T):
         r=5+37*(RAD-7)/35;a=ANG+rock(T);p=disc(r,a,ACROSS*1.15,V(0,32,-46),TILT);return p+NORMAL*(-4.6+11.*(r/42)**1.5)[:,None]
     if 83.50<=T<92.42:                                                                                  # shot 10: the lens stands exactly in the plane of the leaning wheel and would see a line.  here it lies almost flat, 11 m lower, and comes up to us
         w=math.radians(3.-8.*float(smooth((T-84.)/9.)));g=GAP-V(0,11.,0)*(1-float(glide((T-82.6)/8.5)));x=ACROSS*np.where(MONTH==12,-1.9,1.);u=disc(RAD[364:],ANG[364:],x[364:],V(0,0,0),w)[0];return disc(RAD,ANG+rock(T),x,g-u,w)
-    if T<131.11:e=float(ss(123.4,130.9,T));C,ln=mix(V(0,32,-46),V(0,40,-60),e),math.radians(mix(25,45,e))
+    if T<123.15:C,ln=V(0,32,-46),TILT
+    elif T<131.11:e=float(ss(123.4,130.9,T));C,ln=mix(V(0,41,-58),V(0,44,-58),e),math.radians(mix(56,72,e))                     # it stands up out of the lake like a great wheel at a fair, its lowest nights just over the water
     else:C,ln=MID,math.pi/2                                                                         # after the cut it stands upright, far away, just as large in the picture as before
     return disc(RAD,ANG-turned(T)+rock(T),ACROSS,C,ln)
 TILT=math.radians(25);NORMAL=V(0,math.cos(TILT),-math.sin(TILT));W0=disc(RAD,ANG,ACROSS,V(0,32,-46),TILT);GAP=W0[364];HOME=W0[LITTLE]                                  # the wheel at rest, and the place of the little one in it
@@ -137,12 +138,12 @@ def _clear(p,path,far):
         d=np.hypot(p[:,None,0]-path[None,:,0],p[:,None,1]-path[None,:,1]);j=d.argmin(1);m=d[np.arange(len(p)),j];v=p-path[j];k=m<far;v[m<.05]=[1,0];p[k]=path[j][k]+unit(v[k])*far
     return p
 _eye=np.array([LENS[17][0](t)[[0,2]] for t in np.linspace(158.87,170.81,60)]);_c=np.arange(N)
-_r=2.6+40*np.sqrt(_c/N);CARPET=_clear(np.stack([_r*np.cos(_c*GOLD),-24+_r*np.sin(_c*GOLD)],1),_eye,1.75)
-_h=hoop(ROUND,16.8,19,25,12.8);_q=((_h[:,None,[0,2]]-CARPET[None])**2).sum(2);_q[LITTLE]=1e9;_q[LITTLE,0]=0;CARPET=CARPET[linear_sum_assignment(_q)[1]];CARPET[LITTLE]=[-1.0,-22.6]      # on the shortest way down.  in the next shot they lie in the order of the year
+_r=2.6+40*np.sqrt(_c/N);LIES=np.array([-.55,-11.7]);CARPET=_clear(_clear(np.stack([_r*np.cos(_c*GOLD),-24+_r*np.sin(_c*GOLD)],1),_eye,1.55),LIES[None],1.5)
+_h=hoop(ROUND,16.8,19,25,12.8);_q=((_h[:,None,[0,2]]-CARPET[None])**2).sum(2);_q[LITTLE]=1e9;_q[LITTLE,0]=0;CARPET=CARPET[linear_sum_assignment(_q)[1]];CARPET[LITTLE]=LIES      # on the shortest way down.  in the next shot they lie in the order of the year
 _i=364-K;_r=42*np.sqrt((_i+.5)/N);_eye=np.concatenate([np.array([LENS[18][0](t)[[0,2]] for t in np.linspace(170.81,179.64,40)]),np.stack([0*np.linspace(-13.5,-3,30),np.linspace(-13.5,-3,30)],1)]);SLEEP=_clear(np.stack([_r*np.cos(_i*GOLD),-20+_r*np.sin(_i*GOLD)],1),_eye,1.35);SLEEP[LITTLE]=[0,-12.2]
-_i0=hoop(ROUND,16.8,19,25)[LITTLE];_L7=keys((158.87,*_i0),(160.6,*(_i0*.72+V(-2.2,2.9,-23.4)*.28)),(163.2,-2.2,2.5,-23.0),(164.6,-1.5,1.55,-22.75),(165.81,-1.06,.72,-22.6),(166.35,-1.0,.13,-22.6),(166.65,-1.0,0.,-22.6))
+_i0=hoop(ROUND,16.8,19,25)[LITTLE];_L7=keys((158.87,*_i0),(160.3,-.3,2.8,-22.8),(162.6,-.9,1.7,-17.2),(164.6,-.80,1.15,-13.4),(165.81,-.60,.62,-12.0),(166.35,-.55,.13,-11.7),(166.65,-.55,0.,-11.7))
 DRUM=np.array([0,1,1,2,2,3,3,4,4,5,6,6])[MONTH-1];OPEN=np.array([near(t) for t in(161.85,162.03,162.19,162.33,162.50,162.69,162.84)])[DRUM];TOUCH=near(166.65)
-LATE=np.random.default_rng(64).uniform(0,.45,N)-.2;LATE[[60,109,152]]=.454,.604,.586                                                     # chosen so that nobody brushes past anybody near the lens
+LATE=np.random.default_rng(64).uniform(0,.45,N)-.2;LATE[[60,109,152]]=.454,.604,.586;LATE[[100,31,20,87]]=.3,0.,.45,.15                                                     # chosen so that nobody brushes past anybody near the lens
 _yc=keys((161.9,3.1),(163.81,2.0),(165.0,1.32),(165.81,.78),(166.35,.13),(TOUCH,0.));_vy=-float(_yc(TOUCH)-_yc(TOUCH-.02))/.02
 def land(T):
     """how high the carpet floats: all of it is down on the drum"""
@@ -160,19 +161,20 @@ def born(T,x,z,to,t0,D,size,drift=0.,lead=.8):
     e=glide((T-t0)/D);f=smooth((T-t0)/D-(1-lead)*np.sin(np.pi*np.clip((T-t0)/D,0,1)));p=np.empty((len(x),3));p[:,1]=-1.12*size+(to[:,1]+1.12*size)*e;p[:,0]=mix(x,to[:,0],f);p[:,2]=mix(z,to[:,2],f);return p+(flow(to,T*.5,.05)*np.sin(np.pi*e)[:,None]*drift if drift else 0)
 JAN,FEB=MONTH==1,MONTH==2;REST=MONTH>2
 ROW=np.stack([-4.6+.62*(DAY-11),4.7+.02*(DAY-11),np.full(N,-31.)],1)                                    # January 11 to 31, and the first ten in the same line to the left of them
-SURF=np.zeros((N,2));SURF[:10]=[(0,-12.2),(.75,-13.6),(1.45,-15.0),(2.15,-16.6),(2.85,-18.4),(-1.25,-17.7),(-1.50,-18.9),(-1.35,-20.2),(-.85,-21.5),(-.10,-22.7)];SURF[10:31]=ROW[10:31][:,[0,2]]
+SURF=np.zeros((N,2));SURF[:10]=[(0,-12.2),(.75,-13.6),(1.45,-15.0),(2.15,-16.6),(2.85,-18.4),(-1.25,-17.7),(-1.50,-18.9),(-1.35,-20.2),(-.85,-21.5),(-.10,-22.7)];SURF[10:31]=ROW[10:31][:,[0,2]];SURF[12:18]=SURF[12:18]+np.array([(-1.0,1.),(-2.2,2.5),(-1.5,1.5),(-3.2,3.5),(-2.2,2.4),(-4.,4.)])      # 13 to 18 January come up left of the five, where one can see them, and go to their row on a bow
 S0=np.ones(N);S0[0]=1.1;S0[1:5]=.9;S0[5:10]=.8;S0[10:31]=.5                                             # sizes as they come up
 _w1=SHOTS[0]['way_of_the_light'];FIRST=keys((0,0,-9.4,-36),*[tuple(q) for q in _w1],(9.03,0,0,-12.2),(11.49,0,.55,-12.2),(14.5,0,.78,-12.2),(19.,0,1.1,-12.2))  # the middle of 1 January
 _n=unit(V(-5,1.3,-13)-V(2.5,8,-28.5));_ex=unit(np.cross(V(0,1,0),_n));_eu=np.cross(_n,_ex);_f=K[FEB]-31;PAGE=np.zeros((N,3));PAGE[FEB]=V(2.5,8-.7,-28.5)+_ex*((_f%7-3)*2.0)[:,None]+_eu*((1.5-_f//7)*2.2)[:,None]
 WEEK=np.zeros(N,int);WEEK[FEB]=_f//7
 IN_SKY=np.isin(MONTH,(8,9,10,11,12))|((K>=18)&(K<31))                                                  # these hang dark in their place and light up there; the others light up as they come through the water
 RISE=np.where(JAN&(K>=10),3.6,np.where(IN_SKY,9.5,7.0));RISE[MONTH==3]=6.2;T0=np.where(IN_SKY,ON-RISE-.55-.5*R1,ON-1.02);T0[JAN&(K>=10)&(K<18)]=ON[JAN&(K>=10)&(K<18)]-.75;T0[1:10]=ON[1:10]-1.9;T0[0]=0
+RISERS=K[(MONTH>=5)&(MONTH<=7)];DEEP_=1.5                                                              # May, June and July glow in the depth for DEEP_ seconds before they come through the water: the lake is full of light before anything stands above it
 _w2=W0[:,[0,2]]-V(0,-46);_w2t=unit(np.stack([-_w2[:,1],_w2[:,0]],1));SWIRL=np.stack([-_w2[:,1],_w2[:,0]],1)*.10+_w2t*np.where(DAY%2==1,.55,-.55)[:,None]+R.uniform(-.25,.25,(N,2))                                      # they come up a little beside their place, all turned the same way
 HOP=np.where(K<5,14.0+.16*(4-K),18.0+.36*(K-5)*(K<10))+.10*R1                                          # the first ten leave for the row: the five beside the lens are already over it after the cut, then the stepping stones, the nearest first
 STEP2=np.array([0.,.24,.19,.35,.43,.56,.58,.25,.41,.38,.68,.74,.64,.63,.44,.34,.49,.60,.88,.72,.87,.47,.58,.51,.73,.8,.93,.83])   # when each night of the page lets go: from left to right, and so that nobody brushes past anybody
 def early(T):
     """until the wheel is closed"""
-    p=wheel(T);size=np.ones(N);k=K[REST];sf=W0[k][:,[0,2]]+SWIRL[k];u=T-T0[k];go=u<RISE[k];j=k[go];p[j]=born(T,sf[go][:,0],sf[go][:,1],p[j],T0[j],RISE[j],size[j],.55)
+    p=wheel(T);size=np.ones(N);k=K[REST];sf=W0[k][:,[0,2]]+SWIRL[k];u=T-T0[k];go=u<RISE[k];j=k[go];p[j]=born(T,sf[go][:,0],sf[go][:,1],p[j],T0[j],RISE[j],size[j],.55);p[RISERS,1]-=.85*np.maximum(T0[RISERS]-T,0)**2
     if T<31.92:                                                                                         # January in its row
         q=ROW[:31].copy();q[:,1]+=.022*np.sin(T*1.1+PH[1][:31]);s=S0[:31].copy();k=K[10:31];q[10:]=born(T,SURF[k,0],SURF[k,1],q[10:],T0[k],RISE[k],s[10:],0.)
         for i in range(10):
@@ -192,20 +194,25 @@ _L1=keys((64.1,-1.33,-.75,-24.50),(64.65,-1.33,-.42,-24.50),(65.16,-1.33,0,-24.5
 _b=_beside();_dn=-NORMAL;_sd=2.2*unit(np.cross(HOME-_b,V(0,1,0)));_L2=keys((67.63,*_b),(68.4,*(_b+(HOME-_b)*.055+_dn*.26)),(70.0,*(_b+(HOME-_b)*.43+_dn*1.6+_sd)),(71.8,*(_b+(HOME-_b)*.84+_dn*1.75+_sd)),(73.0,*(HOME+_dn*1.0+_sd*.5)),(74.4,*HOME),(75,*HOME))
 _L3=keys((99.,0,0,0),(99.45,0,0,0),(99.9,.02,-.10,0),(100.4,.07,-.62,.05),(100.8,.13,-1.45,.09),(101.17,.18,-2.5,.12))
 _L4=keys((101.17,2.45),(102.02,1.78),(103.32,.98),(104.3,.86),(105.30,.50),(106.29,.10),(106.97,.016),(107.19,0),(114.9,0),(115.72,.06),(116.2,.50),(116.70,1.25),(117.21,1.95))
-# shot 13: the little one flies along under the row of August, from its last night inwards to its own place; we fly ahead of it and look back
-ARM13=lambda r:disc(np.array([r]),np.radians([90-30*8-18*r/42]),np.zeros(1),V(0,32,-46),TILT)[0]            # the middle line of August, r metres from the hub
-_R13=keys((117.21,41.6),(118.87,34.3),(120.2,28.9),(121.5,23.2),(122.3,20.9),(122.98,19.93),(123.15,RAD[LITTLE]),(124,RAD[LITTLE]))
-def _L5(T):e=float(smooth((T-120.9)/2.08));return ARM13(float(_R13(T)))+(-NORMAL*1.45+V(0,-.10,.55))*(1-e)+(V(0,-.10,0)*float(ss(123.15,122.98,T)) if e>0 else 0.)*e
+# shot 13: the little one flies home round the wheel, a little under the hanging nights: through May, June and July into its own row.  we follow close behind it
+R13=float(RAD[LITTLE])+.35;_A13=keys((115.9,-28.),(117.21,-54.5),(117.9,-68.6),(119.20,-98.6),(120.68,-128.2),(121.6,-143.8),(122.3,-153.6),(122.98,math.degrees(ANG[LITTLE])+.45),(123.3,math.degrees(ANG[LITTLE])),(124,math.degrees(ANG[LITTLE])))
+def under13(a,r,h):return disc(np.array([r]),np.radians([a]),np.zeros(1),V(0,32,-46),TILT)[0]-NORMAL*h
+def _L5(T):e=float(smooth((T-121.35)/1.63));return under13(float(_A13(T)),mix(R13,float(RAD[LITTLE]),e),(1.05+.22*math.sin((T-117.21)*1.9))*(1-e))-V(0,.10,0)*float(e*(1-smooth((T-122.7)/.8)))
 def lens13(T):
-    """ahead of the little one, a little below the row, looking back along the months"""
-    u=float(smooth((T-117.21)/5.94));l=_L5(T);e=l+V(2.55-1.20*u,-.42-.08*u,1.15+1.20*u);a,h=math.radians(-59.+9.*u),math.radians(10.5-2.5*u);return e,e+6*V(math.sin(a)*math.cos(h),math.sin(h),-math.cos(a)*math.cos(h)),53.
+    """behind the little one and a little lower, outside its bow, and as it slows down we come nearer"""
+    u=float(smooth((T-117.21)/5.94));a=float(_A13(T-.05));e=under13(a+mix(7.6,6.4,u),R13+mix(.75,.55,u),mix(2.02,1.66,u));l=_L5(T);g=under13(a-mix(24.,16.,u),R13+.2,mix(.2,.9,u));w=unit(l-e)*.62+unit(g-e)*.38;return e,e+6*unit(w),58.
+def trail13(T,eye):
+    """a breath of gold dust that the little one leaves in the air behind it"""
+    n=150;g=np.random.default_rng(13);b=T-np.arange(n)*.0137-(T%.0137);u=T-b;i=np.round(b/.0137).astype(int);f=np.array([np.random.default_rng(int(k)).normal(size=3) for k in i]);p=np.array([_L5(t) for t in b])+V(0,.10,0)+f*(.045+.10*u)[:,None]-V(0,.16,0)*(u**1.5)[:,None];d=np.linalg.norm(p-eye,axis=1);k=(b>116.6)*np.exp(-u/.7)*ss(0,.08,u)*ss(.5,1.1,d)*(.6+.4*np.sin(i*7.1+T*13));h=_L5(T)+V(0,.25,0)-eye;k=k*ss(.17,.32,np.linalg.norm(np.cross(p-eye,h),axis=1)/np.maximum(d,.1))      # never across its own moon
+    w=np.maximum(.0035,.0011*d);return np.concatenate([p,p+1e-4,w[:,None],V(1.,.55,.22)*(1.5*k)[:,None],np.zeros((n,1))],1)
 _L6=keys((177.22,0),(177.67,-.06),(178.19,-.50),(178.75,-.98),(179.28,-1.5),(180,-2.0))
 def little(T,p):
     if T<67.63:return _L1(T)
     if T<74.4:return _L2(T)+(p-HOME)*float(ss(70,74.4,T))
     if 99.45<=T<101.17:return p+_L3(T)
-    if 101.17<=T<117.21:h=float(_L4(T));o=.34*float(ss(.0,.50,h));return V(-1.0-.87*o+.012*math.sin(T*.9)*float(ss(.02,.3,h)),h,-22.6+.49*o)      # a hand's breadth beside the face, never in front of it
+    if 101.17<=T<117.21:h=float(_L4(T));o=.34*float(ss(.0,.50,h));return V(-1.0-.87*o+.012*math.sin(T*.9)*float(ss(.02,.3,h)),h,-22.6+.49*o)      # where the night of 12 August is while shot 12 draws the little one itself
     if 117.21<=T<123.15:return _L5(T)
+    if 152.94<=T<158.87:return V(0,1.0+.08*math.sin(T*.9),-24.)
     if 158.87<=T<166.65:return _L7(T)
     if T>=170.81:return V(0,float(_L6(T))+.005*math.sin(T*1.7)*float(ss(177.4,176.5,T)),-12.2)
     return p
@@ -214,7 +221,7 @@ _M3=keys((35.6,6.9,-2.2,-24.6),(36.87,6.95,-.60,-24.6),(37.9,7.5,.55,-24.6),(39.
 _D31=lambda T:(lambda s:4.*s*s/(1+.60*s))(max(near(91.43)-T,0))                                          # 31 December comes up under the gap, slower and slower
 def places(T):
     """where everybody is, and how large: the middle of the rim, and the height of the lantern"""
-    if T<131.11:p,size=early(T);size=size*(1.38 if T>=123.15 else 1.)                                  # a little larger when all of it is far away
+    if T<131.11:p,size=early(T);size=size*(1.22 if T>=123.15 else 1.)                                  # a little larger when all of it is far away
     elif T<146.86:e=glide((T-_s)/(_e-_s));p=moon(T);size=mix(1.5,2.45+.65*LAND,e)*(1-.24*float(smooth((T-145.3)/1.6)));p[:,1]-=size*.5*e
     elif T<152.94:p,size=hoops(T),np.ones(N)
     elif T<158.87:p,size=flower(T),np.full(N,1.5)
@@ -223,14 +230,15 @@ def places(T):
     if 46<T<47.79:p[120]=_M1(T)
     if 35<T<44.7:p[MARCH3]=_M3(T)+(p[MARCH3]-W0[MARCH3])*float(ss(41.5,44.7,T));size[MARCH3]=mix(1.45,1.,float(ss(39.5,44.7,T)))
     if T<92:p[364]=wheel(T)[364]-V(0,1,0)*min(_D31(T),50.2)
-    size[LITTLE]=1.5 if 131.11<=T<146.86 else .5;p[LITTLE]=little(T,p[LITTLE]);return p,size
+    size[LITTLE]=1.5 if 131.11<=T<146.86 else 1.1 if 152.94<=T<158.87 else .5;                       # seen from 90 m above it stands alone in the heart of the flower: there it may be larger
+    p[LITTLE]=little(T,p[LITTLE]);return p,size
 # ------------------------------------------------ light
 BASE=.35+.95*MOON;PAPERS=dict(cream=(.95,1.36,2.9),rose=(1.06,.84,3.1),gold=(1.05,1.20,.62),copper=(1.16,.66,.42));TINT=np.array([PAPERS[r[5]] for r in TABLE],float);TINT[LITTLE]=(1.,.86,1.9)
 WALK=[near(t) for t in(95.38,95.72,96.37,96.86,97.05,97.36,97.70,98.04,98.35,98.70)]                         # 2 to 11 August
-_wk=np.full(N,near(123.15));_wk[MONTH==7]=near(119.20);_wk[MONTH==9]=near(120.68);_aug=np.nonzero(MONTH==8)[0]
-for i_ in _aug:                                                                                         # each night of August wakes on the first sound after the little one has passed it
-    if i_!=LITTLE:t_k=[near(t) for t in(117.21,117.71,118.17,118.53,119.20,119.69,120.68,121.50,122.00,122.65,122.98,123.15)];_wk[i_]=next((t for t in t_k if RAD[i_]>=float(_R13(t))-.35),t_k[-1])
-_wk[238]=near(118.87)                                                                                  # the full moon of 27 August waits for the great clap, far behind it
+_wk=np.full(N,near(123.15));_out=np.abs(RAD-RAD[LITTLE])                                                      # the nights wake as it flies past them: first those beside its way, then outwards along the month
+for m_,q_ in((4,(117.21,117.21)),(5,(117.71,118.17,118.53)),(6,(119.20,119.69)),(7,(120.68,121.50)),(8,(122.00,122.65,122.98))):
+    for i_ in np.nonzero(MONTH==m_)[0]:_wk[i_]=near(q_[min(int(_out[i_]/(5.5 if m_<8 else 4.2)),len(q_)-1)])
+_wk[238]=near(118.87)                                                                                  # the full moon of 27 August wakes far ahead of it on the great clap, and shows it the way home
 WAKE=_wk
 def _near5():
     a=np.array([LENS[17][0](t) for t in(167.47,167.77,168.28,168.78,169.28)]);z=LENS[17][1](168.3)-LENS[17][0](168.3);z=unit(z*V(1,0,1));e=LENS[17][0](168.3);d=np.stack([CARPET[:,0]-e[0],CARPET[:,1]-e[2]],1);f=d@z[[0,2]];s=np.abs(d@V(-z[2],z[0]));o=[]
@@ -241,35 +249,46 @@ def _hub(T,t):x=(T-t)/.75;return np.exp(-((RAD/42-x*1.25+.05)/.16)**2)*(0<=x<1.2
 def _go(T,t,ang,d=.9):x=(T-t)/d;q=(ang/TAU)%1;return sum(np.exp(-((q-x*1.15+.05+o)/.085)**2) for o in(-1,0,1))*float(ss(-.02,.04,x)*ss(1.15,.95,x)) # once round a ring
 RIM=ss(.80,.97,np.linalg.norm(SEAT,axis=1)/BIG);RAYS=sum(k*np.exp(-(((SEAT/BIG-V(x,y))**2).sum(1)/w**2)) for x,y,w,k in((-.14,-.68,.13,.55),(-.34,.17,.10,.28),(-.67,.40,.06,.20)))      # Tycho, Copernicus and Aristarchus: the bright splashes
 MOONFIRE=.19+.32*np.clip(FACE,0,.6)+.12*RIM*(1-LAND)+LAND*(.36+.56*np.clip(FACE,0,1.15)**1.5)+RAYS*(.3+.7*LAND);EMBER=.050
-WAIT=.055                                                                                              # the ember of a night that still waits for its sound
+WAIT=.055                                                                                              # the ember of a night that still waits for its sound (it glows up once as it comes through the water)
+BEAT=[(near(t),a) for t,a in((39.86,.45),(40.84,.38),(50.45,.42),(51.76,.32),(52.44,.42),(53.24,.42),(54.72,.36),(55.57,.42),(55.72,.30),(58.69,.32),(68.60,.30),(69.11,.42),(70.29,.42),(71.49,.26),(72.28,.30),(72.43,.42),(74.55,.30),(75.56,.22),(76.54,.32),(77.05,.40),(78.23,.40),(78.52,.32),
+      (80.50,.45),(81.50,.38),(82.20,.45),(82.49,.30),(82.68,.42),(82.99,.46),(84.47,.32),(86.17,.42),(87.44,.36),(87.89,.36),(88.44,.36),(90.42,.36),(93.41,.24),(94.40,.26),(95.39,.20),(96.38,.16),(97.37,.12),(98.36,.10),(117.71,.34),(118.17,.30),(118.53,.24),(118.87,.42),(119.20,.30),(119.69,.28),(120.68,.42),
+      (125.23,.30),(127.15,.30),(129.10,.28),(129.51,.34),(129.94,.34),(130.43,.40),(147.94,.30),(148.44,.34),(149.29,.34),(149.93,.30),(150.93,.34),(151.91,.30),(163.81,.32),(165.81,.28),(167.16,.30),(153.58,.30),(153.90,.28),(154.59,.24),(155.88,.30))]
+def beat(T):
+    """all flames that burn breathe together on every drum and clap"""
+    return sum(a*float(ring(T,t,.24)) for t,a in BEAT if 0<=T-t<1.6)
 def light(T):
     """how bright each flame is.  sharp on its sound"""
-    u=T-ON;f=np.where(u>=-1e-6,BASE*(1-.45*np.exp(-np.maximum(u,0)/.03))*(1+1.35*np.exp(-np.maximum(u,0)/.30)),WAIT*ss(0,.7,T-T0));f[31:59]=np.where(u[31:59]>=-1e-6,f[31:59],WAIT*(T>=31.92));fm=np.zeros(N);fm[FULL]=1
+    u=T-ON;f=np.where(u>=-1e-6,BASE*(1-.45*np.exp(-np.maximum(u,0)/.03))*(1+1.35*np.exp(-np.maximum(u,0)/.30)),WAIT*ss(0,.7,T-T0));i=RISERS[u[RISERS]<-1e-6];f[i]=(.03+.42*BASE[i])*ss(-DEEP_,-.3,T-T0[i])*(1+.45*float(ring(T,near(47.79),.5)));h=np.nonzero(IN_SKY&(u<-1e-6))[0];f[h]+=.20*np.exp(-((T-T0[h]-.19*RISE[h])/1.15)**2);f[31:59]=np.where(u[31:59]>=-1e-6,f[31:59],WAIT*(T>=31.92));fm=np.zeros(N);fm[FULL]=1
     if T<131.11:
+        if 16<T<24:j=np.arange(10,18)[u[10:18]<-1e-6];f[j]=.40*BASE[j]*ss(0,.55,T-T0[j])                                     # seen as a red glow in the water just before their sound, not as a dark stone
+        if 17.4<T<24:f[:18]*=1+.42*(ON[:18]<T-.3)*sum(float(ring(T,near(t),.32)) for t in(17.51,18.5,19.49,20.02,21.16,22.26,22.76,23.54))      # each new night makes the older ones breathe
         if T<=ON[0]:f[0]=.62*BASE[0]*float(ss(near(1.54)-.02,near(1.54)+1.4,T))
         f[120]=max(f[120],.8*float(ss(46.6,47.6,T)));f[364]=max(f[364],.30*float(ss(85.5,88.4,T)))         # seen before they light up: the glow of May, an ember for the last night
-        for t in(38.85,58.69,68.60,74.55,76.54,84.47):f*=1+.55*fm*(ON<t-1)*ring(T,near(t),.45)
-        for t in(72.28,77.05,78.23,129.10,129.51,129.94,130.43):f*=1+.75*_hub(T,near(t))*(ON<t)                                    # those that wait keep their ember
+        for t in(38.85,58.69,68.60,74.55,76.54,84.47,90.42):f*=1+1.25*fm*(ON<t-1)*ring(T,near(t),.50)
+        for t in(72.28,77.05,78.23,129.10,129.51,129.94,130.43):f*=1+1.45*_hub(T,near(t))*(ON<t)                                    # those that wait keep their ember
         if T>91.4:f*=1+1.3*_go(T,near(91.43),-(ANG-ANG[364]),1.2)*(RAD>34)
         for k,t in enumerate(WALK):f[213+k]*=1+1.9*float(ring(T,t,.42))*(1-.4*float(T<t))
-        dim=mix(1.,.30,float(ss(99.0,101.0,T)));dim*=.45 if T>=117.21 else 1.;f=np.where(T<WAKE,f*dim,f*(1+.9*np.exp(-np.maximum(T-WAKE,0)/.5)))*(1.35 if T>=123.15 else 1.)
+        dim=mix(1.,.30,float(ss(99.0,101.0,T)));dim*=.45 if T>=117.21 else 1.;f=np.where(T<WAKE,f*dim,f*(1+1.2*np.exp(-np.maximum(T-WAKE,0)/.5)))*(1.35 if T>=123.15 else 1.)
     elif T<146.86:
-        v=T-PHASE;w=BASE*np.where(GROUP==0,1-ss(131.11,131.32,T),1-ss(131.11,131.85,T));x=np.where(v>=0,(1-.6*np.exp(-np.maximum(v,0)/.05))*(1+.55*np.exp(-np.maximum(v,0)/.35)),0.);f=np.maximum(w,EMBER+(MOONFIRE-EMBER)*x);f*=1+.32*float(ring(T,near(138.22),.8))+.14*float(bump(T,144.75,.8,.9));l=float(ss(near(146.45)-.05,near(146.45)+.35,T));f=mix(f,.30+.55*BASE,l)
+        v=T-PHASE;w=BASE*np.where(GROUP==0,1-ss(131.11,131.32,T),1-ss(131.11,131.85,T));x=np.where(v>=0,(1-.6*np.exp(-np.maximum(v,0)/.05))*(1+.55*np.exp(-np.maximum(v,0)/.35)),0.);f=np.maximum(w,EMBER+(MOONFIRE-EMBER)*x);f*=1+.32*float(ring(T,near(138.22),.8))+.14*float(bump(T,144.75,.8,.9))+.16*sum(float(ring(T,near(t),.5)) for t in(140.51,141.69,143.0));l=float(ss(near(146.45)-.05,near(146.45)+.35,T));f=mix(f,.30+.55*BASE,l)
     elif T<158.87:
         f=(.42+.70*BASE)*(1+.55*float(ss(146.8,147.0,T)*ring(T,147.0,.5) if T>=147.0 else .55*ss(146.8,147.0,T)))
-        for t in(147.94,149.93,151.91,153.90,155.88):f*=1+.75*fm*ring(T,near(t),.45)
-        for t in(148.44,149.29,150.93):f*=1+.9*_go(T,near(t),ROUND,1.0)
+        for t in(147.94,149.93,151.91,153.90,155.88):f*=1+1.35*fm*ring(T,near(t),.50)
+        for t in(148.44,149.29,150.93):f*=1+1.7*_go(T,near(t),ROUND,1.0)
         f*=1+1.5*_go(T,near(156.38),PETAL,1.0)
         f*=1+.45*float(ring(T,near(157.86),.6))
     elif T<170.81:
-        f=.42+.70*BASE;f*=1+.6*float(ring(T,TOUCH,.7));f*=1+.35*ring(T,near(162.84),.4)*(DRUM==6)
+        f=.42+.70*BASE;f*=1+.6*float(ring(T,TOUCH,.7))
+        for m,t in((4,159.19),(5,159.86),(2,160.35),(8,161.34)):f*=1+1.1*ring(T,near(t),.42)*(MONTH==m)     # one hoop after another round us answers the tune
+        
+        for k,t in enumerate((161.85,162.03,162.19,162.33,162.50,162.69,162.84)):f*=1+(.75 if k<6 else 1.05)*ring(T,near(t),.35)*(DRUM==k)
         for n,t in zip(STEPS,(167.47,167.77,168.28,168.78,169.28)):f[n]*=1+1.8*float(ring(T,near(t),.9))
-    else:f=(.42+.70*BASE)*(1+.6*ring(T,SINK,.35))*np.clip(1-np.maximum(T-SINK-.1,0)/2.1,0,1)
-    return f
-_l1=keys((64.3,0),(65.10,.10),(65.16,.34),(65.6,.30),(65.72,1.15),(65.95,.85),(66.6,.40),(67.63,.42),(69,.55),(98.6,.50),(98.98,1.25),(99.05,1.35),(99.13,.12),(99.22,0),(107.18,0),(107.32,1.55),(108.2,1.15),(110,1.1),(117.2,1.25),(123.1,1.35),(125.,.95),(131.1,.9),(131.8,.10),(146.8,.10),(146.9,.95),(177.2,.95),(178.2,.7),(179.28,.42),(179.62,0))
+    else:f=(.42+.70*BASE)*(1+1.5*ring(T,SINK,.35))*np.clip(1-np.maximum(T-SINK-.1,0)/2.1,0,1)
+    return f*(1+beat(T)*(ON<T-.5)) if 39<T<169 else f
+_l1=keys((64.3,0),(65.10,.10),(65.16,.34),(65.6,.30),(65.72,1.15),(65.95,.85),(66.6,.40),(67.63,.42),(69,.55),(98.6,.50),(98.98,1.25),(99.05,1.35),(99.13,.12),(99.22,0),(107.18,0),(107.32,1.55),(108.24,1.15),(108.30,1.75),(108.9,1.2),(110,1.1),(117.2,1.25),(123.1,1.35),(125.,.95),(131.1,.9),(131.8,.10),(146.8,.10),(146.9,.95),(177.2,.95),(178.2,.7),(179.28,.42),(179.62,0))
 def lit_little(T):
     f=float(_l1(T))
-    for t,a in((126.62,1.3),(134.40,1.2),(143.82,2.4),(143.97,2.6)):f+=a*float(ring(T,near(t),.30 if a<2 else .22))
+    for t,a in((126.62,2.4),(134.40,2.6),(143.82,4.2),(143.97,4.6),(177.22,.55)):f+=a*float(ring(T,near(t),.30 if a<2 else .22))
     return f
 def below(T):
     """the flame of the little one in the water: it never went out"""
@@ -286,7 +305,9 @@ def turning(T,p):
     if j==2:y=np.arctan2(4.,np.clip(p[:,0]+1.4,-.9,5.2)-p[:,0])
     if j==0:y=np.full(N,math.pi/2-.06)
     if j in(14,16):y=np.full(N,math.pi/2)
-    if j==12:y=np.arctan2(-50.5-p[:,2]+2.*np.sin(PH[2]),-9.-p[:,0]);e=lens13(T)[0];y[LITTLE]=math.atan2(e[2]-p[LITTLE,2],e[0]-p[LITTLE,0])      # they look the way the camera flies
+    if j==12:y=np.arctan2(np.cos(ANG)*math.cos(TILT),-np.sin(ANG))+.25*np.sin(PH[2]);e=lens13(T)[0];y[LITTLE]=math.atan2(e[2]-p[LITTLE,2],e[0]-p[LITTLE,0])      # they look the way the camera flies
+    if j==17:y=np.arctan2(26.-p[:,2],2.-p[:,0])                                                         # so near they would spin while they pass: here they all look the same way
+    if j==17:y[LITTLE]+=1.45*float(ss(170.3,167.3,T))                                                    # seen from steeply above, a moon on the paper is bent into a mouth: it turns to us when we have come down to it
     if j==7:e=lens(T)[0]+.35*(FACING[j]-lens(T)[0]);y[LITTLE]=math.atan2(e[2]-p[LITTLE,2],e[0]-p[LITTLE,0])
     c=CALM.get(j,1.);return y+c*(.30*WIGGLE+.09*np.sin(T*.43+PH[4]))
 WIND=((78.52,-.11),(82.20,-.09))
@@ -297,14 +318,14 @@ def state(T):
     for t,h in WIND:ax=ax+h*float(bump(T,near(t)+.25,1.2,1.))
     if j==3:h=np.where(FEB,float(ss(36.4,34.9,T)),0.)*.16;d=unit(lens(T)[0]-p);ax=ax+h*d[:,0];az=az+h*d[:,2]            # the page of February leans towards the reader
     f=light(T);f[LITTLE]=lit_little(T);bl=f.copy();bl[LITTLE]=below(T);tint=TINT.copy();mk=np.ones(N);fade=np.ones(N);dec=K.copy();dec[MARCH3]=paper.COPPER;dec[LITTLE]=paper.RING
-    ax[LITTLE]+=.22*float(ss(99.5,100.6,T)*(T<101.17));mk[MARCH3]=2.;mk[LITTLE]=3+float(ss(near(110.27)-.02,near(110.27)+.45,T))
+    ax[LITTLE]+=.22*float(ss(99.5,100.6,T)*(T<101.17));mk[MARCH3]=2.;mk[LITTLE]=3+float(ss(near(108.29)-.02,near(108.29)+.45,T))*(1. if T<158.87 or T>=170.81 else float(ss(169.7,170.4,T)))
     tint[MARCH3]=(.95,1.36,2.9)                                                                          # pale paper, so that the red moon stands out
-    if not PATCHED:tint[MARCH3]=(1.,.34,.30);mk[MARCH3]=.8;mk[LITTLE]=1.;dec[LITTLE]=paper.RING if T>110.27 else LITTLE
+    if not PATCHED:tint[MARCH3]=(1.,.34,.30);mk[MARCH3]=.8;mk[LITTLE]=1.;dec[LITTLE]=paper.RING if T>108.29 else LITTLE
     if 131.11<=T<146.86:                                                                                  # paper that looks like the moon: ivory highlands, dusky seas
         e=float(ss(131.6,133.5,T)*(1-ss(146.3,146.86,T)));h=LAND[:,None];tint=mix(tint,V(.64,1.75,9.5)*(1-h)+V(.90,1.62,5.2)*h,e*np.where(T>=PHASE,1.,.3)[:,None]);tint[LITTLE]=(1.,1.05,1.6);mk=np.where(mk<=1.5,mix(1.,.25,e),mk);mk[MARCH3]=mix(2.,.25,e)
     fade[FEB]*=float(T>=31.92);wet=np.zeros(N)                                                            # February is there from the cut on
     wet[0]=float(ss(8.2,8.5,T)*ss(16,12.5,T));wet[1:10]=np.exp(-np.maximum(T-ON[1:10]-.5,0)/1.5);wet[LITTLE]=float(ss(64.4,64.6,T)*ss(67.6,66,T)+ss(107.1,107.2,T)*ss(112,108,T));wet=np.maximum(wet,(c*(T<171.5) if T>160 else 0)*.4)
-    up=smooth((T-T0)/.4);fade=np.where(REST|JAN,fade*(T>T0),fade);fade[LITTLE]=float(ss(64.1,64.3,T))
+    up=smooth((T-T0)/.4);fade=np.where(REST|JAN,fade*(T>T0),fade);fade[RISERS]=T>T0[RISERS]-DEEP_;fade[LITTLE]=float(ss(64.1,64.3,T))
     if T>=170.81:fade=fade*(T<SINK+2.3);fade[LITTLE]=float(ss(179.72,179.55,T))
     under=np.tile(np.array([.006,.005,.014]),(N,1));g=max(float(below(T))-float(lit_little(T)),0.)*float(ss(100.9,101.3,T))/(1+(max(p[LITTLE,1],0)/.30)**2);under[LITTLE]+=np.array([.115,.038,.010])*g   # the flame in the water shines on the dark paper from below
     return dict(under=under,pos=p,size=size,yaw=turning(T,p),lean=(ax,az),fire=f,below=bl,tint=tint,moonk=mk,fade=fade,wet=wet,dec=dec,speed=v)

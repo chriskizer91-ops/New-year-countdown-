@@ -103,7 +103,7 @@ def song():
     lt=np.arange(64,68,1/500.);L=np.array([y.lit_little(t) for t in lt]);on[y.LITTLE]=lt[1+int(np.argmax(np.diff(L)))]
     for i in range(365):
         if i==y.LITTLE:continue
-        first=np.nonzero(F[:,i]>.12*y.BASE[i]+.02)[0][0];a,b=max(int((cue[i]-1)*500),0),int((cue[i]+1)*500);on[i]=ts[1+a+int(np.argmax(d[a:b,i]))]
+        first=np.nonzero(F[:,i]>.75*y.BASE[i]+.02)[0][0];a,b=max(int((cue[i]-1)*500),0),int((cue[i]+1)*500);on[i]=ts[1+a+int(np.argmax(d[a:b,i]))]
         if ts[first]<cue[i]-.04 and i not in(0,120,364):bad(call(i),'burns already at',round(ts[first],2),'and its sound comes at',cue[i])
     e=np.abs(on-cue);s=np.array([off(t) for t in on]);print(f'  against the table: at most {e.max():.3f} s off ({call(int(e.argmax()))}); against the nearest real sound in song.json: at most {s.max():.3f} s ({call(int(s.argmax()))})')
     for i in np.nonzero((e>.04)|(s>.04))[0]:

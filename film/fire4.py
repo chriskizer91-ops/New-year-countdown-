@@ -9,18 +9,18 @@ G=None
 MIDNIGHT=[
  (0.,'crown-',(-176,158,-372),88,None),(0.,'crown-',(176,158,-372),88,None),(.03,'willow-',(0,206,-410),108,None),                              # the year turns: three giants in gold
  (1.37,'peony',(-232,176,-370),58,(ICE,'rose')),(1.52,'chrys',(226,190,-390),66,(ROSE,ROSE)),                                                   # rose, all of it
- (2.51,'ring',(-168,214,-390),60,(ICE,'rose')),(2.71,'saturn',(206,186,-380),58,('violet',LILAC)),
+ (2.51,'ring',(-168,214,-390),60,(ICE,'rose')),(2.71,'saturn',(212,150,-380),58,('violet',LILAC)),
  (4.01,'palm',(-236,150,-370),76,None),(4.04,'palm',(236,150,-370),76,None),
  (5.37,'chrys',(-196,212,-400),70,(VIOLET,VIOLET)),(5.52,'peony',(250,186,-390),60,(ICE,LILAC)),                                                # violet, all of it
  (6.51,'glitter',(238,196,-385),66,('silver',)),(6.71,'chrys',(-244,180,-385),64,(ICE,ICE)),                                                    # ice, all of it
- (8.0,'willow',(-120,214,-410),96,None),(8.02,'willow',(128,208,-415),92,None),(8.6,'strobe',(0,200,-450),110,None),                            # the drums stop: gold hangs in the air and sinks
+ (8.0,'willow',(0,178,-430),124,None),(8.03,'willow',(-296,150,-420),62,None),(8.05,'willow',(300,132,-420),58,None),(8.6,'strobe',(0,200,-450),110,None),                            # the drums stop: gold hangs in the air and sinks.  one great one in the middle of the wheel (two of the same size beside each other over a curved band were a pair of eyes)
  (11.50,'chrys',(-246,186,-385),66,(ROSE,ROSE)),(11.70,'chrys',(246,186,-385),66,(ICE,ICE)),(11.86,'peony',(0,250,-450),70,('violet','rose')),   # three shoves
  (12.0,'crown',(-282,188,-410),80,None),(12.0,'crown',(282,188,-410),80,None),(12.02,'willow',(-112,262,-455),84,(VIOLET,)),(12.02,'willow',(112,262,-455),84,(ROSE,)),
  *[(12.0+.03*abs(i-4),'comet',((i-4)*54.,30+6*abs(i-4),-300),.50,None) for i in range(9)],
  (12.25,'shower',(0,40,-330),161,None),                                                                                                       # golden rain out of the ring under the new year
  (13.21,'peony',(-268,186,-400),56,('violet',ICE)),(13.37,'peony',(268,186,-400),56,('violet','rose')),
  (14.38,'glitter',(-262,196,-410),60,('silver',)),(14.42,'glitter',(262,196,-410),60,('silver',)),(15.2,'strobe',(0,214,-470),130,None),
- (14.6,'embers',(-4,0,-24),17,None),(20.0,'embers',(1,0,-22),15,None)]                                                                        # what is left sinks round the family, and on through the names
+ (14.6,'embers',(-6,0,-25),17,None),(20.0,'embers',(1,0,-22),15,None)]                                                                        # what is left sinks round the family, and on through the names
 def use(model):
     """hands over models/fire, and teaches it one more kind"""
     global G;G=model;model.KINDS.setdefault('shower',shower);model.SMOKE.setdefault('shower',0);return model

@@ -2,7 +2,7 @@
    python3 part2/show.py still 9.1 18.5 ...      see show.py.     where a camera or a second differs from the story, CHANGES.md says why"""
 from show import *
 from more import *
-import people as folks
+import people as folks,lightplay as LP,heavens
 from year import near,LITTLE,S0,SURF,ROW,ON,HOP,_come
 from stage import LI
 SURF[6:10]=[(-1.62,-19.1),(-1.78,-20.6),(-1.86,-21.9),(-1.80,-23.0)]                      # 7 to 10 January stand beside the children, not before them
@@ -81,24 +81,21 @@ def under(T):
     eye,at,fov=CAM1(T);h=.3*float(ss(3.,6.5,T));c=cam_(eye,at,fov,T,h);one=FIRST(T,c[0]);k=float(ss(5.0,7.4,T))
     if 'partsU' in one:one['partsU'][:,7:10]*=mix(.10,1.,k)                                        # far away the moon itself is seen, not a glow
     one['U'][:,LI['fade']]*=k
-    q=together(dict(cam=c,focus=mix(3.7,7.2,float(ss(11.8,15.6,T))),K=30.,lampk=.075,caus=.03),*ups(T,c[0],(1,2,3,4)),one,dict(partsU=moon_disc(T,c[0])))
+    q=together(dict(cam=c,focus=mix(3.7,7.2,float(ss(11.8,15.6,T))),K=30.,lampk=.075,caus=.03),*ups(T,c[0],(1,2,3,4)),one,dict(partsU=moon_disc(T,c[0]),parts=np.concatenate([fine_ring(T,near(t),x,z,.1,c[0],V(.20,.13,.05)*k_) for t,x,z,k_ in((9.19,.34,-12.0,.55),(9.36,-.36,-12.3,.55),(9.85,.05,-11.85,1.1))])))
     q=rise_out(q,T,2.6,8.0,things=(0,.2));q['cam']=c;return q
 # ================================================================ 2   16.08  a path to five people
 def poke2(w,t,dt):
     for i in range(5,10):UPS[i].poke(w,t,dt)
     for i in range(10,18):
-        if hit(ON[i]+.12,t,dt):w.drop(ROW[i,0],ROW[i,2],.20,-.012)
-LINE=(.10,.30,-.95,.060,.036,.022)
+        if hit(ON[i]+.12,t,dt):w.drop(SURF[i,0],SURF[i,1],.20,-.012)
 def night_falls(s,T):
     """the older a night, the quieter it burns: it gets darker with every one"""
     u=np.maximum(T-ON,0);k=1-.62*(1-np.exp(-np.maximum(u-1.2,0)/2.6))*float(ss(17.,18.,T));s=dict(s);s['fire']=s['fire']*np.where(np.arange(365)<31,k,1.);s['below']=s['below']*np.where(np.arange(365)<31,k,1.);return s
 @act(16.08,24.,((-8,-34,20,1536,.8),poke2,.4))
 def path_(T):
-    c=look(T,.4);s=night_falls(year.state(T),T);who=[i for i in range(5,10) if T<HOP[i]];oth=np.array([i for i in range(365) if i not in who]);L9=year.places(T)[0][9]+V(0,.4,0)
-    g=float(ss(17.0,17.7,T)*ss(20.2,19.,T));up=float(ss(18.6,20.6,T));far=V(1.,5.2,-31);s9=tuple(mix(far,L9,g))
-    acts=dict(smallest=[('turn',-.55*g),('look',.95,s9),('smile',.5)],child=[('look',.9,tuple(mix(far+V(-2,0,0),L9,.55*g)))],father=[('look',.7*max(up,g),tuple(mix(far,L9,.35*g)))],mother=[('look',.8*max(up,g),tuple(mix(far+V(1.5,0,0),L9,.5*g)))],teen=[('look',.85*up,tuple(far+V(2.5,.6,0)))])
-    q=together(dict(cam=c,focus=mix(9.5,13.,float(ss(17.2,24,T))),K=14.),rows(T,only=oth,s=s) if len(oth) else {},*ups(T,c[0],who),folks.five(T,acts,key=LINE,bl=10.))
-    q['parts']=np.concatenate([np.asarray(q.get('parts',np.zeros((0,11)))).reshape(-1,11)]+[fine_ring(T,ON[i],SURF[i,0],SURF[i,1],S0[i],c[0]) for i in range(5,10)]);q.pop('envat',None)
+    c=look(T,.4);s=night_falls(year.state(T),T);who=[i for i in range(5,10) if T<HOP[i]];oth=np.array([i for i in range(365) if i not in who and not 18<=i<31]);up=float(ss(17.6,20.6,T));see=V(-1.5,mix(1.6,5.6,up),-33.)
+    q=together(dict(cam=c,focus=mix(9.5,13.,float(ss(17.2,24,T))),K=14.),rows(T,only=oth,s=s) if len(oth) else {},*ups(T,c[0],who),folks.shapes(T,see,dark=.06,bl=1.3,amb=.24,edge=(-.25,.35,-.90,.12,.075,.045)))
+    q['parts']=np.concatenate([np.asarray(q.get('parts',np.zeros((0,11)))).reshape(-1,11)]+[fine_ring(T,ON[i],SURF[i,0],SURF[i,1],S0[i],c[0]) for i in range(5,18)]);q.pop('envat',None)
     return folks.water(q,T,lanterns=False)
 rows=year.rows
 # ================================================================ 3   24.00  the moon comes back
@@ -123,18 +120,19 @@ def poke4(w,t,dt):
         if hit(near(q[0]),t,dt):w.drop(*q[1:])
     for i in range(59,120):
         if hit(year.T0[i]+.21*year.RISE[i],t,dt):p=year.W0[i][[0,2]]+year.SWIRL[i];w.drop(p[0],p[1],.35,-.014)
-CAM4=path((31.92,(-5,1.25,-13.),(5.4,9.6,-40),47),(35.6,(-5.6,1.5,-12.),(5.7,9.9,-40),48),(39.6,(-6.9,2.5,-8.6),(8.2,13.2,-43.),55),(43.83,(-8.4,3.9,-4.2),(10.2,15.4,-45),56))
+CAM4=path((31.92,(-5,1.25,-13.),(5.4,9.6,-40),47),(35.6,(-5.6,1.5,-12.),(5.7,9.9,-40),48),(37.6,(-6.2,1.9,-10.4),(7.2,12.6,-42.0),52.5),(39.3,(-6.9,2.4,-8.9),(8.6,20.9,-43.),55),(40.8,(-7.3,2.8,-7.5),(9.1,22.4,-43.6),55),(43.83,(-8.4,3.7,-4.2),(10.2,22.9,-45),55))
 def last_flake(T,c):
-    """the last flake of the winter hangs before the lens; at 42.82 it is a drop, and falls"""
-    t=near(42.82);u=T-t;D=.30;x,y=.26,.12-.09*(T-t)*(u<0);k=float(ss(-.10,.05,u));fall=max(u-.10,0);p=seen(c,x,y,D)-V(0,2.2*fall*fall+.06*fall,0);q=dict(parts=np.zeros((0,11)),beads=np.zeros((0,11)))
-    if k<1 and T>39.8:q['parts']=snow(T,c[0],c[1],n=0,near=0,much=1.,flakes=((t,x*16/9*math.tan(math.radians(c[2])/2)/.75,.16*math.tan(math.radians(c[2])/2)/.42,D),))*np.array([1]*7+[1.7*(1-k)]*4)
-    if k>0 and fall<.6:q['beads']=folks.other('water').beads([p],.0074,1+.35*min(fall*4,.35)+.06*math.sin(u*40)*math.exp(-u*5),[[.05,1,0]],0,0,k)
+    """the last flake of the winter hangs before the lens, large, a quarter of the picture high; at 42.82 it is a drop with all the lights in it, and falls"""
+    t=near(42.82);u=T-t;D=.30;x,y=.34,.02-.10*u*(u<0);k=float(ss(-.12,.06,u));fall=max(u-.12,0);p=seen(c,x,y,D)-V(0,1.5*fall*fall+.05*fall,0);q=dict(parts=np.zeros((0,11)),beads=np.zeros((0,11)))
+    if k<1 and T>40.7:
+        f=math.tan(math.radians(c[2])/2);a=snow(t+max(u,-2.2)*.42,c[0],c[1],n=0,near=0,much=1.,flakes=((t,x*16/9*f/.75,.02*f/.42,D),)).copy();m=(a[:-1,:3].mean(0)+a[:-1,3:6].mean(0))/2;g=4.4*(1-.55*k)                      # it draws itself together into the drop
+        a[:,:3]=p+(a[:,:3]-m)*g;a[:,3:6]=p+(a[:,3:6]-m)*g;a[:,6]*=g*mix(.62,1.,k);a[:,7:]*=2.1*(1-k)*float(ss(40.7,41.9,T));q['parts']=a
+    if k>0 and fall<.7:q['beads']=folks.other('water').beads([p],.0205,1+.30*min(fall*4,.35)+.06*math.sin(u*40)*math.exp(-u*5),[[.05,1,0]],0,0,k)
     return q
 @act(31.92,43.83,((-26,-66,64,1536,3.2),poke4,.5))
 def page(T):
-    c=look(T,.5,CAM4);q=dict(cam=c,focus=1/mix(1/30.,1/.30,float(ss(41.6,42.6,T))),K=mix(8.,3.4,float(ss(41.6,42.6,T))),rough=.004,**rows(T));mid=V(2.5,8,-28.5);u=float(ss(36.,38.5,T));see=lambda dx,k:tuple(mix(mid+V(dx,0,0),V(9,14+3*float(ss(38,43,T)),-36)+V(dx,0,0),u))
-    cp=year.places(T)[0][61]+V(0,.6,0);g=float(ss(36.9,37.6,T)*ss(41.,39.8,T));acts=dict(smallest=[('look',1.,tuple(mix(np.array(see(-1,1)),cp,g))),('point',float(ss(37.3,38.0,T)*ss(40.6,39.8,T)),dict(side='R',out=.55,up=.1+.8*float(ss(37,40,T))))],child=[('look',.95,tuple(mix(np.array(see(-1,1)),cp,g)))],father=[('look',.85,tuple(mix(np.array(see(0,1)),cp,.8*g)))],mother=[('look',.9,see(1,1))],teen=[('look',.9,see(2,1))])
-    q=together(q,folks.five(T,acts,key=(.35,.5,-.75,.10,.066,.035),bl=9.,lod=1))
+    c=look(T,.5,CAM4);q=dict(cam=c,focus=1/mix(1/30.,1/.30,float(ss(41.6,42.6,T))),K=mix(8.,3.4,float(ss(41.6,42.6,T))),rough=.004,**rows(T));see=mix(V(2.5,8.5,-60.),V(9,15,-60.),float(ss(36.,39.,T)))
+    if T<41.6:q=together(q,folks.shapes(T,see,dark=.07,bl=1.4,amb=.24,edge=(.35,.5,-.75,.13,.085,.045),lod=1))
     q['parts']=np.concatenate([big_ring(T,near(t),x,z,(.26,.18,.09) if d>-.05 else (.42,.29,.14),v=3.4 if d>-.05 else 5.2,thick=.035 if d>-.05 else .055) for t,x,z,r,d in RINGS4]+[snow(T,c[0],c[1],n=420,near=5,much=float(ss(43.,37.5,T)),lamps=lamps_of(q['A'][:40]))]);q=together(q,last_flake(T,(c[0],c[1],c[2])));return folks.water(q,T,lanterns=False)
 # ================================================================ 5   43.83  April rain
 sys.path.append(os.path.join(HERE,'..','models','water'))
@@ -142,6 +140,8 @@ from stage import lantern_rows
 from kit import mirror
 HERO=(9.,-23.4);CAM5=path((43.33,(9.36,.44,-22.22),(8.99,.055,-23.46),36),(47.79,(9.22,.33,-22.36),(9.,.03,-23.5),36))
 TICKS5=[(43.83,8.66,-23.30,.012),(44.18,9.36,-23.95,.013),(44.52,8.70,-24.05,.014),(45.01,9.27,-23.12,.010),(45.32,8.78,-23.72,.010),(45.81,9.42,-23.70,.011),(46.16,8.42,-24.45,.012)]
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 def _drizzle():
     r=np.random.default_rng(12);n=150;t=43.0+3.6*r.random(n)**1.5;return np.stack([t,7.7+r.random(n)*3.4,-22.3-r.random(n)*5.2,.012+.012*r.random(n),-.0022-.0030*r.random(n)],1)
 DRIZZLE=_drizzle();_W5={}
@@ -152,67 +152,74 @@ def pool5(T):
     if w is None or w.T>T+.02:w=_W5['w']=Water(7.1,-27.0,5.,1024,.55,43.0,drops_at(DRIZZLE))
     w.to(T);D=[m.drop_impact(T,near(44.80),HERO[0],HERO[1],size=.027,slow=.30,seed=3)]
     for k,(t,x,z,sz) in enumerate(TICKS5):
-        if -.3<T-near(t)<2.6:D.append(m.drop_impact(T,near(t),x,z,size=sz,slow=.55,seed=5+k))
+        if -.3<T-near(t)<2.6:D.append(m.drop_impact(T,near(t),x,z,size=sz,slow=.55,seed=5+k,cell=.00085))
+    for d in D:d['bodies']=[b for b in map(dry,d.get('bodies',())) if len(b['I'])]      # a body without a single triangle would hold the painter up for ever
     return _W5['pool'].at(T,*D,wake=w)
+def dry(b,flat=.013):
+    """a splash without its flat leftovers: small drops that lie on the water like coins, and would stand as dark pills in the bright moon"""
+    v,i=np.asarray(b['V']),np.asarray(b['I']).reshape(-1,3)
+    if len(i)<30:return b
+    n,l=connected_components(coo_matrix((np.ones(2*len(i),np.int8),(np.r_[i[:,0],i[:,1]],np.r_[i[:,1],i[:,2]])),(len(v),len(v))),False);top=np.full(n,-9.);np.maximum.at(top,l,v[:,1]);wide_=np.full(n,-1e9);np.maximum.at(wide_,l,v[:,0]);far=np.full(n,1e9);np.minimum.at(far,l,v[:,0]);keep=(top>flat)|(wide_-far>.14);return dict(b,I=np.ascontiguousarray(i[keep[l[i[:,0]]]].ravel()).astype(np.asarray(b['I']).dtype))
+MAY5=np.array([(10.05,0,-26.32,46.3),(5.79,-1.07,-28.13,46.5),(1.94,-1.35,-31.96,46.65),(8.36,-1.62,-36.08,46.8),(3.01,-1.59,-36.35,46.9),(10.14,-1.55,-42.46,47.0),(15.45,-1.34,-44.86,47.1)])      # May in the depth: x, how much deeper than the first, z, from when it glows
 FACE5=_face(90,3600);DEEP=keys((46.2,-3.4),(47.29,-1.85),(47.63,-1.12),(47.79,-1.03))
 @act(43.83,47.79,melt=.5)
 def rain(T):
-    c=look(T,.15,CAM5);e=np.asarray(CAM5(45.2)[0]);d=V(HERO[0],-.03,HERO[1])-e;p=V(HERO[0],-.03,HERO[1])+d*6.6;q=dict(cam=c,focus=dist(c[0],(HERO[0],.02,HERO[1])),K=9.,maxc=.05,pop=2.6,gather=.9,lights=[[8.72,.30,-24.15,.0125,.0108,.0084],[9.55,.25,-23.9,.0095,.0058,.0046]],calm=.88*float(ss(46.25,46.85,T)));m=pool5(T);g=float(ss(46.45,47.2,T));o=[]
-    for x,z,r_,cl in((9.9,-24.9,.55,(.30,.075,.10)),(8.3,-24.7,.50,(.06,.20,.10)),(9.0,-25.6,.55,(.24,.09,.10)),(7.3,-25.9,.55,(.10,.13,.12)),(11.0,-26.3,.6,(.09,.16,.10))):y=-1.05+.45*g+.05*math.sin(T*2+x);o.append([x,y,z,x,y,z,r_,*(np.array(cl)*.085*g),0])
-    B=rows(T);u=float(ss(46.3,46.9,T));f=1.15*u*(1+.5*float(ring(T,near(47.29),.4)));may=lantern_rows([[10.05,float(DEEP(T)),-26.3]],yaw=math.pi/2+.25,size=1.,fire=f,seed=7.,tint=year.TINT[120],side=-1.,fade=u*.55)
-    return together(q,{k:m[k] for k in m},dict(U=B['U'],Ud=B['Ud']),dict(U=may,Ud=np.array([120],np.int32),partsU=np.concatenate([disc(p,e,1.18,.38*(1+.35*float(ring(T,near(46.8),.5))),halo=2.2,face=FACE5),np.array(o,float)])))
+    c=look(T,.15,CAM5);e=np.asarray(CAM5(45.2)[0]);d=V(HERO[0],-.03,HERO[1])-e;p=V(HERO[0],-.03,HERO[1])+d*6.6;q=dict(cam=c,focus=dist(c[0],(HERO[0],.02,HERO[1])),K=9.,maxc=.05,pop=2.6,gather=.9,lights=[[8.72,.30,-24.15,.0125,.0108,.0084],[9.55,.25,-23.9,.0095,.0058,.0046]],calm=.80*float(ss(46.25,46.95,T)));m=pool5(T);g=float(ss(46.45,47.2,T));o=[]
+    for x,z,r_,cl in((9.9,-24.9,.55,(.30,.075,.10)),(8.3,-24.7,.50,(.26,.12,.05)),(9.0,-25.6,.55,(.24,.09,.10)),(7.3,-25.9,.55,(.22,.10,.05)),(11.0,-26.3,.6,(.24,.08,.12))):y=-1.05+.45*g+.05*math.sin(T*2+x);o.append([x,y,z,x,y,z,r_,*(np.array(cl)*.085*g),0])
+    u=float(ss(46.3,46.9,T));f=1.15*u*(1+.5*float(ring(T,near(47.29),.4)));k=np.array([float(ss(a,a+.9,T)) for a in MAY5[:,3]]);w=MAY5[:,:3]+np.stack([0*k,float(DEEP(T))+0*k,0*k],1);w[:,1]-=.5*(1-k);dp=np.maximum(-w[:,1]-.9,0);may=lantern_rows(w,yaw=np.arctan2(-22.35-MAY5[:,2],9.23-MAY5[:,0])+.16*np.sin(np.arange(len(w))*2.1+.4),size=1.,fire=f*np.exp(-dp/7),seed=7.+np.arange(len(w)),tint=year.TINT[120],side=-1.,fade=k*.74*np.exp(-dp/5.5))
+    return together(q,{k:m[k] for k in m},dict(U=may,Ud=np.arange(120,120+len(w)).astype(np.int32),partsU=np.concatenate([disc(p,e,1.10,.15*(1+.35*float(ring(T,near(46.8),.5))),col=(1.,.52,.25),halo=2.2,face=FACE5),np.array(o,float)])))
 # ================================================================ 6   47.79  May, June, July
-RINGS6=[(50.45,7,-50,8.),(52.44,-6,-58,7.),(53.24,4,-66,7.),(55.57,-14,-62,8.)]
+RINGS6=[(50.45,1.5,-59.,8.),(52.44,-9.5,-68.,7.),(53.24,10.,-70.,7.),(55.57,-3.,-83.,8.)]
+BLOOM6=[(50.45,5.6,((1.,.70,.26),(1.,.44,.22),(1.,.26,.40))),(52.44,6.4,((1.,.80,.40),(1.,.36,.40),(.80,.24,.70))),(53.24,6.0,((1.,.74,.30),(1.,.50,.22),(1.,.30,.26))),(55.57,8.6,((1.,.82,.44),(1.,.40,.46),(.62,.32,1.)))]      # four flowers of light open on the lake, each on its drum: May, two for June, July
 def poke6(w,t,dt):
     for t0,x,z,v in RINGS6:
         if hit(near(t0),t,dt):w.drop(x,z,1.1,-.10)
     for i in range(120,212):
         if hit(year.T0[i]+.21*year.RISE[i],t,dt):p=year.W0[i][[0,2]]+year.SWIRL[i];w.drop(p[0],p[1],.35,-.014)
-CAM6=path((47.79,(5.9,.95,-46.9),(6.2,2.6,-60),54),(48.7,(5.9,1.5,-46.4),(6.0,3.2,-60),54),(53.6,(6.0,13.,-41.5),(1.5,15.5,-66.),56),(59.7,(7.5,30.,-43.),(-9.,21.,-68.),56))
+CAM6=path((47.79,(5.9,.95,-46.9),(6.2,2.6,-60),54),(48.7,(5.9,1.6,-46.4),(5.8,2.9,-60),54),(51.0,(5.8,6.2,-44.),(3.2,3.4,-64),56),(53.6,(6.0,13.,-41.5),(1.5,8.2,-66.),58),(56.4,(6.7,21.5,-41.8),(-4.,15.5,-67.),58),(59.7,(7.5,30.,-43.),(-9.,21.,-68.),56))
 @act(47.79,59.7,((-54,-104,96,1536,4.2),poke6,.6))
 def flight(T):
-    c=look(T,.6,CAM6,roll=.05*math.sin((T-47.79)*.42));q=dict(cam=c,focus=mix(7.,18.,float(ss(48.5,53,T))),K=9.,rough=.004*float(ss(48,51,T)),**rows(T));q['parts']=np.concatenate([big_ring(T,near(t),x,z,(.30,.19,.09),v=v,thick=.10,life=1.5) for t,x,z,v in RINGS6]+[fine_ring(T,float(year.T0[i]+.21*year.RISE[i]),year.W0[i,0]+year.SWIRL[i][0],year.W0[i,2]+year.SWIRL[i][1],1.,c[0],col=(.26,.11,.09)) for i in range(120,140)]+[big_ring(T,near(47.79),6.2,-54.,(.24,.11,.10),v=4.5,thick=.03)]);return q
+    c=look(T,.6,CAM6,roll=.05*math.sin((T-47.79)*.42));q=dict(cam=c,focus=mix(7.,18.,float(ss(48.5,53,T))),K=9.,rough=.004*float(ss(48,51,T)),**rows(T));q['parts']=np.concatenate([big_ring(T,near(t),x,z,(.30,.19,.09),v=v,thick=.10,life=1.5) for t,x,z,v in RINGS6]+[fine_ring(T,float(year.T0[i]+.21*year.RISE[i]),year.W0[i,0]+year.SWIRL[i][0],year.W0[i,2]+year.SWIRL[i][1],1.,c[0],col=(.26,.11,.09)) for i in range(120,140)]+[big_ring(T,near(47.79),6.2,-54.,(.24,.11,.10),v=4.5,thick=.03)]);return together(q,*[LP.bloom(T,(near(t)-.45,near(t)),at=(x,0,z),size=r,kind='lotus',petals=9,col=cl,up=2.1,eye=c[0],seed=6+k,yaw=k*.7,cup=.55,light=1.5*float(ss(t-3.1,t-1.9,T)*(1+1.1*ring(T,near(t),.34)+.5*sum(ring(T,near(a),.28) for a in(50.45,51.76,52.44,53.24,54.72,55.57,58.69) if a>t)))) for k,((t,x,z,_),(_t,r,cl)) in enumerate(zip(RINGS6,BLOOM6)) if T>t-3.1])
 # ================================================================ 7   59.70  the night without a moon
-FLY=[near(t) for t in(59.70,60.04,60.38,60.68,61.67,62.66,63.16)]
-_rise7=keys((66.05,0),(66.25,.03),(66.6,.28),(67.0,.62),(67.14,.72),(67.4,1.03),(67.63,1.40),(68,2.0));_l7=folks.lantern_way(LITTLE)
-CAM7=path((59.7,(3.6,1.35,-26.5),(-.3,1.45,-24.),40),(61.6,(2.9,1.15,-26.4),(-.75,1.10,-24.1),39),(64.4,(1.02,.66,-25.72),(-1.42,.56,-24.32),37),(66.1,(1.00,.64,-25.72),(-1.42,.54,-24.32),37),(67.4,(1.0,.66,-25.76),(-1.42,1.00,-24.35),40),(67.63,(1.0,.66,-25.76),(-1.42,1.08,-24.35),40))
-HERE7=(V(-1.36,0,-23.98),0.)
-def LIFT7(T):
-    """the little lantern: up through the water as year.py says, and then as high as two small arms can carry it"""
-    q=dict(_l7(T));p=q['pos'].copy()
-    if T>66.05:p[1]=float(_rise7(T))
-    p[2]+=.15*float(ss(66.2,66.9,T));p[0]=-1.35
-    q['pos']=p;return q
-def LAMP7(T):
-    q=np.array(year.lamp(T),float);q[0,1]=abs(LIFT7(T)['pos'][1])+.14;return q
-@act(59.7,67.63)
+from wonders import followers,FLIES,WAY7,SPOT as SPOT7,LIFT as LIFT7,under as mirrored
+_f7=keys((60.,.16),(63.0,.30),(near(65.16)-.05,.26),(near(65.16),.42),(65.5,.36),(near(65.65),1.05),(65.85,.80),(66.2,.30),(66.7,.26),(67.0,.34),(67.2,.62),(67.63,.70),(70,.7))
+UP7=surface(lambda T:WAY7(T),.5,day=0,span=(61.5,67.3),tear=near(63.35)+.12,fire=lambda T:float(_f7(T)),tint=(1.,.86,1.9),yaw=math.pi/2-.62,moonk=3.,tilt=lambda T:(.05*math.sin(T*2.3)*float(ss(65.2,65.6,T)),.045*math.sin(T*1.9+1)*float(ss(65.2,65.6,T))),seed=7,strong=.8)
+CAM7=path((59.7,(2.3,.95,-20.6),(-1.1,1.05,-25.2),46),(61.6,(1.55,.80,-21.35),(-1.2,.80,-24.8),44),(63.4,(.72,.60,-22.05),(-1.33,.42,-24.5),41),(65.2,(.28,.47,-22.55),(-1.33,.29,-24.5),39),(66.5,(.20,.44,-22.65),(-1.33,.31,-24.5),39),(67.2,(.18,.45,-22.68),(-1.33,.44,-24.5),40),(67.63,(.18,.47,-22.70),(-1.33,.86,-24.5),42))
+def poke7(w,t,dt):
+    UP7.poke(w,t,dt);FLIES.poke(w,t,dt)
+    if hit(near(66.14),t,dt) or hit(LIFT7,t,dt):
+        for a in np.arange(26)/26*TAU:w.drop(SPOT7[0]+.133*math.cos(a),SPOT7[2]+.133*math.sin(a),.03,-.0014)
+@act(59.7,67.63,((-4.3,-27.5,6,1024,.55),poke7,1.))
 def moonless(T):
-    c=look(T,.4,CAM7);st=dict(year.state(T));p=LIFT7(T)['pos'];st['pos']=st['pos'].copy();st['pos'][LITTLE]=p;f,l=fireflies(T,(-2.6,.30,-25.6,2.0,2.1,-23.2),n=22,lit=FLY);f[[13,35,57],1]+=.55;l[13,1]+=.55;f2,_l=fireflies(T,(-26,.2,-20,18,3.2,2.),n=130,seed=9,size=.05);m2=f2.copy();m2[:,[1,4]]*=-1;m1=f.copy();m1[:,[1,4]]*=-1;lt=tuple(p+V(0,.25,0));bug=V(1.15-.5*float(ss(61.,63.5,T))+.2*math.sin(T*.7),1.42+.1*math.sin(T*1.1),-26.0)
-    k=float(ss(63.6,64.8,T));see=lambda dx:tuple(mix(bug+V(dx,0,0),np.array(lt),k))
-    acts=dict(smallest=[('look',.95,see(0.)),('smile',.8)]+folks.lifts(T,LIFT7,63.55,near(66.14),66.,near(67.14),high=.03),child=[('look',.95,see(.1)),('smile',.7)]+folks.stoops(T,64.2,66.6),father=[('look',.9,see(.1)),('smile',.5)],mother=[('look',.9,see(.3)),('smile',.8)],teen=[('look',.9,see(.7)),('smile',.6)])
-    q=together(dict(cam=c,focus=mix(4.3,2.6,float(ss(59.7,64.5,T))),K=26.,gstar=1.9,gsky=.60),rows(T,s=st),folks.five(T,acts,at=dict(smallest=HERE7),key=(.35,.62,-.70,.185,.108,.056),bl=11.),dict(parts=np.concatenate([f,f2]),partsU=np.concatenate([m1,m2]),lights=np.concatenate([l,np.array(LAMP7(T),float)])));return folks.water(q,T)
+    c=look(T,.35,CAM7);e=np.asarray(c[0]);rim=UP7.rim(T);oth=np.arange(365)!=LITTLE;q=UP7(T,e);f,m,l,w=FLIES(T,rim,e)
+    for k in('Ad','Ud'):
+        if k in q:q[k]=np.full(len(q[k]),paper.RING,np.int32)
+    if 'A' in q:q['A']=q['A'].copy();q['A'][:,LI['br']:LI['bb']+1]+=np.array([.050,.046,.012])*min(w,1.4);q['A'][:,LI['ar']:LI['ab']+1]+=V(.010,.007,.024)
+    r=FLIES.rings(T);mid=np.array([[SPOT7[0],max(rim[1],0)+.05,SPOT7[2],*(V(.9,.95,.26)*.030*min(w,1.5))]])
+    return together(dict(cam=c,focus=dist(e,(SPOT7[0],max(rim[1],0)+.2,SPOT7[2])) if T>61 else mix(6.2,dist(e,SPOT7),float(ss(59.7,61.,T))),K=24.,gstar=1.5,gsky=.62,rough=0.),rows(T,only=oth),q,dict(parts=np.concatenate([f,r]),partsU=m,lights=np.concatenate([l,mid])))
 # ================================================================ 8   67.63  inside the wheel
 def WAY8(t):L=year.lens(t);return L[0]+V(-2.4,-1.1,.2),L[1]+V(-2.4,-1.4,0),L[2]
-def star8(t,x0,y0,x1,y1,**k):
-    """a shooting star that crosses the picture of its second from x0,y0 to x1,y1"""
-    c=WAY8(near(t)+.5);e=c[0];return dict(t=near(t),a=tuple(seen(c,x0,y0,1.)-e),b=tuple(seen(c,x1,y1,1.)-e),**k)
-STARS8=[star8(69.11,1.02,.98,-.62,.52,long=2.0,light=1.25),star8(70.29,-.30,1.02,.92,.60,long=1.9),star8(72.43,1.04,.93,-.80,.58,long=2.1,light=1.3)]
+def guests8(T):
+    """the sky sends visitors to the wheel: three shooting stars, each on its sound with small ones between, and a great comet that we find when we lift our eyes"""
+    return [heavens.comet(T,67.0,82.5,a=(-88,18.),b=(-92,12.5),tail=152.,long=42.,light=1.15,soft=1.8,side=-1),heavens.shower(T,[near(69.11),near(70.29),near(72.43)],radiant=(-52,48),some=1.1,between=(68.2,77.5),big=1.25,seed=8,view=((-100,-46),(3,15)))]
 @act(67.63,79.43)
 def hub(T):
-    q=dict(cam=look(T,.5,WAY8,roll=.045*math.sin((T-67.63)*.4)),focus=14.,K=14.,**rows(T));q['shoot']=shooting(T,STARS8);return q
+    c=look(T,.5,WAY8,roll=.045*math.sin((T-67.63)*.4));q=dict(cam=c,focus=14.,K=14.,**rows(T))
+    if T<71.6:q['parts']=followers(T,lambda t:year._L2(max(t,67.63)) if t>=67.63 else year._L2(67.63)-(year._L2(67.8)-year._L2(67.63))/.17*(67.63-t),c[0])
+    return heavens.into(q,*guests8(T))
 # ================================================================ 9   79.43  the cranes go south
 crane_=folks.other('crane')
-AIM9=path((79.43,(2,1.6,4),(14.,45.6,-62),34),(83.5,(2,1.6,4),(24.5,48.4,-60.5),34))
+AIM9=path((79.43,(36,1.6,-14.),(52.,45.6,-80),36),(83.5,(36,1.6,-14.),(64.,48.4,-78.5),36))      # from beside the wheel: the cranes have the dark sky to themselves, the nights hang low on the left and light them from below
 WEDGE=[(0,0)]+[(-k,s) for k in range(1,5) for s in(-1,1)]
 _c9=AIM9(81.4);_w9=unit(_c9[1]-_c9[0]);_r9=unit(np.cross(_w9,V(0,1,0)));_u9=np.cross(_r9,_w9);SIZE9=1.75;_dir=unit(_r9*.93+_u9*.10+_w9*.34);_side=unit(-_u9*.86-_w9*.42)
 def bird(j,T):
     """the j-th of the wedge: in front of the Milky Way, to the right and away from us.  the ninth, lowest and nearest, leaves at 81.60: she sinks towards us and out of the picture"""
-    b,s=WEDGE[j];k=-b;u=max(T-81.60,0) if j==8 else 0.;p=V(2,1.6,4)+_w9*36+_u9*1.6+_dir*(4.6*(T-81.4)+5.2)-_dir*k*2.75+_side*s*k*1.95;return p+V(.22*math.sin(T*.9+j),.30*math.sin(T*.7+j*1.7),.2*math.sin(T*.8+j*2.1))+(-_u9*2.3-_w9*2.2-_r9*1.5)*u*u/(1+.25*u)
+    b,s=WEDGE[j];k=-b;u=max(T-81.60,0) if j==8 else 0.;p=V(36,1.6,-14.)+_w9*30+_u9*1.6+_dir*(4.6*(T-81.4)+5.2)-_dir*k*2.75+_side*s*k*1.95;return p+V(.22*math.sin(T*.9+j),.30*math.sin(T*.7+j*1.7),.2*math.sin(T*.8+j*2.1))+(-_u9*2.3-_w9*2.2-_r9*1.5)*u*u/(1+.25*u)
 @act(79.43,83.5)
 def cranes(T):
     c=look(T,.4,AIM9);B=[]
     for j in range(9):
-        last=j==8;k=max(-WEDGE[j][0],0);lag=.05*k;rate=.98
+        last=j==8;k=max(-WEDGE[j][0],0);lag=.09*k;rate=.98
         way=lambda t,j=j:bird(j,t)
         B+=crane_.crane(T,way,'fly',rate=rate,phase=1.38+TAU*rate*(T-near(80.5)-lag),size=SIZE9,detail=1,cam=c,k=j*1.3,glide=float(ss(81.45,82.0,T)) if last else 0.,key=(-.25,-.90,-.25,.34,.20,.095),bl=5.,amb=1.1)
     s=dict(year.state(T));s['fire']=s['fire']*.62;w=((s['pos']-s['pos'][LITTLE])*[1,0,1]);q=together(dict(cam=c,focus=37.,K=float(os.environ.get('K9','60')),**rows(T,s=s)),dict(bodies=B));return q
@@ -238,4 +245,3 @@ def closes(T):
     if T>88.:p[364]=last_night(T)+V(0,.10*float(bump(T,_g+.12,.12,.5)),0)
     s['fade']=s['fade'].copy();s['fade'][364]=float(ss(88.0,88.5,T));s['pos']=p;y=np.arctan2(e[2]-p[:,2],e[0]-p[:,0]);s['yaw']=y+.20*np.sin(np.arange(365)*2.3)*(np.arange(365)!=364)
     q=dict(cam=c,focus=float(mix(34.,dist(p[364],e),float(ss(87.5,90.8,T)))) if T>87.5 else 34.,K=16.,**rows(T,s=s));q['parts']=np.concatenate([big_ring(T,near(86.17),14,-40,(.30,.20,.10),v=8.,thick=.12),snow(T,c[0],c[1],n=900,near=9,much=float(ss(86.8,88.4,T)),lamps=lamps_of(q['A'][np.argsort(np.linalg.norm(q['A'][:,:3]-c[0],axis=1))[:60]]),flakes=((near(87.89),-.25,.15,.60),(near(89.4),.42,-.1,.7)))]);return q
-BEST=(9.12,18.60,29.60,34.95,45.25,49.30,67.14,71.90,82.20,91.55)

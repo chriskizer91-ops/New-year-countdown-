@@ -86,7 +86,7 @@ def ring(T,t0,x,z,c=(.62,.60,.86),k=1.,speed=1.5,width=.035,life=3.4,r0=.12,fade
     for j in range(crests):
         r=r0+speed*u-j*width*5.2*(1+.35*u)
         if r<=.02:continue
-        o.append([x,z,r,width*(1+grow*u)*(1-.22*j),*(c*k*(1.,.42,.2)[j]*min(1.,u/.06)*math.exp(-u/fade)*(1-u/life)),0.])
+        o.append([x,z,r,width*(1+grow*u)*(1-.22*j),*(c*k*(1.,.42,.2,.11,.06)[j]*min(1.,u/.06)*math.exp(-u/fade)*(1-u/life)),0.])
     return o
 def word_rings(T,where,k=.55,a=0.,b=1e9,word=False,extra=(),**kw):
     """one ring for every tone, from the one who sang it.  where={colour:(x,z)}"""
@@ -164,11 +164,12 @@ def lamps(T,rows,size=1.,fire=1.,seed=0,tint=(1,1,1),yaw=None,**k):
 def rosy(T,p,size=.5,fire=1.,yaw=1.35,tilt=None):
     """the little one of 12 August, with its black moon"""
     A=lantern_rows([p],yaw=yaw,size=size,fire=fire,flick=.6*math.sin(T*9+1)+.4*math.sin(T*14.3+2),seed=.81,tint=ROSE,tilt=tilt,up=(.010,.009,.026));return dict(A=A,Ad=np.array([223]),U=mirror(A),Ud=np.array([223]))
-def field(n,box,T,seed=1,rise=.10,size=1.,fire=1.,near=(),clear=None):
-    """many lanterns in a box ((x0,x1),(y0,y1),(z0,z1)), climbing slowly.   near: rows x y z [size [fire]] that are set by hand.   clear=(x0,x1,z): no lantern stands before z in this strip"""
+def field(n,box,T,seed=1,rise=.10,size=1.,fire=1.,near=(),clear=None,free=None):
+    """many lanterns in a box ((x0,x1),(y0,y1),(z0,z1)), climbing slowly.   near: rows x y z [size [fire]] that are set by hand.   clear=(x0,x1,z): no lantern stands before z in this strip.   free=(eye,az0,az1,el0,el1): none in this piece of the sky, seen from eye, degrees"""
     r=np.random.default_rng(seed);p=np.stack([r.uniform(*b,n) for b in box],1);k=np.arange(n)
     if clear is not None:m=~((p[:,0]>clear[0])&(p[:,0]<clear[1])&(p[:,2]>clear[2]));p=p[m];k=k[m]
-    p=p+np.stack([.25*np.sin(T*.4+k),rise*(T-max(a_ for a_,_ in CUT.values() if a_<=T+.01))+.1*np.sin(T*.6+k*2),0*k],1);rows=[(*a,size,fire) for a in p]+[(a[0]+.04*math.sin(T*.5+i),a[1]+.05*math.sin(T*.6+i*2),a[2],*(list(a[3:]) or [size])) for i,a in enumerate(near)];return lamps(T,rows,seed=seed*7)
+    if free is not None:d=p-np.asarray(free[0],float);a=np.degrees(np.arctan2(d[:,0],-d[:,2]));e=np.degrees(np.arctan2(d[:,1],np.hypot(d[:,0],d[:,2])));m=~((a>free[1])&(a<free[2])&(e>free[3])&(e<free[4]));p=p[m];k=k[m]
+    p=p+np.stack([.25*np.sin(T*.4+k),rise*(T-max(a_ for a_,_ in CUT.values() if a_<=T+.018))+.1*np.sin(T*.6+k*2),0*k],1);rows=[(*a,size,fire) for a in p]+[(a[0]+.04*math.sin(T*.5+i),a[1]+.05*math.sin(T*.6+i*2),a[2],*(list(a[3:]) or [size])) for i,a in enumerate(near)];return lamps(T,rows,seed=seed*7)
 # ------------------------------------------------ water that moves, driven by hand
 _WA={}
 def lake(T,name,a,poke,t0):
