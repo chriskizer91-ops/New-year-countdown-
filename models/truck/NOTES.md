@@ -1,16 +1,12 @@
 > `painter.patch` is already in the shared painter (`nightshow/engine`). It stays here only as a record; do not apply it again.
+>
+> **`painter2.patch` is new and not joined yet.** Once, in the repository's folder: `patch -p1 < models/truck/painter2.patch && sh nightshow/engine/build.sh`. It changes `paint.ispc`, `rig.inc` and one line of `stage2.py`, made against the engine of 27 December, 23:34. The finished film stays the same: 14 full-size stills between second 8 and 157, byte for byte equal with and without it. Without the patch the truck still draws, but with the old drops, blank mirrors, no reflection in the windscreen and a darker body.
 
 # The truck
 
 The crawler out of *Hollow Creek* (Christopher's own game), sculpted again for the night on the mirror: doors that open, a lit cabin with quilted seats, a dash that glows, rain on the lacquer, mud low down, tyres two centimetres deep in the water.
 
 ## Put it in a moment
-
-It needs one new part in the painter. Once, in the repository's folder:
-
-    patch -p1 < models/truck/painter.patch && sh nightshow/engine/build.sh
-
-(or keep a patched copy of the engine elsewhere and set `NIGHTSHOW_ENGINE`). The patch adds one file (`rig.inc`), one block at the end of `paint.ispc`, one line at the end of `comp.cpp` and six short lines in `stage2.py`; if another model's patch went in first and the ends no longer match, put the same blocks at the end by hand. Films that do not use it stay the same dot for dot (checked on seconds 13, 18, 28 and 38 of `looks.py`). Without the patch `model.py` quietly gives the old light truck.
 
     import sys; sys.path.insert(0,'models/truck'); from model import *
     truck=tr(road,yaw,T,spin=x/.47,lamps=1.,beam=.075, cabin=.4,wet=1.)                          # driving: the kit's own `tr`, and more
@@ -20,12 +16,24 @@ It needs one new part in the painter. Once, in the repository's folder:
 |---|---|
 | `doors` | front left, front right, rear left, rear right, tailgate. 0 shut … 1 open (62, 62, 65, 65, 86 degrees). Always through `ease(T,start,seconds)`; 1.5 s is a good door |
 | `cabin` | the light inside, 0…1. It falls through the glass and out of open doors on the water; `spill` (6) says how strongly |
-| `wet` | 0 dry … 1 straight out of the spray: drops, runs, dark wet rubber |
+| `wet` | 0 dry … 1 straight out of the spray: few round drops with a small night in them, a few slow runs, dark wet rubber |
 | `mud` | (how much, how high in metres), (.75, .95) |
 | `load` | (cases, rolled blankets, orange boards) on the roof; 0 takes one down |
-| `deep` | how far the tyres stand in the water, .02 |
+| `deep` | how far the tyres stand in the water, .024 |
+| `contact` | dark line and small ring where the tyres meet the water, 0…1 (1) |
+| `white` | how white the paint is at night (.32); `skylight` (1) the soft violet light from the sky on everything, `edge` (1) the thin warm edge |
+| `light` | how strongly lanterns light the truck (2.3) |
+| `drops` | 0 takes the drops off a wet truck (1) |
+| `panes`, `mirrors` | how strongly the windows reflect (2.4); mirrors 1 with a picture, 0 blank |
+| `charm` | the fire of the paper lantern under the mirror; left out, it follows the cabin's light, 0 takes the lantern away. `charm_size` (.074), `charm_moon` (213, which moon). It sways a little by itself; `swing=(a,b)` in radians takes over, for a truck that shakes |
 | `detail` | `'auto'`: the light version when the truck is shorter than about 270 dots in the picture, else the full one. `'full'`, `'light'` force it. In one shot that crosses the border, force one |
 | `lamps brake steer pitch roll heave beam lampsU` | as before |
+
+All of these go into `tr(...)` or `parked(...)`. **Changing them afterwards in the finished truck does nothing**: the painter reads them when the truck is made.
+
+The mirrors and the windscreen are small pictures of their own: a second eye behind the glass sees sky, water and lanterns, and in the mirrors the truck itself. A lantern shows in the windscreen only if it hangs where the glass can see it: in front of the truck, high, a little to the side. `look.py front` has three such lanterns.
+
+`contact.py` is the shared way of setting something into the water: `contact(X,D,c,groups,...)`, or `hook(groups)` as `afterU` of a moment. A group is ([(x,z,yaw,half length,half width,roundness),...], strength). The crane uses the same file.
 
 ## Places for people
 
@@ -58,15 +66,17 @@ The driver's eyes are at (-.37, 1.78, -.38), the steering wheel's middle at (.28
 
 `sculpt.py` makes everything: `cut` takes the truck out of the game's kit (`kit.js`, needs node and the Hollow-Creek- folder beside this one), cuts the doors loose and gives them thickness, frames, seals, hinges and inner faces; `bake` reckons the light (`bake.cpp`, Embree; about 20 minutes); `pack` makes it small (`simp.mjs`, meshoptimizer). What it needs is named at its top. `truck.npz` is the result, `model.py` opens it, `look.py` draws the pictures (`still front …`, `motion`, `time`).
 
-Fine sculpture 1,590,000 (more than 3 million after the light has cut it finer) triangles; drawn: full 533,000, light 194,000. Drawing time in 1080p: 0.85 s more a picture at its size in the film (the old truck, measured the same way, about 2.4 s), 1.5 s when it fills the picture, 3.3 s for a wheel from two metres, 4.9 s from the driver's seat, 0.2 s when it is far away.
+Fine sculpture 1,590,000 (more than 3 million after the light has cut it finer) triangles; drawn: full 533,000, light 194,000. Drawing time in 1080p, measured in one go on a busy machine, new truck (old truck): 1.24 s more a picture at its size in the film (0.80), 1.6 s when it fills the picture (1.6), 3.1 s from two metres (3.1), 3.9 s for the drops from one metre (3.9), 3.4 s from the driver's seat.
 
 ## Weak spots
 
-- The black parts (bumpers, arches, headlamp frame) are black plastic at night: without a lantern within three metres they are nearly a silhouette. Hang one there.
-- Drops stand still. In a shot of several seconds close up on the paint one would miss them running.
+- Tyres and wheels are still the darkest part. They have a ring and an edge now, but the rims are hard to read without a lantern low beside them.
+- Most drops stand still, only the few runs move. Drops do not fall off and do not grow.
 - Mud is drawn, not modelled: from closer than a metre it is flat.
-- The mirrors show the sky, not the truck or people. The water shows everything.
+- The mirrors show sky, water, lanterns and the truck, but no people, birds or whale. The outside mirrors are a little too clean for glass that has been through spray.
+- In the side windows and the rear window a near lantern reflects as a soft round glow, not as a lantern.
+- At film size it takes about half as long again as the old one (see above). Switching off `mirrors`, `panes` or `contact` saves nothing you could measure.
 - The cabin's light does not know people: they get it through `warm(...)`, but throw no shadow on the water.
-- The windows are fixed panes; seat belts, wipers and the little lantern under the mirror do not swing.
+- The windows are fixed panes; seat belts and wipers do not move. The lantern under the mirror sways gently but does not know when the truck brakes: give it `swing`.
 - The tyres' blocks are plain blocks: from two metres one sees it.
 - Opening a door through somebody who stands in its way is not prevented: let the door arrive first.

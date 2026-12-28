@@ -88,7 +88,7 @@ class Stage2(Stage):
                 if BD is not None:z_=-((BD[:,:3]-eye)@fw);o=np.argsort(z_,kind='stable');it+=[(float(z_[k[0]]),np.ascontiguousarray(BD[k])) for k in (o if CL else [o]) for k in [np.atleast_1d(k)] if len(k)]
                 for _,b in sorted(it,key=lambda a:a[0]):
                     if isinstance(b,dict):
-                        if not un or b.get('mirror',1.)>0:C.clearv(P(X),P(Z),w,h,br(cc),P(b['V']),len(b['V']),P(b['tree'][1]),P(b['tree'][0]),un,br(EV),br(ln),b.get('fade',1.),b.get('ior',1.333),b.get('most',8),b.get('see',1))
+                        if not un or b.get('mirror',1.)>0:C.clearv(P(X),P(Z),w,h,br(cc),P(b['V']),len(b['V']),P(b['tree'][1]),P(b['tree'][0]),un,br(EV),br(ln),b.get('fade',1.)*(b.get('mirror',1.) if un else 1.),b.get('ior',1.333),b.get('most',8),b.get('see',1))
                     else:C.beads(P(X),P(Z),w,h,br(cc),P(b),len(b),un,br(EV),br(ln),t,q.get('ior',1.333),q.get('bss',2))
             Q=PM if un else PT
             if len(Q):C.drops(P(X),w,h,br(cc),P(Q),len(Q),br(ln),-1 if un else 1)

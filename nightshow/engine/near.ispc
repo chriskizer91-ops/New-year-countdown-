@@ -38,9 +38,9 @@ static inline f3 look(const uniform Env &e,f3 p,f3 d,float ang,bool wet){f3 fl={
 static inline float fresnel(float c,float eta){float s2=eta*eta*(1-c*c);if(s2>=1)return 1.f;float ct=sqrt(1-s2);float a=(eta*c-ct)/(eta*c+ct);float b=(c-eta*ct)/(c+eta*ct);return .5f*(a*a+b*b);}
 static inline f3 bend(f3 d,f3 N,float c,float eta){float s2=eta*eta*(1-c*c);float ct=sqrt(max(1-s2,0.f));return norm(d*eta+N*(eta*c-ct));}
 static inline float turned(f3 a,uniform int k,float ok){f3 b={shuffle(a.x,programIndex^k),shuffle(a.y,programIndex^k),shuffle(a.z,programIndex^k)};float o=shuffle(ok,programIndex^k);f3 q=a-b;return (ok>.5f&&o>.5f)?len(q):.0f;}
-// the picture itself, where a look goes nearly straight through: then truck, people and lanterns behind stand in the water in full sharpness
-static inline f3 straight(const uniform Cam &c,const uniform float*uniform T,uniform int W,uniform int H,uniform float U,f3 p,f3 d,f3 d0,float &k){k=0;f3 o={0,0,0};if(T==NULL)return o;float far=d.y<0?min(p.y/max(-d.y,1e-4f),40.f):40.f;if(U<0&&d.y<0)return o;f3 q=p+d*far;f3 e={q.x-c.px,q.y*U-c.py,q.z-c.pz};float z=e.x*c.fx+e.y*c.fy+e.z*c.fz;float sx=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/max(z,.01f);float sy=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/max(z,.01f);
-  float m=min(min(sx,W-sx),min(sy,H-sy));k=ss(2.f,40.f,m)*ss(.30f,.12f,len(d-d0));if(z<.05f)k=0;if(k>0)o=samp3(T,W,H,sx,sy);return o;}
+// the picture itself, where a look goes nearly straight through (way: how far behind it stands): then truck, people and lanterns behind stand in the water in full sharpness
+static inline f3 straight(const uniform Cam &c,const uniform float*uniform T,uniform int W,uniform int H,uniform float U,f3 p,f3 d,f3 d0,float &k,uniform float way){k=0;f3 o={0,0,0};if(T==NULL)return o;float far=d.y<0?min(p.y/max(-d.y,1e-4f),way):way;if(U<0&&d.y<0&&way>=40.f)return o;f3 q=p+d*far;f3 e={q.x-c.px,q.y*U-c.py,q.z-c.pz};float z=e.x*c.fx+e.y*c.fy+e.z*c.fz;float sx=c.cx+c.f*(e.x*c.rx+e.y*c.ry+e.z*c.rz)/max(z,.01f);float sy=c.cy-c.f*(e.x*c.ux+e.y*c.uy+e.z*c.uz)/max(z,.01f);
+  float m=min(min(sx,W-sx),min(sy,H-sy));k=ss(2.f,40.f,m)*(way<40.f?1.f:ss(.30f,.12f,len(d-d0)));if(z<.05f)k=0;if(k>0)o=samp3(T,W,H,sx,sy);return o;}
 // ---------- free drops.  every one a true lens: light bends going in and going out.  sprite of w x h dots, k*k blocks of four looks each
 export void bead(uniform float out[],uniform int w,uniform int h,uniform float X0,uniform float Y0,uniform float step,uniform int kk,const uniform Cam &c,uniform float U,const uniform Env &e,const uniform float R[],uniform float tm,uniform float ior){ // R: x y z  axis(3) radius stretch wobble phase
   uniform f3 A={R[3],R[4],R[5]};uniform float s=R[7];uniform float ia=1.f/(R[6]*s*s);uniform float ib=sqrt(s)/R[6];uniform f3 O={c.px-R[0],c.py*U-R[1],c.pz-R[2]};uniform float wn=1.f/(4*kk*kk);uniform float wob=R[8];
@@ -112,10 +112,10 @@ static inline f3 vat(const uniform Mesh &m,int i,uniform int k){f3 o;
   o.y=m.v[i+k+1];
   #pragma ignore warning(perf)
   o.z=m.v[i+k+2];return o;}
-export void clearmesh(uniform float out[],uniform float zo[],uniform int w,uniform int h,uniform float X0,uniform float Y0,const uniform Cam &c,uniform float U,const uniform Env &e,const uniform Mesh &m,const uniform float*uniform T,uniform int W,uniform int H,uniform float ior,uniform int most){
+export void clearmesh(uniform float out[],uniform float zo[],uniform int w,uniform int h,uniform float X0,uniform float Y0,const uniform Cam &c,uniform float U,const uniform Env &e,const uniform Mesh &m,const uniform float*uniform T,uniform int W,uniform int H,uniform float ior,uniform int most,uniform float way){
   for(uniform int i=0;i<w*h*4;i++)out[i]=0;for(uniform int i=0;i<w*h;i++)zo[i]=0;uniform f3 O={c.px,c.py*U,c.pz};
   for(uniform int y=0;y<h;y++)foreach(i=0...w*4){int x=i>>2;float jx=((i&1)+.5f)*.5f;float jy=(((i>>1)&1)+.5f)*.5f;f3 d=ray(c,X0+x+jx,Y0+y+jy);d.y*=U;f3 d0=d;f3 o=O;
-    float ok=0;float t1=0;float al=0;f3 Dr={0,1,0};f3 De={0,1,0};f3 Pr={0,0,0};f3 thr={1,1,1};float F0=0;bool wet=false;float bent=0;float okr=0;f3 ex={0,0,0};
+    float ok=0;float t1=0;float al=0;f3 Dr={0,1,0};f3 De={0,1,0};f3 Pr={0,0,0};f3 thr={1,1,1};float F0=0;bool wet=false;float bent=0;float okr=0;f3 ex={0,0,0};f3 hue={1,1,1};
     for(uniform int b=0;b<most;b++){float t=1e9f;int id=-1;float u=0;float v=0;if(!find(m,o,d,b==0?1e-4f:2e-5f,t,id,u,v))break;
       #pragma ignore warning(perf)
       int i0=m.t[id*3]*14;
@@ -125,13 +125,14 @@ export void clearmesh(uniform float out[],uniform float zo[],uniform int w,unifo
       int i2=m.t[id*3+2]*14;
       f3 A=vat(m,i0,0);f3 e1=vat(m,i1,0)-A;f3 e2=vat(m,i2,0)-A;f3 g={e1.y*e2.z-e1.z*e2.y,e1.z*e2.x-e1.x*e2.z,e1.x*e2.y-e1.y*e2.x};g=norm(g);bool ent=dot(d,g)<0;f3 N=norm(vat(m,i0,3)*(1-u-v)+vat(m,i1,3)*u+vat(m,i2,3)*v);if(dot(N,g)<0)N=N*-1.f;if(!ent){N=N*-1.f;g=g*-1.f;}
       float cs=-dot(N,d);if(cs<.02f){N=norm(N+g*(.03f-cs));cs=max(-dot(N,d),.01f);}
-      o=o+d*t;if(b==0){t1=t;ok=1;f3 q=vat(m,i0,9)*(1-u-v)+vat(m,i1,9)*u+vat(m,i2,9)*v;al=q.y;}                        // ao carries how much of it is there
-      float eta=ent?1/ior:ior;float F=fresnel(cs,eta);if(ent){float w=ss(.034f,.004f,o.y)*ss(-.10f,.60f,N.y);F=mix(F,e.r0+(1-e.r0)*pow(max(1-cs,.0001f),3.2f),w);}
+      o=o+d*t;if(way<40.f&&!ent){wet=false;break;}                                      // a thin skin of water: it lies on the paper, the light goes straight on into it
+      if(b==0){t1=t;ok=1;f3 q=vat(m,i0,9)*(1-u-v)+vat(m,i1,9)*u+vat(m,i2,9)*v;al=q.y;if(way<40.f)hue=vat(m,i0,6)*(1-u-v)+vat(m,i1,6)*u+vat(m,i2,6)*v;}                        // ao carries how much of it is there, rgb how much more light wet paper lets through
+      float eta=ent?1/ior:ior;float F=fresnel(cs,eta);if(ent&&way>=40.f){float w=ss(.034f,.004f,o.y)*ss(-.10f,.60f,N.y);F=mix(F,e.r0+(1-e.r0)*pow(max(1-cs,.0001f),3.2f),w);}
       if(F>=1){d=norm(d+N*(2*cs));continue;}
       f3 r=norm(d+N*(2*cs));if(ent){if(b==0){Dr=r;Pr=o;F0=F;okr=1;}else if(b<4){ex=ex+look(e,o,r,.02f,false)*(thr.x*F);}}else if(b<3){ex=ex+look(e,o,r,.06f,false)*(thr.x*F*.6f);}
       thr=thr*(1-F);d=bend(d,N,cs,eta);wet=ent;}
     De=d;float a1=max(turned(De,1,ok),turned(De,2,ok));float a2=max(turned(Dr,1,okr),turned(Dr,2,okr));
-    if(ok>.5f){float k=0;f3 s=straight(c,T,W,H,U,o,De,d0,k);f3 C=look(e,o,De,a1,wet&&o.y<.03f);if(!wet)C=mix3(C,s,k);C=C*thr.x+ex;if(okr>.5f)C=C+look(e,Pr,Dr,a2,false)*F0;al=sat(al);float z=1.f/max(t1*(d0.x*c.fx+d0.y*U*c.fy+d0.z*c.fz),1e-4f);
+    if(ok>.5f){float k=0;f3 s=straight(c,T,W,H,U,o,De,d0,k,way);f3 C=look(e,o,De,a1,wet&&o.y<.03f);if(!wet)C=mix3(C,s,k);if(way<40.f){C.x*=hue.x;C.y*=hue.y;C.z*=hue.z;}C=C*thr.x+ex;if(okr>.5f)C=C+look(e,Pr,Dr,a2,false)*F0;al=sat(al);float z=1.f/max(t1*(d0.x*c.fx+d0.y*U*c.fy+d0.z*c.fz),1e-4f);
       foreach_active(l){uniform int p=y*w+extract(x,l);uniform float g=extract(al,l)*.25f;out[p*4]+=extract(C.x,l)*g;out[p*4+1]+=extract(C.y,l)*g;out[p*4+2]+=extract(C.z,l)*g;out[p*4+3]+=g;zo[p]=max(zo[p],extract(z,l));}}}}
 // ---------- the water near the eye: it has a height, the light bends into it, and the salt under it stands up
 static inline float gr1(const uniform float*uniform G,uniform int n,uniform int st,float u,float v){float x=clamp(u*n-.5f,0.f,n-1.01f);float y=clamp(v*n-.5f,0.f,n-1.01f);int xi=(int)x;int yi=(int)y;float a=x-xi;float b=y-yi;int i=(yi*n+xi)*st;int j=i+st;int k=i+n*st;int l=k+st;

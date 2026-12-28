@@ -1,0 +1,142 @@
+--- a/nightshow/engine/paint.ispc
++++ b/nightshow/engine/paint.ispc
+@@ -471,9 +471,19 @@
+ static inline f3 beads(float x,float y,uniform float f,float r0,float dens,float px,float long_,uniform int seed){f3 o={0,0,0};float a=x*f;float b=y*f;int ia=(int)floor(a);int ib=(int)floor(b);float vis=1-ss(.35f,1.1f,px*f/r0);if(vis<=0||dens<=0)return o;
+   for(uniform int j=-1;j<=1;j++)for(uniform int i=-1;i<=1;i++){int u=ia+i;int v=ib+j;float k=h1(u+seed,v);if(k>dens)continue;float cx=u+.15f+.7f*h1(u,v+seed+917);float cy=v+.15f+.7f*h1(u+seed+313,v);float r=r0*(.35f+.65f*h1(u+77,v+seed));float dx=a-cx;float dy=b-cy;dy*=dy>0?1.f/long_:1.f;dx*=1+.25f*(h1(u+5,v+seed)-.5f)*sin(dy/r*3);float d2=(dx*dx+dy*dy)/(r*r);if(d2<1){float d=sqrt(d2);float s=d*(1.15f-.25f*d2)/max(d,1e-3f)/r;o.x=dx*s;o.y=dy*s;o.z=ss(1.f,.80f,d2)*vis;}}
+   o.x*=vis;o.y*=vis;return o;}
+-export void rigskin(uniform float out[],const uniform float G[],uniform int n,const uniform int mat[],const uniform float props[],const uniform Cam &c,const uniform Sky &S,const uniform Sky &S2,const uniform Sky &S3,const uniform float L[],uniform int m,const uniform float sh[],uniform float under,uniform float mirror,const uniform float q_[],const uniform float F[]){
+-  uniform float wet0=q_[4];uniform float mud0=q_[5];uniform float mudh=q_[6];
+-  foreach(i=0...n){int id=mat[i];if(id<0)continue;float g[25];for(uniform int j=0;j<25;j++){
++// a drop standing on a skin.  gives the place inside it (-1..1 across and up), how much of the dot is drop, its radius in metres.   drops smaller than a few dots are not drawn at all: they would only flicker
++static inline f4 pearl(float x,float y,uniform float f,uniform float r0,float dens,float px,float sag,uniform int seed){f4 o={0,0,0,0};float a=x*f;float b=y*f;int ia=(int)floor(a);int ib=(int)floor(b);if(dens<=0||px*f>r0*.9f)return o;
++  for(uniform int j=-1;j<=1;j++)for(uniform int i=-1;i<=1;i++){int u=ia+i;int v=ib+j;float k=h1(u+seed,v);if(k>dens)continue;float cx=u+.2f+.6f*h1(u,v+seed+917);float cy=v+.2f+.6f*h1(u+seed+313,v);float g=h1(u+77,v+seed);float r=r0*(.42f+.58f*g*g);float aa=clamp(px*f/r,.02f,1.f);float vis=ss(.42f,.16f,px*f/r);if(vis<=0)continue;float dx=(a-cx)/r;float dy=(b-cy)/r;dy*=dy>0?1.f/sag:1.02f;dx*=1+.10f*(h1(u+5,v+seed)-.5f)*dy;float d2=dx*dx+dy*dy;if(d2>2.2f)continue;float d=sqrt(d2);float c=ss(1+aa*.8f,1-aa*.8f,d)*vis;if(c>o.z){o.x=dx;o.y=dy;o.z=c;o.w=r/f;}}
++  return o;}
++// drops that run down, stop, and run on: one in every lane.  x across, y up (metres), tm seconds
++static inline f4 runner(float x,float y,float w,float px,uniform float tm,uniform int seed,varying float &trail){f4 o={0,0,0,0};trail=0;uniform float f=7.f;float a=x*f;int k=(int)floor(a);float h=h1(k,seed);if(h>.62f*w)return o;float T=24.f+16.f*h1(k,seed+3);float s=tm/T+h1(k,seed+7);float n=floor(s);s-=n;int m=k*31+(int)n;float top=1.15f+.75f*h1(m,seed+11);float go=s+.72f/(6.2831853f*4)*sin(6.2831853f*4*s);float yc=top-.55f*go;
++  float xc=(k+.25f+.5f*h1(m,seed+5))/f;float wob=.0040f*sin(y*31.f+m)+.0018f*sin(y*83.f+2.f*m);float r=.0034f*ss(0.f,.10f,s)*ss(1.f,.90f,s)+1e-5f;float aa=clamp(px/r,.02f,1.f);float vis=ss(.42f,.16f,px/r);if(vis<=0)return o;float dx=(x-xc-wob)/r;float dy=(y-yc)/r;float e=dy>0?dy/1.35f:dy;float d=sqrt(dx*dx+e*e);if(d<1.8f){o.x=dx;o.y=e;o.z=ss(1+aa*.8f,1-aa*.8f,d)*vis;o.w=r;}
++  if(dy>0&&dy<34.f)trail=ss(.62f+aa,.30f,abs(dx))*ss(34.f,3.f,dy)*vis*ss(0.f,.08f,s)*ss(1.f,.88f,s);return o;}
++// a paper lantern as a smooth skin or a drop shows it: taller than wide, brighter at its foot.   d: where the look goes on, e: towards the lantern, hw hh: half its width and height as seen from here (radians), s: how soft
++static inline float seen(f3 d,f3 e,float hw,float hh,float s,float edge){float c=dot(d,e);if(c<.35f)return 0.f;f3 q=d-e*c;float sl=max(sqrt(e.x*e.x+e.z*e.z),.06f);float h=(q.z*e.x-q.x*e.z)/sl;float v=q.y/sl;float a=hw+s;float b=hh+s;float r=h*h/(a*a)+v*v/(b*b);if(r>1.7f)return 0.f;float t=v/b+.60f;return ss(1+.65f*edge,1-.65f*edge,r)*(hw*hh)/(a*b)*(.72f-.30f*clamp(v/b,-1.f,1.f)+2.1f*ex(-(h*h/(a*a*.13f)+t*t/.10f)));}
++export void rigskin(uniform float out[],const uniform float G[],uniform int n,const uniform int mat[],const uniform float props[],const uniform Cam &c,const uniform Sky &S,const uniform Sky &S2,const uniform Sky &S3,const uniform float L[],uniform int m,const uniform float sh[],uniform float under,uniform float mirror,const uniform float q_[],const uniform float F[],const uniform float m_[]){
++  uniform float wet0=q_[4];uniform float tm=q_[8];uniform float skyk=m_[5];uniform float edgek=m_[6];uniform float dropk=m_[7];uniform float lsize=m_[8];uniform float paneK=m_[9];uniform float mud0=q_[5];uniform float mudh=q_[6];
++  foreach(i=0...n){int id=mat[i];if(id<0)continue;bool wind=id==126;if(wind)id=3;float g[25];for(uniform int j=0;j<25;j++){
+       #pragma ignore warning(perf)
+       g[j]=G[i*25+j];}
+     float pr[8];for(uniform int j=0;j<8;j++){
+@@ -502,12 +512,13 @@
+       if(wheel>.5f){float rr=sqrt(Q.x*Q.x+Q.y*Q.y);s=ss(.30f,.85f,nn+.5f*ss(.30f,.44f,rr)*(1.1f-ao))*mix(.55f,1.f,ss(.24f,.34f,rr));}
+       s=sat(s*mud0)*(.35f+.65f*ss(.0f,.22f,ao));if(id==2||id==3)s*=.0f;if(pr[4]>0)s*=.15f;}
+     // ---- water: runs down the sides, stands in drops, a dark wet line where it stands in the mirror
+-    float w=wet0*ex_;float wl=ss(.13f,.03f,P.y+.03f*vn(u*31,v*3))*(q_[7]>0?1.f:0.f);f3 dr={0,0,0};
+-    if(w>.01f&&px<.004f){float up=pl==1?1.f:0.f;float lo=pl==1?1.f:1.45f;float patch=.45f+.75f*vn(u*5.3f+9,v*4.1f);dr=beads(u,v,46.f,.27f,.34f*w*patch,px,lo,11);f3 d2=beads(u,v,105.f,.30f,.50f*w*patch,px,1.f+.2f*(lo-1),37);if(dr.z<.02f)dr=d2;if(dr.z<.02f){f3 d3=beads(u,v,240.f,.32f,.38f*w*patch,px,1.f,5);dr=d3;}
+-      if(pl!=1){uniform float f=21.f;float wob=.010f*sin(v*37.f)+.006f*sin(v*91.f+2);float a=(u+wob)*f;int k=(int)floor(a);float h=h1(k,33+pl);float top=h1(k,71)*1.5f+.55f;float bot=top-.10f-.75f*h1(k,19);if(h<.30f*w&&v<top&&v>bot){float ce=k+.3f+.4f*h1(k,5);float wd=.075f*(.55f+.45f*ss(bot+.10f,bot,v));float d=(a-ce)/wd;float vis=1-ss(.35f,1.1f,px*f/wd);if(abs(d)<1&&vis>0){dr.x=d*.62f*vis;dr.y=0;dr.z=ss(1.f,.6f,abs(d))*vis;s*=1-.8f*dr.z;}}}}
++    float w=wet0*ex_;float wl=ss(.105f,.012f,P.y+.022f*vn(u*31,v*3))*(q_[7]>0?1.f:0.f);
++    f4 pe_={0,0,0,0};float trl=0;bool pane=id==2||id==3||id==70||id==108||id==97;
++    float grow=dropk*w*(rough<.42f||clr>.5f?1.f:id==95||id==13||id==72?.30f:0.f)*(wheel>.5f||id==90||id==71||id==8||id==9||id==96?0.f:1.f)*(id==97||id==108||id==70?.35f:1.f);
++    if(grow>.01f&&px<.0022f){float pg=px/max(nv,.22f);float sag=pl==1?1.f:1.16f;float patch=.40f+.85f*vn(u*4.1f+9,v*3.3f);pe_=pearl(u,v,13.f,.120f,.46f*grow*patch,pg,sag,11);f4 p2=pearl(u,v,27.f,.150f,.26f*grow*patch,pg,sag,37);if(p2.z>pe_.z)pe_=p2;if(pl!=1&&(id==1||id==2||id==3)){f4 p3=runner(u,v,grow,pg,tm,33,trl);if(p3.z>pe_.z)pe_=p3;}}
+     s*=1-.75f*wl;f3 mc={.58f,.51f,.45f};mc=mc*((.80f+.35f*vn(u*53,v*53))*(1-.22f*max(w,wl)));al=mix3(al,mc,s);rough=mix(rough,.78f,s);metal*=1-s;clr*=1-s;spec=mix(spec,.8f,s);
+     float por=(rough>.42f&&metal<.4f)?1.f:0.f;float wt=max(w*.85f,wl)*(1-.55f*s);al=al*(1-.42f*wt*por);clr=max(clr,.75f*wt*(id==1?1.f:.8f));cr=mix(cr,max(cr,.075f),wt*(id==1||id==2||id==3?0.f:1.f));
+-    f3 Nc=N;f3 Nd=N;if(dr.z>0){f3 sl=(Tu*dr.x+Tv*dr.y);Nc=norm(N+sl*.95f);Nd=norm(N-sl*.55f);clr=mix(clr,1.f,dr.z);cr=mix(cr,.05f,dr.z);}
++    f3 Nc=N;f3 Nd=N;if(trl>0){Nc=norm(N+Tu*(trl*.10f));}
+     // hide, dash and carpet have a grain; lenses have ribs
+     if(dryroom&&px<.004f&&id!=110&&id!=111){float see=ss(.004f,.0008f,px);float f_=id==84?420.f:id==74?700.f:900.f;float h0=vn(u*f_,v*f_)+.5f*vn(u*f_*2.3f,v*f_*2.3f);float hu=vn(u*f_+.35f,v*f_)+.5f*vn(u*f_*2.3f+.8f,v*f_*2.3f);float hv=vn(u*f_,v*f_+.35f)+.5f*vn(u*f_*2.3f,v*f_*2.3f+.8f);float dp=(id==84?.34f:id==74?.8f:.26f)*see;N=norm(N-(Tu*(hu-h0)+Tv*(hv-h0))*dp);Nc=N;Nd=N;al=al*(1+(id==74?.55f:.16f)*see*(h0-.75f));}
+     if(id==84)al=al*(.90f+.22f*vn(u*7.f,v*7.f+3));
+@@ -515,18 +526,32 @@
+     if((id==83||id==82||id==7||id==10)&&px<.02f){float see=ss(.012f,.003f,px);float rb=.5f+.5f*cos(v*6.2831853f*42.f);float rc_=.5f+.5f*cos(u*6.2831853f*42.f);float ribs=(.35f+.65f*rb*rc_)*1.5f;float bulb=.55f+.75f*exp(-pow(frac_(v*5.2f+.1f)-.5f,2)*14.f);float k=mix(1.f,ribs*bulb,see);pr[4]*=k;pr[5]*=k;pr[6]*=k;}
+     if(id==1&&px<.0025f){float o_=ss(.0025f,.0008f,px);f3 pe={vn(u*310,v*310)-.5f,vn(u*310+40,v*310+9)-.5f,0};Nc=norm(Nc+(Tu*pe.x+Tv*pe.y)*(.010f*o_));}                                         // lacquer is never quite flat
+     f3 r=V+N*(2*nv);float low=r.y<0?1.f:0.f;f3 R=r;R.y=abs(R.y);float nvc=max(-dot(Nc,V),.02f);f3 rc=V+Nc*(2*nvc);float lowc=rc.y<0?1.f:0.f;f3 Rc=rc;Rc.y=abs(Rc.y);
+-    f3 dif={0,0,0};f3 sp={0,0,0};f3 cc={0,0,0};float k1=1.f/(rough*rough*rough*rough*.5f+.0025f+g[24]*.5f+q_[24]);float k2=1.f/(cr*cr*cr*cr*.5f+.0006f+g[24]*.5f+q_[24]);
++    // inside a drop: where one looks through it (the night stands upside down there) and where its own dome throws the look
++    f3 dI={0,1,0};f3 dR={0,1,0};float dF=0;float dlow=0;float drl=0;bool drop=pe_.z>.004f;if(drop){f3 q=Tu*pe_.x+Tv*pe_.y;float d2=min(pe_.x*pe_.x+pe_.y*pe_.y,1.f);f3 nD=norm(N*sqrt(max(1-.86f*d2,.03f))+q*.93f);dI=pane?norm(V-q*1.15f):norm(N*.66f-V*.12f-q*1.32f);dlow=dI.y<0?1.f:0.f;dI.y=abs(dI.y);float c_=sat(-dot(nD,V));dF=.03f+.97f*pow(1-c_,5.f);dR=V+nD*(2*max(-dot(nD,V),0.f));drl=dR.y<0?1.f:0.f;dR.y=abs(dR.y);dR=norm(dR);}
++    f3 lens={0,0,0};f3 glim={0,0,0};
++    bool shine=clr>.02f&&cr<.09f;f3 rim={0,0,0};float soft_=cr*.55f+sqrt(g[24]*.5f+q_[24]*.5f)*.6f+px*.0f;
++    f3 dif={0,0,0};f3 sp={0,0,0};f3 cc={0,0,0};f3 pic={0,0,0};float k1=1.f/(rough*rough*rough*rough*.5f+.0025f+g[24]*.5f+q_[24]);float k2=1.f/(cr*cr*cr*cr*.5f+.0006f+g[24]*.5f+q_[24]);
+     for(uniform int q=0;q<m;q++){uniform const float*uniform l=L+q*6;f3 e={l[0]-P.x,l[1]+.35f-P.y,l[2]-P.z};float d2=dot(e,e)+.12f;float id2=1.f/d2;e=e*sqrt(id2);float nl=dot(Nd,e);float w_=(max(nl,0.f)*.85f+.15f*max(nl*.5f+.5f,0.f))*id2;dif.x+=w_*l[3];dif.y+=w_*l[4];dif.z+=w_*l[5];
++      float wr=id2*sat(nl*.8f+.30f)*(.22f+.78f*sat(dot(V,e)*.9f+.25f));rim.x+=wr*l[3];rim.y+=wr*l[4];rim.z+=wr*l[5];
+       f3 e2={l[0]-P.x,(low>.5f?l[1]+.35f+P.y:l[1]+.35f-P.y),l[2]-P.z};float d3=dot(e2,e2)+.12f;float i3=1.f/d3;e2=e2*sqrt(i3);float cd=1-dot(R,e2);float ang=.10f*i3;float a1=1.f/(1.f/k1+ang);float x1=ex(-min(cd*a1,60.f))*a1*i3;sp.x+=x1*l[3];sp.y+=x1*l[4];sp.z+=x1*l[5];
+-      f3 e4={l[0]-P.x,(lowc>.5f?l[1]+.35f+P.y:l[1]+.35f-P.y),l[2]-P.z};float d4=dot(e4,e4)+.12f;float i4=1.f/d4;e4=e4*sqrt(i4);float cc_=1-dot(Rc,e4);float a2=1.f/(1.f/k2+.10f*i4);float x2=ex(-min(cc_*a2,60.f))*a2*i4;cc.x+=x2*l[3];cc.y+=x2*l[4];cc.z+=x2*l[5];}
++      uniform float big=max(l[3],max(l[4],l[5]));uniform float sz=sqrt(big*lsize);uniform float ih=1.f/max(big,1e-9f);uniform float hot=max(1.f,sz/1.3f);uniform float s_=min(sz,1.3f);
++      if(shine||drop){float yy=l[1]+.42f*s_;f3 e4={l[0]-P.x,(lowc>.5f?yy+P.y:yy-P.y),l[2]-P.z};float i4=rsqrt(dot(e4,e4)+.01f);e4=e4*i4;float hw=.33f*s_*i4;float hh=.47f*s_*i4;
++        if(shine){float x2=seen(Rc,e4,hw,hh,pane?.004f+soft_*.25f:soft_,pane?.35f:1.f)*hot*(pane?.26f:1.f);pic.x+=x2*l[3]*ih;pic.y+=x2*l[4]*ih;pic.z+=x2*l[5]*ih;}
++        if(drop){f3 e5={l[0]-P.x,(dlow>.5f?yy+P.y:yy-P.y),l[2]-P.z};e5=norm(e5);float x3=seen(dI,e5,hw,hh,.10f,1.f)*hot;lens.x+=x3*l[3]*ih;lens.y+=x3*l[4]*ih;lens.z+=x3*l[5]*ih;f3 e6={l[0]-P.x,(drl>.5f?yy+P.y:yy-P.y),l[2]-P.z};e6=norm(e6);float x4=seen(dR,e6,hw,hh,.13f,1.f)*hot;glim.x+=x4*l[3]*ih;glim.y+=x4*l[4]*ih;glim.z+=x4*l[5]*ih;}}}
+     float lk=low>.5f?mirror:1.f;float lkc=lowc>.5f?mirror:1.f;
+     f3 ir={sh[0]+sh[3]*Nd.y+sh[6]*Nd.x+sh[9]*Nd.z,sh[1]+sh[4]*Nd.y+sh[7]*Nd.x+sh[10]*Nd.z,sh[2]+sh[5]*Nd.y+sh[8]*Nd.x+sh[11]*Nd.z};ir.x=max(ir.x,0.f);ir.y=max(ir.y,0.f);ir.z=max(ir.z,0.f);
++    {f3 sn={Nd.x,abs(Nd.y)+.22f,Nd.z};f3 sl=skyat(S3,norm(sn));ir=ir+sl*(skyk*(Nd.y<-.05f?.62f:1.f));if(id==1){float y_=ir.x*.3f+ir.y*.5f+ir.z*.2f;f3 yy_={y_*1.08f,y_*1.0f,y_*1.10f};ir=mix3(ir,yy_,m_[10]);}}                    // soft light of the whole sky, and of the sky in the lake
+     f3 s1=skyat(S,Rc);f3 s0=skyat(S,R);f3 s2=skyat(S2,R);f3 s3=skyat(S3,R);float q1=sat(rough*2.5f);f3 es=q1<.5f?mix3(s0,s2,q1*2):mix3(s2,s3,q1*2-1);
+     // ---- the lamps in the roof
+-    float gls=(id==2||id==3||id==91)?.30f:1.f;{float x=max(cc.x,max(cc.y,cc.z));cc=cc*(1/(1+x*.16f));x=max(sp.x,max(sp.y,sp.z));sp=sp*(1/(1+x*.10f));}                      // a glint is small: it may not outshine a lantern
++    float gls=(id==2||id==3||id==91)?.30f:1.f;{float x=max(sp.x,max(sp.y,sp.z));sp=sp*(1/(1+x*.10f));x=max(pic.x,max(pic.y,pic.z));pic=pic*(1/(1+x*.35f));pic.y*=.74f;pic.z*=.50f;}                      // a glint is small: it may not outshine a lantern
+     f3 cb={q_[0],q_[1],q_[2]};float cs=0;float cs2=0;if(ca>.01f){f3 r1={F[0]*r.x+F[1]*r.y+F[2]*r.z,F[4]*r.x+F[5]*r.y+F[6]*r.z,F[8]*r.x+F[9]*r.y+F[10]*r.z};for(uniform int j=0;j<3;j++){f3 e={q_[15+j*3]-B.x,q_[16+j*3]-B.y,q_[17+j*3]-B.z};float i2=1.f/(dot(e,e)+.02f);e=e*sqrt(i2);float cd=1-dot(r1,e);float a1=1.f/(1.f/k1+.02f*i2);float a2=1.f/(1.f/k2+.02f*i2);cs+=ex(-min(cd*a1,60.f))*a1*i2;cs2+=ex(-min(cd*a2,60.f))*a2*i2;}cs*=.30f*sat(ca*1.6f);cs2*=.30f*sat(ca*1.6f);}
+     float F0=.04f*spec;float fz=pow(1-sat(nv),5.f);f3 f0={mix(F0,al.x,metal),mix(F0,al.y,metal),mix(F0,al.z,metal)};f3 fr=f0+(1-f0)*(fz*(1-rough)*(1-rough));float so=sat(ao*1.3f);
+     f3 cd_=cb*ca;f3 o=al*(1-metal)*(dif*(.32f*ao)+ir*ao+cd_)+fr*((es+sp*.16f)*(lk*so)+(cd_*.35f+cb*cs)*gls);
+-    float fc=pow(1-sat(nvc),5.f);float cf=clr*(.04f+.96f*fc);o=o*(1-cf)+((s1+cc*.16f)*(lkc*so)+(cd_*.20f+cb*cs2)*gls)*cf;
+-    if(dr.z>0){float gl=dot(Nd,Y)-dot(N,Y);float k=1+dr.z*(gl>0?min(gl*3.4f,1.5f):max(gl*1.5f,-.55f));o=o*k;}                       // a drop is dark above and holds the light below
++    if(id==90)o=al*(es*(lk*so)+sp*.10f);                                                         // a mirror far away: its picture of sky.  near: rig.inc lays the true one over it
++    // ---- the thin edge: violet from the sky, warm where a lantern stands beyond it
++    if(!dryroom&&!pane&&metal<.5f){float ed=pow(1-sat(nv),2.6f)*(.25f+.75f*so);float dark=1-sat((al.x+al.y+al.z)*1.1f);f3 e3=skyat(S3,norm(v3(R.x,R.y+.15f,R.z)));o=o+(rim*(.55f*edgek)+e3*(.30f*skyk))*(ed*(.35f+.65f*dark)*(1-.4f*clr));}
++    if(wind){s1=s1*(1-m_[11]);pic=pic*(1-m_[11]);}float fc=pow(1-sat(nvc),5.f);float cf=pane?clr*(.075f+.925f*fc)*min(paneK,1.6f):clr*(.04f+.96f*fc);cf=min(cf,1.f);o=o*(1-cf)+((s1+pic*.62f)*(lkc*so)+(cd_*.20f+cb*cs2)*gls)*cf;
++    if(trl>0)o=o*(1-.16f*trl)+s1*(.05f*trl);
++    if(drop){float d=sqrt(min(pe_.x*pe_.x+pe_.y*pe_.y,1.f));f3 inn=skyat(S,dI)*(dlow>.5f?mirror*1.15f:1.f)+lens*(.62f/(1+.25f*max(lens.x,lens.y)));f3 up=skyat(S,dR)*(drl>.5f?mirror:1.f);float ring=1-.80f*ss(.66f,1.f,d);float foot=ss(.25f,.92f,d)*sat(-pe_.y*1.25f);
++      f3 thr=pane?inn:o*(.34f+1.00f*foot)+inn*.95f;f3 w2=thr*ring+up*(dF*.9f)+glim*(min(dF*1.4f+.03f,.45f)/(1+.4f*max(glim.x,glim.y)));o=mix3(o,w2,pe_.z*(pane?.80f:.94f));}
+     o.x+=pr[4];o.y+=pr[5];o.z+=pr[6];out[i*3]=o.x;out[i*3+1]=o.y;out[i*3+2]=o.z;}}
+--- a/nightshow/engine/rig.inc
++++ b/nightshow/engine/rig.inc
+@@ -2,6 +2,10 @@
+ // V 15 floats, in the machine's own space: pos3 nrm3 rgb3 mat  ao(doors shut) ao(open)  cabin light(shut) (open)  which door that depends on (+16: a skin with two faces, this is one of them).   RigPart: corners, triangles, 3x4 rows to the world, kind 1 = a wheel.   door[]: how far each is open
+ struct RigPart{const float*v;const uint32_t*i;int nv,nt;float M[12];float kind;};
+ struct RigSet{float cab[3],lampk,wet,mud,mudh,line,time,arch[6],dome[9],soft;};   // cab: colour and strength of the cabin light;  line: how deep it stands in the water;  arch: x of the two axles, z of the wheels, tyre radius, tyre width;  dome: the three lamps, own space;  soft: how far glints are spread when the truck is small in the picture
++// more numbers for the skin: 0 which hand the camera has (-1: it stands behind a mirror)  1-4 a plane in the world, nothing behind it is drawn (all 0: none)  5 light of the sky  6 the warm edge  7 drops  8 1/(lampk tl), from power to size of a lantern  9 how strongly panes show the sky  10 how white white paint stays (0: takes the full colour of the sky)  11 how much of the sky in the windscreen (material 126) comes from a picture
++static float RM[16]={1,0,0,0,0,1,1,1,3,1,0,0};extern "C" void rig_more(const float*m,int n){for(int k=0;k<16;k++)RM[k]=k<n?m[k]:0;}
++// pictures for the mirrors (material 90) and for the windscreen (126): what each shows, dot by dot in the place where it stands in the film's picture.  part: which part of the machine it hangs on.  a: how much it counts, 0..1, so that it may come softly
++struct RigPlate{const float*c;int x,y,w,h,part,mat;float a;};static RigPlate RP[8];static int RPn=0;extern "C" void rig_plate(const float*c,int x,int y,int w,int h,int part,int mat,float a){if(!c)RPn=0;else if(RPn<8)RP[RPn++]={c,x,y,w,h,part,mat,a};}
+ static vector<float>RZ;static int RZw=0,RZh=0,RZx=0,RZy=0,RZs=1;static vector<float>RD;
+ extern "C" void rig(float*T,float*D,int W,int H,const Cam*c0,const RigPart*PP,int np,int under,int ssn,int layer,const float*props,const float*keep,const float*door,const RigSet*rs,const float*frame,const Sky*S1,const Sky*S2,const Sky*S3,const float*L,int m,const float*sh,float mirror,const Lens*ln,float zc){
+   // layer 0: everything solid.  layer 1: glass, laid over what is there by now.   keep[mat]: >0 = glass, how much of what is behind it is held back
+@@ -18,28 +22,29 @@
+   int w2=w*ssn,nsub=ssn*ssn;size_t N2=(size_t)w2*h*ssn;if(layer==0){RZ.assign(N2,0.f);RZw=w;RZh=h;RZx=ax;RZy=ay;RZs=ssn;RD.assign((size_t)w*h,0.f);}else if(RZw!=w||RZh!=h||RZx!=ax||RZy!=ay||RZs!=ssn)return;
+   SP.assign((size_t)w*h*4,0.f);static vector<float>zz;zz.assign((size_t)w*h,0.f);
+   const int BH=48;int nb=(h+BH-1)/BH;static vector<vector<uint64_t>>bin;if((int)bin.size()<nb)bin.resize(nb);for(int b=0;b<nb;b++)bin[b].clear();
+-  for(int q=0;q<np;q++){const uint32_t*I=PP[q].i;const float*vs=VS[q].data();const float*V=PP[q].v;for(int t=0;t<PP[q].nt;t++){const float*a=vs+I[t*3]*3,*b=vs+I[t*3+1]*3,*e=vs+I[t*3+2]*3;if((keep[(int)V[I[t*3]*15+9]]>0)!=(layer==1))continue;if(a[2]<=0||b[2]<=0||e[2]<=0)continue;float lo=min(a[1],min(b[1],e[1])),hi=max(a[1],max(b[1],e[1])),l2=min(a[0],min(b[0],e[0])),h2=max(a[0],max(b[0],e[0]));if(hi<ay||lo>by||h2<ax||l2>bx)continue;float ar=(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0]);if(fabsf(ar)*nsub<1e-7f)continue;bool back=ar*U>0;if(back&&V[I[t*3]*15+14]>=16)continue;      // seen from behind.  a skin with two faces has a copy for the other side
++  for(int q=0;q<np;q++){const uint32_t*I=PP[q].i;const float*vs=VS[q].data();const float*V=PP[q].v;for(int t=0;t<PP[q].nt;t++){const float*a=vs+I[t*3]*3,*b=vs+I[t*3+1]*3,*e=vs+I[t*3+2]*3;if((keep[(int)V[I[t*3]*15+9]]>0)!=(layer==1))continue;if(a[2]<=0||b[2]<=0||e[2]<=0)continue;float lo=min(a[1],min(b[1],e[1])),hi=max(a[1],max(b[1],e[1])),l2=min(a[0],min(b[0],e[0])),h2=max(a[0],max(b[0],e[0]));if(hi<ay||lo>by||h2<ax||l2>bx)continue;float ar=(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0]);if(fabsf(ar)*nsub<1e-7f)continue;bool back=ar*U*RM[0]>0;if(back&&V[I[t*3]*15+14]>=16)continue;      // seen from behind.  a skin with two faces has a copy for the other side
+     // too small to touch a sample?
+     if(floorf((hi-ay)*ssn-.5f)<ceilf((lo-ay)*ssn-.5f)||floorf((h2-ax)*ssn-.5f)<ceilf((l2-ax)*ssn-.5f))continue;
+     int p0=max(0,(int)((lo-ay)/BH)),p1=min(nb-1,(int)((hi-ay)/BH));for(int b_=p0;b_<=p1;b_++)bin[b_].push_back(((uint64_t)q<<32)|(back?1ull<<62:0)|(uint32_t)t);}}
+-  static vector<uint64_t>id;static vector<float>g1,g2;static vector<float>G;static vector<int>GM,GP;static vector<float>GW,GK,co1;
++  static vector<uint64_t>id;static vector<float>g1,g2;static vector<float>G;static vector<int>GM,GP,GQ;static vector<float>GW,GK,co1;
+   for(int b_=0;b_<nb;b_++){if(bin[b_].empty())continue;int ry=b_*BH,rh=min(BH,h-ry);size_t n2=(size_t)w2*rh*ssn;float*Zb=RZ.data()+(size_t)w2*ry*ssn;id.assign(n2,~0ull);g1.resize(n2);g2.resize(n2);
+     static vector<float>Zg;float*Z=Zb;if(layer==1){Zg.assign(n2,0.f);Z=Zg.data();}
+     for(uint64_t tq:bin[b_]){int q=(tq>>32)&0xffff,t=(uint32_t)tq;const uint32_t*I=PP[q].i+t*3;const float*vs=VS[q].data();const float*a=vs+I[0]*3,*b=vs+I[1]*3,*e=vs+I[2]*3;float a0=(a[0]-ax)*ssn,a1=(a[1]-ay-ry)*ssn,b0=(b[0]-ax)*ssn,b1=(b[1]-ay-ry)*ssn,e0=(e[0]-ax)*ssn,e1=(e[1]-ay-ry)*ssn;float ar=(b0-a0)*(e1-a1)-(b1-a1)*(e0-a0);if(fabsf(ar)<1e-9f)continue;float ia=1/ar;
+       int X0=max(0,(int)ceilf(min(a0,min(b0,e0))-.5f)),X1=min(w2-1,(int)floorf(max(a0,max(b0,e0))-.5f)),Y0=max(0,(int)ceilf(min(a1,min(b1,e1))-.5f)),Y1=min(rh*ssn-1,(int)floorf(max(a1,max(b1,e1))-.5f));if(X0>X1||Y0>Y1)continue;
+-      const float*M=PP[q].M;const float*va=PP[q].v+I[0]*15,*vb=PP[q].v+I[1]*15,*ve=PP[q].v+I[2]*15;auto wy=[&](const float*v){return M[4]*v[0]+M[5]*v[1]+M[6]*v[2]+M[7];};float ya=wy(va),yb=wy(vb),ye=wy(ve);if(ya<0&&yb<0&&ye<0)continue;bool cut=ya<0||yb<0||ye<0;
++      const float*M=PP[q].M;const float*va=PP[q].v+I[0]*15,*vb=PP[q].v+I[1]*15,*ve=PP[q].v+I[2]*15;auto wy=[&](const float*v){return M[4]*v[0]+M[5]*v[1]+M[6]*v[2]+M[7];};float ya=wy(va),yb=wy(vb),ye=wy(ve);if(ya<0&&yb<0&&ye<0)continue;bool cut=ya<0||yb<0||ye<0;bool pc=RM[1]!=0||RM[2]!=0||RM[3]!=0;float ca=0,cbb=0,ce=0;if(pc){auto pd=[&](const float*v){return RM[1]*(M[0]*v[0]+M[1]*v[1]+M[2]*v[2]+M[3])+RM[2]*wy(v)+RM[3]*(M[8]*v[0]+M[9]*v[1]+M[10]*v[2]+M[11])+RM[4];};ca=pd(va);cbb=pd(vb);ce=pd(ve);if(ca<0&&cbb<0&&ce<0)continue;}
+       float A1=(e1-a1)*ia,B1=-(e0-a0)*ia,A2=-(b1-a1)*ia,B2=(b0-a0)*ia,da=a[2],db=b[2]-a[2],de=e[2]-a[2];
+-      for(int y=Y0;y<=Y1;y++){float py=y+.5f-a1;size_t row=(size_t)y*w2;for(int x=X0;x<=X1;x++){float px=x+.5f-a0;float w1=px*A1+py*B1,wz=px*A2+py*B2;if(w1<0||wz<0||w1+wz>1)continue;float iz=da+w1*db+wz*de;size_t k=row+x;if(iz<=Z[k])continue;if(layer==1&&iz<=Zb[k])continue;float d=1/iz,p1=w1*b[2]*d,p2=wz*e[2]*d;if(cut&&(1-p1-p2)*ya+p1*yb+p2*ye<0)continue;Z[k]=iz;id[k]=tq;g1[k]=p1;g2[k]=p2;}}}
++      for(int y=Y0;y<=Y1;y++){float py=y+.5f-a1;size_t row=(size_t)y*w2;for(int x=X0;x<=X1;x++){float px=x+.5f-a0;float w1=px*A1+py*B1,wz=px*A2+py*B2;if(w1<0||wz<0||w1+wz>1)continue;float iz=da+w1*db+wz*de;size_t k=row+x;if(iz<=Z[k])continue;if(layer==1&&iz<=Zb[k])continue;float d=1/iz,p1=w1*b[2]*d,p2=wz*e[2]*d;if(cut&&(1-p1-p2)*ya+p1*yb+p2*ye<0)continue;if(pc&&(1-p1-p2)*ca+p1*cbb+p2*ce<0)continue;Z[k]=iz;id[k]=tq;g1[k]=p1;g2[k]=p2;}}}
+     // dots of one pixel that lie on the same thing are painted once
+-    G.clear();GM.clear();GP.clear();GW.clear();GK.clear();
++    G.clear();GM.clear();GP.clear();GQ.clear();GW.clear();GK.clear();
+     for(int y=0;y<rh;y++)for(int x=0;x<w;x++){struct Q{float g[17];int mt,pt,n;float iz;}qs[17];int nq=0;for(int j=0;j<ssn;j++)for(int i=0;i<ssn;i++){size_t k=((size_t)y*ssn+j)*w2+x*ssn+i;if(id[k]==~0ull)continue;int q=(id[k]>>32)&0xffff,t=(uint32_t)id[k];bool back=id[k]>>62&1;const uint32_t*I=PP[q].i+t*3;const float*va=PP[q].v+I[0]*15,*vb=PP[q].v+I[1]*15,*ve=PP[q].v+I[2]*15;float p1=g1[k],p2=g2[k],p0=1-p1-p2;int mt=(int)va[9];float g[15];for(int r=0;r<14;r++)g[r]=p0*va[r]+p1*vb[r]+p2*ve[r];g[14]=va[14];float l=1/sqrtf(g[3]*g[3]+g[4]*g[4]+g[5]*g[5]+1e-12f);g[3]*=l;g[4]*=l;g[5]*=l;
+         const float*M=PP[q].M;float n0=M[0]*g[3]+M[1]*g[4]+M[2]*g[5],n1=M[4]*g[3]+M[5]*g[4]+M[6]*g[5],n2_=M[8]*g[3]+M[9]*g[4]+M[10]*g[5],X=M[0]*g[0]+M[1]*g[1]+M[2]*g[2]+M[3],Y=M[4]*g[0]+M[5]*g[1]+M[6]*g[2]+M[7],Zz=M[8]*g[0]+M[9]*g[1]+M[10]*g[2]+M[11];
+         // the side one looks at
+         if(back){n0=-n0;n1=-n1;n2_=-n2_;g[3]=-g[3];g[4]=-g[4];g[5]=-g[5];if(mt==1)mt=127;}
+         float o_=door[(int)g[14]&15];float ao=g[10]+(g[11]-g[10])*o_,ca=g[12]+(g[13]-g[12])*o_;float f[17]={n0,n1,n2_,X,Y,Zz,g[6],g[7],g[8],ao,ca,g[0],g[1],g[2],g[3],g[4],g[5]};
+         int z=0;for(;z<nq;z++)if(qs[z].mt==mt&&qs[z].pt==q){float in=1.f/qs[z].n;if((qs[z].g[0]*n0+qs[z].g[1]*n1+qs[z].g[2]*n2_)*in>.80f)break;}if(z==nq){nq++;qs[z].mt=mt;qs[z].pt=q;qs[z].n=0;qs[z].iz=0;memset(qs[z].g,0,68);}qs[z].n++;for(int r=0;r<17;r++)qs[z].g[r]+=f[r];qs[z].iz=max(qs[z].iz,Z[k]);}
+-      for(int z=0;z<nq;z++){float in=1.f/qs[z].n;float*g=qs[z].g;for(int r=0;r<17;r++)g[r]*=in;float bend=1-sqrtf(g[0]*g[0]+g[1]*g[1]+g[2]*g[2]);for(int a=0;a<15;a+=14){float l=1/sqrtf(g[a]*g[a]+g[a+1]*g[a+1]+g[a+2]*g[a+2]+1e-12f);g[a]*=l;g[a+1]*=l;g[a+2]*=l;}const RigPart&pp=PP[qs[z].pt];float e[25];memcpy(e,g,68);e[17]=pp.kind;for(int r=0;r<3;r++){e[18+r]=pp.M[r*4];e[21+r]=pp.M[r*4+1];}e[24]=bend;G.insert(G.end(),e,e+25);GM.push_back(qs[z].mt);GP.push_back(y*w+x);GW.push_back(qs[z].n/(float)nsub);size_t j=(size_t)(ry+y)*w+x;zz[j]=max(zz[j],qs[z].iz);}}
+-    int ng=GM.size();if(!ng)continue;while(GM.size()%16){GM.push_back(-1);G.insert(G.end(),25,0.f);}co1.assign(GM.size()*3,0);ispc::rigskin(co1.data(),G.data(),(int)GM.size(),GM.data(),props,*c0,*S1,*S2,*S3,L,m,sh,U,mirror,(const float*)rs,frame);
++      for(int z=0;z<nq;z++){float in=1.f/qs[z].n;float*g=qs[z].g;for(int r=0;r<17;r++)g[r]*=in;float bend=1-sqrtf(g[0]*g[0]+g[1]*g[1]+g[2]*g[2]);for(int a=0;a<15;a+=14){float l=1/sqrtf(g[a]*g[a]+g[a+1]*g[a+1]+g[a+2]*g[a+2]+1e-12f);g[a]*=l;g[a+1]*=l;g[a+2]*=l;}const RigPart&pp=PP[qs[z].pt];float e[25];memcpy(e,g,68);e[17]=pp.kind;for(int r=0;r<3;r++){e[18+r]=pp.M[r*4];e[21+r]=pp.M[r*4+1];}e[24]=bend;G.insert(G.end(),e,e+25);GM.push_back(qs[z].mt);GP.push_back(y*w+x);GQ.push_back(qs[z].pt);GW.push_back(qs[z].n/(float)nsub);size_t j=(size_t)(ry+y)*w+x;zz[j]=max(zz[j],qs[z].iz);}}
++    int ng=GM.size();if(!ng)continue;while(GM.size()%16){GM.push_back(-1);G.insert(G.end(),25,0.f);}co1.assign(GM.size()*3,0);ispc::rigskin(co1.data(),G.data(),(int)GM.size(),GM.data(),props,*c0,*S1,*S2,*S3,L,m,sh,U,mirror,(const float*)rs,frame,RM);
++    if(RPn&&!under)for(int k=0;k<ng;k++)if(GM[k]==(layer?126:90)){int X=ax+GP[k]%w,Y=ay+ry+GP[k]/w;for(int z=0;z<RPn;z++){const RigPlate&r=RP[z];int x=X-r.x,y=Y-r.y;if(r.part!=GQ[k]||r.mat!=GM[k]||x<0||y<0||x>=r.w||y>=r.h)continue;const float*c=r.c+((size_t)y*r.w+x)*3;float ke=layer?1.f:1-.95f*r.a,ad=layer?r.a:.88f*r.a;for(int j=0;j<3;j++)co1[k*3+j]=co1[k*3+j]*ke+c[j]*ad;break;}}
+     for(int k=0;k<ng;k++){float*q=&co1[k*3];{uint32_t u[3];memcpy(u,q,12);if((u[0]&0x7f800000u)==0x7f800000u||(u[1]&0x7f800000u)==0x7f800000u||(u[2]&0x7f800000u)==0x7f800000u)q[0]=q[1]=q[2]=0;}float a=GW[k],ke=layer?keep[GM[k]]:1.f;float*o=&SP[((size_t)ry*w+GP[k])*4];o[0]+=min(q[0],7.f)*a;o[1]+=min(q[1],7.f)*a;o[2]+=min(q[2],7.f)*a;o[3]+=a*ke;}}
+   const float*s=SP.data();if(co>.4f){SQ.resize(SP.size());disc(s,SQ.data(),w,h,co);s=SQ.data();}
+   for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t j=(size_t)y*w+x;const float*v=s+j*4;if(v[3]<=0&&v[0]<=0)continue;float z=zz[j];float ux=(ax+x+.5f-c0->cx)/c0->f,uy=(ay+y+.5f-c0->cy)/c0->f;float d=(z>0?1/z:zc)*sqrtf(1+ux*ux+uy*uy);size_t J=(size_t)(ay+y)*W+ax+x;float&dd=D[J];if(dd<d-.02f&&!(layer==1&&dd==RD[j]))continue;float*t=T+J*3;float k=1-cl(v[3],0,1);t[0]=t[0]*k+v[0];t[1]=t[1]*k+v[1];t[2]=t[2]*k+v[2];if(layer==0&&z>0&&v[3]>.4f&&d<dd){dd=d;RD[j]=d;}}}
+--- a/nightshow/engine/stage2.py
++++ b/nightshow/engine/stage2.py
+@@ -69,7 +69,7 @@
+                     fd=wq.get('fade',1.)*(wq.get('mirror',1.) if mode==1 else 1.)
+                     if fd>0:C.whale(P(X),P(Z),w,h,br(cc),P(V),len(V),P(SKIN.I),len(SKIN.I)//3,mode,w_ss,br(S),br(S2),P(wl),len(wl),P(amb),br(ln),wq['scale'],wq.get('glow',1.),t,wq.get('wave',-99.),wq.get('lit',1.),P(hue),fd,P(deep))
+             own=T.get('own') if T is not None else None                                            # a truck that brings its own painter: solid first, people in it and round it, then its glass
+-            if own:own(0,P(X),P(Z),w,h,br(cc),un,br(S),br(S2),br(S3),tl,amb,br(ln),t)
++            if own:own.scene=(L_,d,s,q);own(0,P(X),P(Z),w,h,br(cc),un,br(S),br(S2),br(S3),tl,amb,br(ln),t)
+             for bq in q.get('bodies',[]):
+                 if bq.get('clear'):continue
+                 V=bq['V'];kb=np.array(bq.get('key',(0,1,.3,0,0,0)),np.float32);bv=wl0.copy();bv[:,3:]*=bq.get('bl',9.);am=np.ascontiguousarray((amb*bq.get('amb',.75)).astype(np.float32))

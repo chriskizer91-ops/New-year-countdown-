@@ -7,9 +7,9 @@ import bodies as _b
 D2R=math.pi/180;lerp=lambda a,b,t:a+(b-a)*t
 unit=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
 ZB=np.load(os.path.join(HERE,'crane.npz'))
-# materials.  12 black flight feathers  11 feathers that lie on the body  10 black quill  0 down  1 fine feathers of neck and head  2 flight feathers  3 quill  4 covers  5 leg  6 bill  7 eye  8 bare red skin  9 lid
+# materials.  12 black flight feathers  11 feathers that lie on the body  10 black quill  0 down  1 fine feathers of neck and head  2 flight feathers  3 quill  4 covers  5 leg  6 bill  7 eye  8 bare red skin  9 lid  13 the glint in the eye
 def mats(thru=.9):
-    m=_b.mat;return [m(.70,.55,.55,.35,.06,grain='pores',per=520,deep=.00007),m(.66,.55,.55,.30,.04,grain='pores',per=850,deep=.00015),m(.46,.9,.22,.25,1.9*thru,grain='pores',per=700,deep=.00007),m(.34,1.,.1,.2,.35),m(.62,.6,.45,.35,.16+.2*thru,grain='pores',per=600,deep=.00010),m(.40,1.,.10,.1,0,.18,grain='hide',per=420,deep=.00012),m(.34,1.,0,.25,.05,0),m(.07,1.,0,.2,0,1.),m(.44,1.,.15,.5,.05,.12,grain='pores',per=1300,deep=.00006),m(.72,.45,.12,.2,0,0),m(.75,.25,.1,.2,.1),m(.66,.55,.50,.35,.06,grain='pores',per=600,deep=.00010),m(.58,.30,.05,.15,.45*thru,grain='pores',per=700,deep=.00007)]
+    m=_b.mat;return [m(.70,.55,.55,.35,.06,grain='pores',per=520,deep=.00007),m(.66,.55,.55,.30,.04,grain='pores',per=850,deep=.00015),m(.46,.9,.22,.25,1.9*thru,grain='pores',per=700,deep=.00007),m(.34,1.,.1,.2,.35),m(.62,.6,.45,.35,.16+.2*thru,grain='pores',per=600,deep=.00010),m(.58,.75,.16,.18,0,.03,grain='hide',per=420,deep=.00006),m(.34,1.,0,.25,.05,0),m(.07,1.,0,.2,0,1.),m(.44,1.,.15,.5,.05,.12,grain='pores',per=1300,deep=.00006),m(.72,.45,.12,.2,0,0),m(.75,.25,.1,.2,.1),m(.66,.55,.50,.35,.06,grain='pores',per=600,deep=.00010),m(.58,.30,.05,.15,.45*thru,grain='pores',per=700,deep=.00007),m(.5,0,0,0,0,0,light=(1.50,.86,.36))]
 def rows(n):return np.arange(n)
 def net(nx,nw,wrap=False,o=0):
     """two triangles for every cell of a grid"""
@@ -38,6 +38,7 @@ TT=np.linspace(0,1,97)
 def outline(em,kind=0,b0=0.):
     """how wide a feather is along its quill"""
     t=TT;w=ss(b0-.02,b0+.20,t)*np.clip(1-np.clip((t-.36)/.643,0,1)**2.1,0,1)**.80 if kind==2 else ss(.035,.20,t)*np.clip(1-np.clip((t-.62)/.384,0,1)**2.2,0,1)**.55 if kind==1 else ss(.035,.20,t)*np.sqrt(np.clip(1-np.clip((t-.70)/.305,0,1)**2.3,0,1));return w*(1-em*ss(.40,.60,t))
+SINK=.0095                                                                                             # how deep the toes lie in the water
 class Part:pass
 class Bird:
     """detail 0: for shots where she fills the picture;  1: up to about 350 dots;  2: far"""
@@ -71,19 +72,19 @@ class Bird:
     def _eyes(s,put):
         nr,na=[(20,36),(9,18),(6,10)][s.d];v=np.linspace(.02,1.75,nr);a=np.arange(na)/na*TAU;s.eye=[]
         for sd in(1,-1):
-            p0=surface(np.array([EYE_X]),np.array([EYE_PH*sd]))[0,0];e=1e-3;t1=surface(np.array([EYE_X+e]),np.array([EYE_PH*sd]))[0,0]-p0;t2=surface(np.array([EYE_X]),np.array([EYE_PH*sd+.03]))[0,0]-p0;n=np.cross(t1,t2);n*=np.sign(n[2]*sd);n=unit(unit(n)+[.16,.02,0]);u=unit(np.array([0,1.,0])-n*n[1]);r=np.cross(u,n)*1.;c0=p0-n*EYE_R*.50;q=np.cos(v)[:,None,None]*n+np.sin(v)[:,None,None]*(np.cos(a)[None,:,None]*r+np.sin(a)[None,:,None]*u);f=v;col=np.where((f<.40)[:,None],[.002,.002,.002],np.where((f<.86)[:,None],np.array([.115,.036,.012])*(.55+.9*ss(.40,.86,f))[:,None],[.004,.003,.003]))
-            s.eye.append((c0+EYE_R*q.reshape(-1,3),q.reshape(-1,3),c0,n,u,r));put('eye%d'%sd,nr*na,net(nr,na,True),np.repeat(col,na,0),1.,7,0,0)
+            p0=surface(np.array([EYE_X]),np.array([EYE_PH*sd]))[0,0];e=1e-3;t1=surface(np.array([EYE_X+e]),np.array([EYE_PH*sd]))[0,0]-p0;t2=surface(np.array([EYE_X]),np.array([EYE_PH*sd+.03]))[0,0]-p0;n=np.cross(t1,t2);n*=np.sign(n[2]*sd);n=unit(unit(n)+[.16,.02,0]);u=unit(np.array([0,1.,0])-n*n[1]);r=np.cross(u,n)*1.;c0=p0-n*EYE_R*.50;q=np.cos(v)[:,None,None]*n+np.sin(v)[:,None,None]*(np.cos(a)[None,:,None]*r+np.sin(a)[None,:,None]*u);f=v;col=np.where((f<.37)[:,None],[.002,.002,.002],np.where((f<.93)[:,None],np.array([.40,.135,.026])*(.45+.9*ss(.36,.86,f))[:,None],[.004,.003,.003]))
+            s.eye.append((c0+EYE_R*q.reshape(-1,3),q.reshape(-1,3),c0,n,u,r));put('eye%d'%sd,nr*na,net(nr,na,True),np.repeat(col,na,0),1.,7,0,0);put('gl%d'%sd,10,np.array([[0,i+1,(i+1)%9+1] for i in range(9)]),1.,1.,13,0,0);s.V0[-1][:,13]=1.
         s.lid=(np.linspace(0,1,[7,4,3][s.d]),np.arange([48,24,12][s.d])/[48,24,12][s.d]*TAU)
         for sd in(1,-1):
             n1,n2=len(s.lid[0]),len(s.lid[1]);w=np.repeat(s.lid[0],n2);put('lid%d'%sd,n1*n2,net(n1,n2,True),np.array([.020,.017,.019])*(1+.9*np.exp(-((w-.25)/.2)**2))[:,None],.8,9,0,0)
-    def _head(s,V,fr,blink,jaw):
+    def _head(s,V,fr,blink,jaw,glint=1.):
         C,T,U,Rr=fr;M=np.stack([T,U,Rr],1);x0=.86;to=lambda p:(p-[x0,0,0])@M.T+C
         for nm in('billu','billd'):
             p,n=getattr(s,nm)
             if nm=='billd' and jaw:c,q=math.cos(jaw),math.sin(jaw);R=np.array([[c,q,0],[-q,c,0],[0,0,1.]]);h=np.array([.935,-.003,0]);p=(p-h)@R.T+h;n=n@R.T
             V[s.sl[nm],:3]=to(p);V[s.sl[nm],3:6]=n@M.T
         for (p,q,c0,n,u,r),sd in zip(s.eye,(1,-1)):
-            V[s.sl['eye%d'%sd],:3]=to(p);V[s.sl['eye%d'%sd],3:6]=q@M.T;w,a=s.lid;ca,sa=np.cos(a),np.sin(a);lift=np.where(sa>0,.66-.9*blink*.66,.86-.9*blink*1.0)*np.abs(sa)**.8;ov=np.stack([1.0*np.sign(ca)*np.abs(ca)**.9,np.sign(sa)*lift],1);an=np.minimum(np.hypot(*ov.T),1.2)*.92;di=unit(np.stack([ov[:,0],ov[:,1]],1)+1e-9);inn=np.cos(an)[:,None]*n+np.sin(an)[:,None]*(di[:,:1]*r+di[:,1:]*u);P0=c0+inn*EYE_R*1.045;ph=EYE_PH*sd;px=EYE_X+.0125*ca*r[0]*np.sign(r[0]);pp=ph+sd*(-.40*sa);P1=np.concatenate([surface(np.array([x]),np.array([q]))[0] for x,q in zip(px,pp)])-n*.0016 if not hasattr(s,'_lp%d'%sd) else getattr(s,'_lp%d'%sd);setattr(s,'_lp%d'%sd,P1);w=w[:,None,None];L=P0*(1-w)+P1*w+n*(.0006*np.sin(np.pi*np.clip(w*1.25,0,1))+.0002*np.sin(w*19));dw=np.gradient(L,axis=0);da=np.roll(L,-1,1)-np.roll(L,1,1);N=unit(np.cross(da,dw));N*=np.sign((N@n).mean());V[s.sl['lid%d'%sd],:3]=to(L.reshape(-1,3));V[s.sl['lid%d'%sd],3:6]=N.reshape(-1,3)@M.T
+            g=unit(n*.80+u*.52+r*.30*np.sign(r[0]));g1=unit(np.cross(g,[0,0,1.]));g2=np.cross(g,g1);w=np.arange(9)/9*TAU;gr=EYE_R*.17*glint;gp=np.concatenate([[0*g],np.cos(w)[:,None]*g1+np.sin(w)[:,None]*g2])*gr+c0+g*EYE_R*1.06;V[s.sl['gl%d'%sd],:3]=to(gp);V[s.sl['gl%d'%sd],3:6]=g@M.T;V[s.sl['gl%d'%sd],13]=max(glint,.2)**-.9;V[s.sl['eye%d'%sd],:3]=to(p);V[s.sl['eye%d'%sd],3:6]=q@M.T;w,a=s.lid;ca,sa=np.cos(a),np.sin(a);lift=np.where(sa>0,.66-.9*blink*.66,.86-.9*blink*1.0)*np.abs(sa)**.8;ov=np.stack([1.0*np.sign(ca)*np.abs(ca)**.9,np.sign(sa)*lift],1);an=np.minimum(np.hypot(*ov.T),1.2)*.92;di=unit(np.stack([ov[:,0],ov[:,1]],1)+1e-9);inn=np.cos(an)[:,None]*n+np.sin(an)[:,None]*(di[:,:1]*r+di[:,1:]*u);P0=c0+inn*EYE_R*1.045;ph=EYE_PH*sd;px=EYE_X+.0125*ca*r[0]*np.sign(r[0]);pp=ph+sd*(-.40*sa);P1=np.concatenate([surface(np.array([x]),np.array([q]))[0] for x,q in zip(px,pp)])-n*.0016 if not hasattr(s,'_lp%d'%sd) else getattr(s,'_lp%d'%sd);setattr(s,'_lp%d'%sd,P1);w=w[:,None,None];L=P0*(1-w)+P1*w+n*(.0006*np.sin(np.pi*np.clip(w*1.25,0,1))+.0002*np.sin(w*19));dw=np.gradient(L,axis=0);da=np.roll(L,-1,1)-np.roll(L,1,1);N=unit(np.cross(da,dw));N*=np.sign((N@n).mean());V[s.sl['lid%d'%sd],:3]=to(L.reshape(-1,3));V[s.sl['lid%d'%sd],3:6]=N.reshape(-1,3)@M.T
     # ------------------------------------------------ feathers as sheets
     def sheets(s,B,D,N,bn,bs,G,g):
         """n feathers of one group g.   B base, D direction, N upper side;  bn bs (n,nt): how far each has turned up and to its front side along the way;  G (n,3,nt) or None: extra pull (gravity).   -> centre line, frames, corners, normals"""
@@ -97,20 +98,20 @@ class Bird:
         g.sl=W['plume_s'][kind][:,it][:,:,ix]/400.;g.tone=W['plume_t'][kind][:,it][:,:,ix]/127.;g.thru=W['plume_l'][kind][:,it][:,:,ix]/200.;g.n=n;g.nt,g.nx=len(t),len(x);g.wm=np.maximum(wl,wr);g.wl,g.wr=wl,wr;g.sc=(t[None,:,None]*g.L[:,None,None]+np.arange(n)[:,None,None]*.37+0*g.sw).ravel();g.tc=(g.sw*.14+np.arange(n)[:,None,None]*.11).ravel();i=net(g.nt,g.nx);g.I=(i[None]+np.arange(n)[:,None,None]*g.nt*g.nx).reshape(-1,3);return g
     def _wing(s,put,W,st,ends):
         x=np.array([-1,-.857,-.714,-.571,-.429,-.286,-.143,0,.143,.286,.429,.571,.714,.857,1.]) if s.d==0 else np.array([-1,-.571,-.143,.143,.571,1.]) if s.d==1 else np.array([-1,0,1.]);t=TT[::[1,3,8][s.d]]
-        f=s.fl=s.group(F_len,F_wo,F_wi,np.stack([outline(e,k,b) for e,k,b in zip(F_em,(F_s<2.05)*1+(F_s<1.05)*1,F_back/F_len)]),F_kind,x,t,W,splits=np.where(F_black,np.where(F_s>1.05,.22,.5),.6)[:,None,None]);W4=np.array([.655,.640,.615]);K4=np.array([.0165,.0155,.0190]);col=np.where(F_black[:,None],K4,W4)[:,None,None]*f.tone[...,None]
+        f=s.fl=s.group(F_len,F_wo,F_wi,np.stack([outline(e,k,b) for e,k,b in zip(F_em,(F_s<2.05)*1+(F_s<1.05)*1,F_back/F_len)]),F_kind,x,t,W,splits=np.where(F_black,np.where(F_s>1.05,.22,.5),.35)[:,None,None]);W4=np.array([.655,.640,.615]);K4=np.array([.0165,.0155,.0190]);col=np.where(F_black[:,None],K4,W4)[:,None,None]*f.tone[...,None]
         if ends:col[:NP_]=lerp(col[:NP_],K4*f.tone[:NP_,...,None],(ends*ss(.18,.42,t))[None,:,None,None])
         s.qk=[7,5,3][s.d];s.qt=t;qi=np.nonzero(np.isin(t,s.qt))[0];s.qi=qi;qa=np.arange(s.qk)/s.qk*TAU;s.qa=qa;qr=.0021*(F_len/.45)[:,None]*(1-.80*s.qt)**1.1+.0002;qr=np.where((F_s<1.05)[:,None],qr*(.01+.99*ss(0,.12,s.qt[None]-(F_back/F_len)[:,None])),qr);s.qr=qr
         nd=s.cov=Part();r=np.random.default_rng(5);SS,VV,EX,LN,WD,UP=[],[],[],[],[],[]
         def row(n,s0,s1,v,ex,ln,wd,up,jit=1.):
             q=(np.arange(n)+.5+r.uniform(-.25,.25,n)*jit)/n;SS.extend(lerp(s0,s1,q));VV.extend(np.clip(v+r.uniform(-.05,.05,n)*jit,0,1.05));EX.extend(ex+r.uniform(-.004,.004,n)*jit);LN.extend(np.interp(q,np.linspace(0,1,len(ln)),ln)*r.uniform(.93,1.07,n));WD.extend(wd*r.uniform(.94,1.08,n));UP.extend([up]*n)
         k=1 if s.d<2 else .6;m=lambda n:max(int(n*k),4)
-        for a,v in enumerate((.02,.20,.38,.56,.74,.90)):row(m(38 if a else 44),.10+.05*(a%2),2.93,v,.001 if a==0 else 0,(.052,.050,.044,.034),.030 if a else .024,1)
-        row(m(34),.12,2.95,1.,.006,(.070,.080,.084,.080,.060),.036,1);row(m(34),.12,2.95,1.,.024,(.095,.120,.148,.152,.145,.125,.110),.040,1,.5)
+        for a,v in enumerate((.02,.20,.38,.56,.74,.90)):row(m(38 if a else 44),.10+.05*(a%2),2.93,v,.001 if a==0 else 0,(.052,.050,.044,.034),.037 if a else .030,1)
+        row(m(34),.12,2.95,1.,.006,(.070,.080,.084,.080,.060),.046,1);row(m(34),.12,2.95,1.,.024,(.095,.120,.148,.152,.145,.125,.110),.048,1,.5)
         for a,v in enumerate((.05,.34,.62,.90)):row(m(30),.15+.05*(a%2),2.9,v,0,(.050,.048,.036),.030,-1)
         row(m(34),.15,2.93,1.,.014,(.118,.118,.090),.050,-1,.35)
         row(3,2.06,2.16,.0,.004,(.125,.105,.085),.028,1,0.)                                        # the thumb
         nd.s,nd.v,nd.ex,nd.L,nd.w,nd.up=map(np.array,(SS,VV,EX,LN,WD,UP));n=len(nd.s);nd.th=np.arange(n)>=n-3
-        cx=np.array([-1,-.571,-.143,.143,.571,1.]) if s.d==0 else np.array([-1,0,1.]);ct=TT[::12] if s.d==0 else TT[::24] if s.d==1 else TT[::48];co=ss(-.10,.22,TT)*np.sqrt(np.clip(1-np.clip((TT-.52)/.485,0,1)**2.2,0,1));g=nd.g=s.group(nd.L,nd.w*.5,nd.w*.5,co,7+(np.arange(n)%2),cx,ct,W,rake=.55,camb=.16,splits=.5);cu=np.where(nd.up>0,1.,-.9)[:,None,None];g.hw=g.hw*cu;g.cv=g.cv*cu;ccol=W4*(1+r.normal(0,.03,(n,1))+r.uniform(-1,1,(n,1))*np.array([.012,0,-.02]));nd.sk=r.normal(0,3.,n)*D2R
+        cx=np.array([-1,-.571,-.143,.143,.571,1.]) if s.d==0 else np.array([-1,0,1.]);ct=TT[::12] if s.d==0 else TT[::24] if s.d==1 else TT[::48];co=ss(-.10,.22,TT)*np.sqrt(np.clip(1-np.clip((TT-.52)/.485,0,1)**2.2,0,1));g=nd.g=s.group(nd.L,nd.w*.5,nd.w*.5,co,7+(np.arange(n)%2),cx,ct,W,rake=.55,camb=.16,splits=.08);cu=np.where(nd.up>0,1.,-.9)[:,None,None];g.hw=g.hw*cu;g.cv=g.cv*cu;ccol=W4*(1+r.normal(0,.03,(n,1))+r.uniform(-1,1,(n,1))*np.array([.012,0,-.02]));nd.sk=r.normal(0,3.,n)*D2R
         gc=(ccol[:,None,None]*g.tone[...,None])
         # the arm itself under the feathers
         s.ac=np.array([.150,.115,.085,.060,.040,.024,.012,.005,.0012,0,.0012,.005,.012,.024,.040,.060,.085,.115,.150]);s.asd=np.r_[np.ones(9),0,-np.ones(9)];s.aq=np.linspace(0.02,3.0,[40,22,12][s.d])
@@ -163,13 +164,20 @@ class Bird:
             for b in range(16):ph=(b+.5*(a%2))/16*360-180;add(x,ph,lerp(.090,.105,a/3)*r.uniform(.9,1.1),.040,0,0.,.30,0,-.25)
         for a,x in enumerate((.095,.055,.015,-.025,-.07,-.12,-.165)):
             for b in range(17):ph=180+(b-8+.5*(a%2))*11.;w=abs(ph-180);q=float(ss(22,60,w)*ss(-.10,-.03,x));add(x,ph,lerp(.080,.112,q)*r.uniform(.9,1.12),lerp(.042,.046,q),0,2.5+4*q,.10+.75*q,0,-.35)
+        s.skirt=len(A)
+        for a,w in enumerate((60,68,75)):                                                          # outside
+            for b,x in enumerate(np.linspace(.115,-.085,11)):
+                for g in(-1,1):add(x+.009*(a%2)+r.uniform(-.005,.005),180+g*(w+r.uniform(-2,2)),lerp(.128,.172,a/2)*(1-.30*ss(.05,.115,x))*(1-.25*ss(-.03,-.085,x))*r.uniform(.9,1.1),.044,0,2.,1.5,0,-.15)
+        for a,x in enumerate((.128,.108,.088)):                                                    # in front
+            for b,w in enumerate(np.linspace(6,60,7)):
+                for g in(-1,1):add(x+r.uniform(-.005,.005),180+g*(w+3*(a%2)+r.uniform(-2,2)),(.105-.008*a)*r.uniform(.9,1.1),.042,0,2.,1.5,0,-.15)
         nq=len(A)
-        A=np.array(A);one=np.ones(len(A));mir=np.concatenate([A[:nsc],A[:nsc]]);mir=np.concatenate([mir,A[nsc:]]);sg=np.r_[np.ones(nsc),-np.ones(nsc),np.ones(nq-nsc)];s.bx=mir;s.bs=sg;s.nsc=nsc;n=len(mir);x=np.array([-1,-.571,-.143,.143,.571,1.]) if s.d==0 else np.array([-1,0,1.]);t=TT[::8] if s.d==0 else TT[::24];co=ss(-.10,.22,TT)*np.sqrt(np.clip(1-np.clip((TT-.50)/.505,0,1)**2.1,0,1));s.rg=s.group(mir[:,2],mir[:,3]*.5,mir[:,3]*.5,co,7+(np.arange(n)%2),x,t,W,rake=.55,camb=.20,splits=.8);col=np.array([.650,.632,.604])*(1+r.normal(0,.03,(n,1)));put('re',n*s.rg.nt*s.rg.nx,s.rg.I,(col[:,None,None]*s.rg.tone[...,None]).reshape(-1,3),1.,np.repeat(np.where((mir[:,0]<-.21)&(mir[:,5]<1),4,11),s.rg.nt*s.rg.nx),s.rg.sc,s.rg.tc)
+        A=np.array(A);one=np.ones(len(A));mir=np.concatenate([A[:nsc],A[:nsc]]);mir=np.concatenate([mir,A[nsc:]]);sg=np.r_[np.ones(nsc),-np.ones(nsc),np.ones(nq-nsc)];s.bx=mir;s.bs=sg;s.nsc=nsc;s.skirt+=nsc;n=len(mir);x=np.array([-1,-.571,-.143,.143,.571,1.]) if s.d==0 else np.array([-1,0,1.]);t=TT[::8] if s.d==0 else TT[::24];co=ss(-.10,.22,TT)*np.sqrt(np.clip(1-np.clip((TT-.50)/.505,0,1)**2.1,0,1));s.rg=s.group(mir[:,2],mir[:,3]*.5,mir[:,3]*.5,co,7+(np.arange(n)%2),x,t,W,rake=.55,camb=.20,splits=.25);col=np.array([.650,.632,.604])*(1+r.normal(0,.03,(n,1)));put('re',n*s.rg.nt*s.rg.nx,s.rg.I,(col[:,None,None]*s.rg.tone[...,None]).reshape(-1,3),1.,np.repeat(np.where((mir[:,0]<-.21)&(mir[:,5]<1),4,11),s.rg.nt*s.rg.nx),s.rg.sc,s.rg.tc)
         x0=mir[:,0];ph=mir[:,1]*D2R*sg;e=1e-3;f=lambda x,p:np.stack([surface(np.array([a]),np.array([b]))[0,0] for a,b in zip(x,p)]);P=f(x0,ph);T1=unit(f(x0-e,ph)-P);T2=unit(f(x0,ph+.01)-P);N=unit(np.cross(T2,T1));N*=np.sign((N*(P-np.stack([x0,0*x0,0*x0],1))).sum(1))[:,None];o=mir[:,4]*D2R*sg;D=unit(T1*np.cos(o)[:,None]+T2*np.sin(o)[:,None]);q=ss(-.215,-.27,x0)[:,None];up=np.where(P[:,1]>-.014,1.,-1.)
         D=unit(lerp(D,unit(np.stack([-1+0*up,(-.014+.006*up-P[:,1])/mir[:,2]*.95,P[:,2]*5.],1)),q));N=unit(lerp(N,np.stack([0*up,up,P[:,2]*9.],1),q));N=unit(N-(N*D).sum(1,keepdims=True)*D)                     # the covers above and below the tail lie flat on it
         l=mir[:,5]*D2R;s.rB,s.rD,s.rN=P-N*.002,unit(D*np.cos(l)[:,None]+N*np.sin(l)[:,None]),unit(N*np.cos(l)[:,None]-D*np.sin(l)[:,None])
         # tail
-        m=12;s.tu=np.linspace(-1,1,m);L=.180-.022*np.abs(s.tu)**2;x=np.linspace(-1,1,15)[::[1,2,7][s.d]] if s.d!=1 else np.array([-1,-.571,-.143,.143,.571,1.]);t=TT[::[3,6,16][s.d]];to=ss(-.02,.3,TT)*np.sqrt(np.clip(1-np.clip((TT-.78)/.225,0,1)**2.6,0,1));s.tg=s.group(L,0*L+.035,0*L+.035,to,0*s.tu.astype(int)+9,x,t,W);put('ta',m*s.tg.nt*s.tg.nx,s.tg.I,np.array([.650,.635,.61])*s.tg.tone.reshape(-1,1),.9,2,s.tg.sc,s.tg.tc)
+        m=12;s.tu=np.linspace(-1,1,m);L=.180-.022*np.abs(s.tu)**2;x=np.linspace(-1,1,15)[::[1,2,7][s.d]] if s.d!=1 else np.array([-1,-.571,-.143,.143,.571,1.]);t=TT[::[3,6,16][s.d]];to=ss(-.02,.3,TT)*np.sqrt(np.clip(1-np.clip((TT-.78)/.225,0,1)**2.6,0,1));s.tg=s.group(L,0*L+.035,0*L+.035,to,0*s.tu.astype(int)+9,x,t,W);put('ta',m*s.tg.nt*s.tg.nx,s.tg.I,np.array([.74,.72,.69])*s.tg.tone.reshape(-1,1),1.,2,s.tg.sc,s.tg.tc)
     def rest(s,V,p,down):
         m=s.bx;t=s.rg.t[None];B,D,N=s.rB.copy(),s.rD.copy(),s.rN.copy();oo=[float(ss(0,1,np.clip(p['open'][k],0,1))) for k in(0,1)];nsc=s.nsc
         for k,sd in enumerate((1,-1)):                                                             # the shoulder feathers go a little way with the arm
@@ -180,10 +188,10 @@ class Bird:
         B[:,0]+=.285;B[:,1]+=.010
         for v in(B,D,N):v[:,0],v[:,1]=v[:,0]*c+v[:,1]*q,v[:,1]*c-v[:,0]*q
         B[:,0]-=.285;B[:,1]-=.010
-        _,_,_,_,P,Nn=s.sheets(B,D,N,m[:,8:9]*t,0*t+0*m[:,:1],down*(m[:,6:7,None]*t[...,None]),s.rg);z=s.sl['re'];V[z,:3]=P.reshape(-1,3);V[z,3:6]=Nn.reshape(-1,3);V[z,10]=np.clip(.60+.25*(m[:,0]<-.21)[:,None,None]+.6*t[...,None]+0*s.rg.sw,0,1).ravel();sp,pi=p['tail'],p['tpitch']*D2R;a=s.tu*(6+32*sp)*D2R;D=np.stack([-np.cos(a)*math.cos(pi),np.full(12,math.sin(pi)),np.sin(a)],1);N=np.tile([math.sin(pi),math.cos(pi),0.],(12,1));N[:,2]+=.22*s.tu;N=unit(N-(N*D).sum(1,keepdims=True)*D);B=np.stack([np.full(12,-.285),-.010-.0014*np.abs(s.tu)*6,.012*s.tu],1);t=s.tg.t[None];_,_,_,_,P,Nn=s.sheets(B,D,N,-.16*t+0*a[:,None],.0*t+0*a[:,None],down*(.10*t[...,None]+0*a[:,None,None]),s.tg);z=s.sl['ta'];V[z,:3]=P.reshape(-1,3);V[z,3:6]=Nn.reshape(-1,3);V[z,13]=(s.tg.thru.ravel()*.6-1).clip(-.97,0)
+        _,_,_,_,P,Nn=s.sheets(B,D,N,m[:,8:9]*t,0*t+0*m[:,:1],down*((m[:,6:7,None]*np.where(np.arange(len(m))>=s.skirt,p.get('hang',1.),1.)[:,None,None])*t[...,None]),s.rg);z=s.sl['re'];V[z,:3]=P.reshape(-1,3);V[z,3:6]=Nn.reshape(-1,3);V[z,10]=np.clip(.60+.25*(m[:,0]<-.21)[:,None,None]+.6*t[...,None]+0*s.rg.sw,0,1).ravel();sp,pi=p['tail'],p['tpitch']*D2R;a=s.tu*(6+32*sp)*D2R;D=np.stack([-np.cos(a)*math.cos(pi),np.full(12,math.sin(pi)),np.sin(a)],1);N=np.tile([math.sin(pi),math.cos(pi),0.],(12,1));N[:,2]+=.22*s.tu;N=unit(N-(N*D).sum(1,keepdims=True)*D);B=np.stack([np.full(12,-.285),-.010-.0014*np.abs(s.tu)*6,.012*s.tu],1);t=s.tg.t[None];_,_,_,_,P,Nn=s.sheets(B,D,N,-.16*t+0*a[:,None],.0*t+0*a[:,None],down*(.10*t[...,None]+0*a[:,None,None]),s.tg);z=s.sl['ta'];V[z,:3]=P.reshape(-1,3);V[z,3:6]=Nn.reshape(-1,3);V[z,13]=(s.tg.thru.ravel()*.6-1).clip(-.97,0)
     # ------------------------------------------------ legs
     def _legs(s,put,W,st):
-        u,a=[1,2,4][s.d],[1,2,4][s.d];s.lq=np.linspace(0,.66,331)[::u];p=W['leg_p'][::u,::a]*2e-6;s.lp=(p,W['leg_n'][::u,::a]/127.);c=(W['leg_c'][::u,::a]/255.)**2;ao=W['leg_a'][::u,::a]/255.;m=np.where(c[...,1]>.15,0,5);na=p.shape[1];s.tq=np.linspace(0,1,[30,14,8][s.d]);s.ta=np.arange([12,8,5][s.d])/[12,8,5][s.d]*TAU;s.toes=[(-30,.092,.0062),(2,.118,.0068),(33,.100,.0063),(168,.030,.0048)]
+        u,a=[1,2,4][s.d],[1,2,4][s.d];s.lq=np.linspace(0,.66,331)[::u];p=W['leg_p'][::u,::a]*2e-6;s.lp=(p,W['leg_n'][::u,::a]/127.);c=(W['leg_c'][::u,::a]/255.)**2;ao=W['leg_a'][::u,::a]/255.;m=np.where(c[...,1]>.15,0,5);na=p.shape[1];q_=s.lq[:,None,None];p=p*np.array([1.,0,1.])*(1-.24*np.exp(-((q_-.336)/.024)**2))+p*np.array([0,1.,0]);a_=np.arange(na)/na*TAU;rad=np.stack([np.cos(a_),0*a_,np.sin(a_)],1)[None];rad=rad*np.sign((rad*s.lp[1]).sum());bare=ss(.17,.21,q_);nn_=s.lp[1]*(1-.80*bare)+unit(rad*np.linalg.norm(s.lp[1][...,[0,2]],axis=2,keepdims=True)+s.lp[1]*[0,1,0])*(.80*bare);s.lp=(p,unit(nn_));s.lw=bare;s.tq=np.linspace(0,1,[30,14,8][s.d]);s.ta=np.arange([12,8,5][s.d])/[12,8,5][s.d]*TAU;s.toes=[(-30,.092,.0062),(2,.118,.0068),(33,.100,.0063),(168,.030,.0048)]
         for sd in(1,-1):
             put('leg%d'%sd,p.shape[0]*na,net(p.shape[0],na,True),c.reshape(-1,3),ao.ravel(),m.ravel(),(np.tile(np.arange(na)/na*.05,p.shape[0])),np.repeat(s.lq,na));nq,nn=len(s.tq),len(s.ta);tq=np.repeat(s.tq,nn);cl=np.where((tq>.86)[:,None],[.012,.011,.012],np.array([.034,.033,.037])*(1+.35*np.cos(tq*3*TAU+.4))[:,None]);put('toe%d'%sd,4*nq*nn,(net(nq,nn,True)[None]+np.arange(4)[:,None,None]*nq*nn).reshape(-1,3),np.tile(cl,(4,1)),.9,5,np.tile(tq*.1,4),np.tile(np.tile(s.ta*.006,nq),4))
         r=np.random.default_rng(3);ia,ja,L,w=[],[],[],[]
@@ -192,16 +200,17 @@ class Bird:
             for j in range(m):ia.append(np.argmin(abs(s.lq-q-r.uniform(-.004,.004))));ja.append(int(((j+.5*(k%2)+r.uniform(-.12,.12))/m%1.)*na));L.append(lerp(.056,.036,k/8)*r.uniform(.9,1.1));w.append(lerp(.038,.021,k/8))
         s.hi,s.hj=np.array(ia),np.array(ja);n=len(ia);x=np.array([-1,-.571,-.143,.143,.571,1.]) if s.d==0 else np.array([-1,0,1.]);t=TT[::12] if s.d==0 else TT[::48];co=ss(-.10,.22,TT)*np.sqrt(np.clip(1-np.clip((TT-.50)/.505,0,1)**2.1,0,1));w=np.array(w);s.hg=s.group(L,w*.5,w*.5,co,7+(np.arange(n)%2),x,t,W,rake=.55,camb=.20,splits=.8);col=np.array([.650,.632,.604])*(1+r.normal(0,.03,(n,1)))
         for sd in(1,-1):put('hose%d'%sd,n*s.hg.nt*s.hg.nx,s.hg.I,(col[:,None,None]*s.hg.tone[...,None]).reshape(-1,3),np.clip(.62+.5*t[None,:,None]+0*s.hg.sw,0,1).ravel(),11,s.hg.sc,s.hg.tc)
-    def leg(s,V,sd,K,F,side,fwd,g,toe,gy=0.):
+    def leg(s,V,sd,K,F,side,fwd,g,toe,gy=0.,fat=1.):
         """K knee and F foot in the world, side: her right, fwd: where the toes point when they stand, g: 1 on the ground.   toe=(fold 0..1, drop degrees)"""
-        L=F-K;d=np.linalg.norm(L);mx=(TIBIA+TARSUS)*.9985;L=L/d;so=.022;lim=.955*mx;st=float(ss(.6,1.,toe[0])*ss(60,82,toe[1])*ss(104,90,toe[1]));d=d-(1-g)*(1-st)*so*math.log1p(math.exp(min((d-lim)/so,40.)));d=min(d,mx);F=K+L*d;r=unit(side-(side@L)*L);h=np.cross(L,r);x=(TIBIA**2-TARSUS**2+d*d)/(2*d);y=math.sqrt(max(TIBIA**2-x*x,0));A=K+L*x+h*y;t1,t2=unit(A-K),unit(F-A);q=s.lq;w=ss(TIBIA-.024,TIBIA+.024,q)[:,None];T=unit(t1*(1-w)+t2*w);dq=np.diff(q,prepend=0.)[:,None];C=K+np.cumsum(T*dq,0);end=K+(t1*TIBIA+t2*TARSUS);i1=np.searchsorted(q,TIBIA+TARSUS)-1;C+=(end-C[min(i1,len(q)-1)])*ss(TIBIA-.05,TIBIA+.05,q)[:,None];C-=r*(sd*.024*ss(.13,0.,q))[:,None]
-        Fr=np.cross(r,T);p,n=s.lp;z=s.sl['leg%d'%sd];sw=p[...,2]*sd;V[z,:3]=(C[:,None]+Fr[:,None]*p[...,0:1]-T[:,None]*p[...,1:2]+r*sw[...,None]).reshape(-1,3);V[z,3:6]=(Fr[:,None]*n[...,0:1]-T[:,None]*n[...,1:2]+r*(n[...,2]*sd)[...,None]).reshape(-1,3)
+        L=F-K;d=np.linalg.norm(L);mx=(TIBIA+TARSUS)*.9985;L=L/d;so=.022;lim=.955*mx;st=float(ss(.6,1.,toe[0])*ss(60,82,toe[1])*ss(104,90,toe[1]));d=d-(1-g)*(1-st)*so*math.log1p(math.exp(min((d-lim)/so,40.)));d=min(d,mx);F=K+L*d;r=unit(side-(side@L)*L);h=np.cross(L,r);x=(TIBIA**2-TARSUS**2+d*d)/(2*d);y=math.sqrt(max(TIBIA**2-x*x,0));A=K+L*x+h*y;t1,t2=unit(A-K),unit(F-A);q=s.lq;w=ss(TIBIA-.024,TIBIA+.024,q)[:,None];T=unit(t1*(1-w)+t2*w);dq=np.diff(q,prepend=0.)[:,None];C=K+np.cumsum(T*dq,0);end=K+(t1*TIBIA+t2*TARSUS);i1=np.searchsorted(q,TIBIA+TARSUS)-1;C+=(end-C[min(i1,len(q)-1)])*ss(TIBIA-.05,TIBIA+.05,q)[:,None];C-=r*(sd*.024*ss(.13,0.,q))[:,None];C-=t1*(.026*ss(.15,0.,q))[:,None]                      # the top of the thigh lies inside the belly
+       
+        Fr=np.cross(r,T);p,n=s.lp;p=p*(1+(fat-1)*s.lw*np.array([1.,0,1.]));z=s.sl['leg%d'%sd];sw=p[...,2]*sd;V[z,:3]=(C[:,None]+Fr[:,None]*p[...,0:1]-T[:,None]*p[...,1:2]+r*sw[...,None]).reshape(-1,3);V[z,3:6]=(Fr[:,None]*n[...,0:1]-T[:,None]*n[...,1:2]+r*(n[...,2]*sd)[...,None]).reshape(-1,3)
         i,j=s.hi,s.hj;q0,n0=p[i,j],n[i,j];sg=np.array([1,-1,sd]);ax=np.stack([Fr[i],T[i],np.broadcast_to(r,(len(i),3))],1);B=C[i]+np.einsum('ni,nij->nj',q0*sg,ax);N=unit(np.einsum('ni,nij->nj',n0*sg,ax));tn=lambda A,B:unit(A-(A*B).sum(1,keepdims=True)*B);D=tn(T[i],N);i2=np.minimum(i+np.round(s.hg.L/(s.lq[1]-s.lq[0])).astype(int),len(s.lq)-1);N2=unit(np.einsum('ni,nij->nj',n[i2,j]*sg,ax));D2=tn(T[i],N2);wr=np.arctan2(-(D2*N).sum(1),(D2*D).sum(1))[:,None];ln=5*D2R;D,N=D*math.cos(ln)+N*math.sin(ln),N*math.cos(ln)-D*math.sin(ln);tt=s.hg.t[None];_,_,_,_,P,Nn=s.sheets(B-N*.0005,D,N,-wr*tt-.06*tt,0*tt+0*q0[:,:1],None,s.hg);z=s.sl['hose%d'%sd];V[z,:3]=P.reshape(-1,3);V[z,3:6]=Nn.reshape(-1,3)
         fold,drop=toe;dr=drop*D2R;fa=math.cos(dr)*Fr[-1]+math.sin(dr)*T[-1];fa=unit(fa);f=unit(fwd*g+fa*(1-g));up=unit(np.array([0,1.,0])*g+unit(np.cross(r,f)*1.)*(1-g)) if 1 else 0;up=unit(up-(up@f)*f);rr=np.cross(f,up);u=s.tq;nn=len(s.ta);o=[];on=[];cu=(1-g)*fold
         for an,ln,ra in s.toes:
             sp=lerp(.16,1.,g*(1-fold)+(1-g)*(1-fold)) if abs(an)<90 else 1.;a_=an*D2R*sp*sd if abs(an)<90 else math.pi-(math.pi-an*D2R)*sd;dh=math.cos(a_)*f+math.sin(a_)*rr;pi0,pi1=lerp(-10,-6,g),lerp(-46*cu-6,5.,g);
             if abs(an)>90:pi0,pi1=lerp(-30,-9,g),lerp(-20,-8,g)
-            pt=(pi0*(1-u)+pi1*u)*D2R+(-.16*np.sin(np.clip((u-.84)/.16,0,1)*1.5));t=np.cos(pt)[:,None]*dh+np.sin(pt)[:,None]*up;c=F+up*(.0115 if abs(an)<90 else .018)*0+np.cumsum(t*np.diff(u,prepend=0.)[:,None],0)*ln;lo=c[:,1]-gy;R=ra*(1-.38*u)*(1+.16*np.cos(u*3*TAU+.4)*(u<.86))*np.sqrt(np.clip(1-np.clip((u-.80)/.205,0,1)**1.6,0.0004,1));c=c+np.array([0,1.,0])*(g*(np.maximum(R*.92+.0006-lo,0)))[:,None];n1=np.cross(np.cross(t,up),t);n1=unit(n1);n2=np.cross(t,n1);N=np.cos(s.ta)[None,:,None]*n1[:,None]+np.sin(s.ta)[None,:,None]*n2[:,None];o.append((c[:,None]+N*R[:,None,None]).reshape(-1,3));on.append(N.reshape(-1,3))
+            pt=(pi0*(1-u)+pi1*u)*D2R+(-.16*np.sin(np.clip((u-.84)/.16,0,1)*1.5));t=np.cos(pt)[:,None]*dh+np.sin(pt)[:,None]*up;c=F+up*(.0115 if abs(an)<90 else .018)*0+np.cumsum(t*np.diff(u,prepend=0.)[:,None],0)*ln;lo=c[:,1]-gy;R=ra*fat*(1-.38*u)*(1+.16*np.cos(u*3*TAU+.4)*(u<.86))*np.sqrt(np.clip(1-np.clip((u-.80)/.205,0,1)**1.6,0.0004,1));c=c+np.array([0,1.,0])*(g*(np.maximum(R*.92-SINK-lo,0)))[:,None];n1=np.cross(np.cross(t,up),t);n1=unit(n1);n2=np.cross(t,n1);N=np.cos(s.ta)[None,:,None]*n1[:,None]+np.sin(s.ta)[None,:,None]*n2[:,None];o.append((c[:,None]+N*R[:,None,None]).reshape(-1,3));on.append(N.reshape(-1,3))
         z=s.sl['toe%d'%sd];V[z,:3]=np.concatenate(o);V[z,3:6]=np.concatenate(on)
     # ------------------------------------------------ all together
     def pose(s,p):
@@ -211,13 +220,19 @@ class Bird:
         th=s.Wk@(np.asarray(p['neck'],float)-p['pitch']*(np.arange(8)>=0))*D2R;w0=ss(0,.10,(s.gx-.08)/.78);th=th*w0;ps=s.Wk@(np.asarray(p['nyaw'],float))*D2R*w0;gx=s.gx;t=np.stack([np.cos(th)*np.cos(ps),np.sin(th),np.cos(th)*np.sin(ps)],1);n=np.stack([-np.sin(th)*np.cos(ps),np.cos(th),-np.sin(th)*np.sin(ps)],1);rr=np.stack([-np.sin(ps),0*ps,np.cos(ps)],1);tl=p['tilt']*D2R*ss(.45,.95,(gx-.08)/.78)[:,None];n,rr=n*np.cos(tl)+rr*np.sin(tl),rr*np.cos(tl)-n*np.sin(tl);dx=gx[1]-gx[0];m=.5*(t+np.concatenate([t[:1],t[:-1]]));m[0]=0;C=np.array([.08,0,0])+np.cumsum(m,0)*dx
         for nm,x,P,N,nj in s.skin:
             q=np.clip((x-.08)/dx,0,len(gx)-1.0001);i=q.astype(int);e=(q-i)[:,None];g=lambda a:a[i]*(1-e)+a[i+1]*e;c,t_,n_,r_=g(C),unit(g(t)),unit(g(n)),unit(g(rr));ov=np.where(x<.08,x-.08,np.where(x>.86,x-.86,0.))[:,None];c=c+t_*ov;R=np.stack([t_,n_,r_],2);z=s.sl[nm];R=np.repeat(R,nj,0);V[z,:3]=np.einsum('nij,nj->ni',R,P)+np.repeat(c,nj,0);V[z,3:6]=np.einsum('nij,nj->ni',R,N)
-        s._head(V,(C[-1],t[-1],n[-1],rr[-1]),p['blink'],p['jaw']*D2R);s.wings(V,p,down);s.rest(V,p,down)
+        s._head(V,(C[-1],t[-1],n[-1],rr[-1]),p['blink'],p['jaw']*D2R,p.get('glint',1.)*float(ss(.75,.35,p['blink'])));s.wings(V,p,down);p=dict(p,hang=s._hang(p,M,size));s.rest(V,p,down)
         z=slice(0,s.sl['leg1'].start);V[z,:3]=V[z,:3]@M.T;V[z,3:6]=V[z,3:6]@M.T
         for k,sd in enumerate((1,-1)):
             K=M@(np.array([.026,-.088,.052*sd])+0);ft=p['feet'][k];F=np.asarray(ft['at'],float)
             if ft.get('body',0):F=K+M@F
             else:F=(F-np.asarray(p['pos'],float))/size
-            yw=ft.get('yaw',p['yaw']);s.leg(V,sd,K,F,Q,np.array([math.cos(yw),0,math.sin(yw)]),ft['g'],ft['toe'],-p['pos'][1]/size)
+            yw=ft.get('yaw',p['yaw']);s.leg(V,sd,K,F,Q,np.array([math.cos(yw),0,math.sin(yw)]),ft['g'],ft['toe'],-p['pos'][1]/size,p.get('leg',1.))
         V[:,:3]=V[:,:3]*size+np.asarray(p['pos'],np.float32);return V
+    def _hang(s,p,M,size):
+        """how much her belly feathers hang over the thighs: fully when the legs are under her, not in flight"""
+        o=0.
+        for k,sd in enumerate((1,-1)):
+            ft=p['feet'][k];F=np.asarray(ft['at'],float);F=M@F if ft.get('body',0) else (F-np.asarray(p['pos'],float))/size-M@np.array([.026,-.088,.052*sd]);o+=.5*float(ss(.05,.60,-F[1]/(np.linalg.norm(F)+1e-9)))
+        return .10+.90*o
     def head_at(s,p):
         V=s.pose(p);return V[s.sl['eye1'],:3].mean(0),V[s.sl['billu'],:3][-1]

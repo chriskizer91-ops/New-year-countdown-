@@ -1,11 +1,21 @@
 """the pictures of the water.   python3 look.py still 1 6 11 16 21 26 31      (SIZE=960x540 while trying)     python3 look.py pictures   python3 look.py strip"""
 import sys
 from model import *
-from runner import *;import boots as bo
+from runner import *;from wet import contact
+import importlib.util as iu
 film=Film(end=60.,out=OUT+'water');act=film.act;R=np.random.default_rng(5);N=110;FAR=np.stack([R.uniform(-24,24,N),R.uniform(.5,17,N),-R.uniform(6,44,N)],1);YA=R.uniform(-.4,.4,N);_KP={}
 def pool(name,*a,**k):
     if name not in _KP:_KP.clear();_KP[name]=Pool(*a,**k)
     return _KP[name]
+def family():
+    """the family of models/family, loaded beside us (both folders have a model.py)"""
+    if 'water_family' not in sys.modules:
+        p=os.path.join(HERE,'..','family');was={k:sys.modules.pop(k,None) for k in('model','look','body','clothes','sculpt','skin')};sys.path.insert(0,p);sp=iu.spec_from_file_location('water_family',os.path.join(p,'model.py'));m=iu.module_from_spec(sp);sys.modules['water_family']=m;sp.loader.exec_module(m);m.bodies_at(0.)
+        sys.path.remove(p)
+        for k,v in was.items():
+            sys.modules.pop(k,None)
+            if v is not None:sys.modules[k]=v
+    return sys.modules['water_family']
 def lamps(T,near=(),sz=.32,far=1.,only=None):
     """far lanterns, and a few small ones set by hand: x y z (size)"""
     p=FAR.copy();s=np.full(N,far)
@@ -27,13 +37,14 @@ def hang(T):
 # 4  boots
 @act(15,20)
 def boots_(T):
-    W_=pool('b',-.75,-.80,1.4,fn=3072);B=[bo.stand(1,(-.075,0,-.05),yaw=.35),bo.stand(-1,(.07,0,-.20),yaw=-.10,pitch=.42)];q=W_.at(T,step(T,T-.30,-.085,.06,.085,1.2),step(T,T-1.0,.075,-.06,.085),contacts=[meniscus(b) for b in B]);q['bodies']=B+q['bodies'];return dict(cam=((.16,.135,.56),(.0,.070,-.02),33),focus=.54,K=5.,**lamps(T,[(-.62,.30,-.75,.38),(.70,.62,-1.6,.38),(-.2,1.3,-3.,.5),(.60,.45,.65,.38),(-1.5,1.5,2.3,1.),(1.7,1.3,2.6,1.),(-.3,2.6,3.4,1.)]),**q)
+    F=family();W_=pool('b',-.78,-.92,1.5,fn=3072);q=dict(cam=((.13,.150,.62),(.005,.078,-.02),34),focus=.60,K=5.,bodies=F.family(T,(0,0,-.05),math.pi,wind=.3,at=dict(smallest=((-.075,0,-.045),math.pi-.30),father=((.235,0,-.36),math.pi+.22)),only=['smallest','father'],acts=lambda w,T:[('free',1.)],key=(.86,.20,.46,.10,.055,.026)),**lamps(T,[(-.62,.30,-.75,.38),(.70,.62,-1.6,.38),(-.2,1.3,-3.,.5),(.60,.45,.65,.38),(-1.5,1.5,2.3,1.),(1.7,1.3,2.6,1.),(-.3,2.6,3.4,1.)]))
+    return contact(q,T,pool=W_,things=[step(T,T-.30,-.085,.06,.085,1.2),step(T,T-1.0,.075,-.06,.085)])
 # 5  salt under the water, and the net of light
 @act(20,25)
-def salt(T):W_=pool('s',-.45,-.62,.9,fn=3072);return dict(cam=((.03,.27,.40),(.0,-.02,-.02),40),focus=.46,K=3.4,**lamps(T,[(-.62,.42,-.80,.30),(.75,.34,-.45,.30),(.10,.9,-2.2,.4)]),**W_.at(T,step(T,T-.9,.16,-.02,.03,.8)))
+def salt(T):W_=pool('s',-.60,-.82,1.18,n=1152,fn=3072);return dict(cam=((.03,.27,.40),(.0,-.02,-.02),40),focus=.46,K=3.4,**lamps(T,[(-.62,.42,-.80,.30),(.75,.34,-.45,.30),(.10,.9,-2.2,.4)]),**W_.at(T,step(T,T-.9,.16,-.02,.03,.8)))
 # 6  the same place an hour later: a film of water over salt that is drying
 @act(25,30)
-def dry(T):W_=pool('d',-.45,-.62,.9,fn=3072,depth=.0055,breath=.012);return dict(cam=((.03,.20,.40),(-.05,-.0,-.06),40),focus=.42,K=3.4,**lamps(T,[(-.62,.36,-.80,.30),(.75,.34,-.45,.30),(.10,.9,-2.2,.4)]),**W_.at(T))
+def dry(T):W_=pool('d',-.60,-.82,1.18,n=1152,fn=3072,depth=.0055,breath=.012);return dict(cam=((.03,.20,.40),(-.05,-.0,-.06),40),focus=.42,K=3.4,**lamps(T,[(-.62,.36,-.80,.30),(.75,.34,-.45,.30),(.10,.9,-2.2,.4)]),**W_.at(T))
 # 7  in the film: the truck stands still in the air of its own spray (film/acts.py, second 12.6)
 lin=lambda t:np.stack([12.*(np.asarray(t)-30),0*np.asarray(t)],1);liny=lambda t:np.zeros(np.shape(t));SS=tyres(lin,liny,28.,32.,5200,22,1.25);_WK=[]
 @act(30,35)
@@ -41,8 +52,8 @@ def film_(T):
     s=30+.040*(T-30);x=float(lin(np.array([s]))[0,0]);eye=np.array([x-4.6,.42,3.1]);at=np.array([x-1.7,.62,.5]);f=(at-eye)/np.linalg.norm(at-eye);r_=np.cross(f,[0,1,0]);r_/=np.linalg.norm(r_);u_=np.cross(r_,f)
     if not _WK:_WK.append(Water(-14,-10,28,2048,1.1,28.6,wake(lin,liny,SS)))
     w=_WK[0];w.to(s) if w.T<s else None;b,q=lenses(spray(SS,s,.16,.0015,1.1,warm=.22),eye,.0024)
-    hero=[(*(eye+f*d+r_*a*d+u_*e*d),R) for d,a,e,R in((.46,-.345,-.085,.0265),(.52,.395,.125,.0215),(.60,.17,-.195,.0175),(.55,-.10,.235,.0125),(.66,-.50,.20,.0150),(.62,.50,-.135,.0105),(.70,-.13,-.235,.0105),(.58,.265,.045,.0062),(.52,-.215,.075,.0056),(.80,.05,.10,.0085),(.75,.38,-.245,.0080),(.60,-.43,.055,.0050),(.85,-.27,-.225,.0090),(.90,.22,.255,.0105),(.70,.12,.19,.0040),(.55,.07,-.115,.0042))]
-    h=hanging(T-30,at=eye+f*1.9,box=(1.9,1.1,1.7),n=120,least=.0015,most=.011,seed=11,hero=hero);h['beads']=h['beads'][h['beads'][:,1]>.03]
+    hero=[(*(eye+f*d+r_*a*d+u_*e*d),R) for d,a,e,R in((.62,-.345,-.085,.0128),(.60,.395,.125,.0104),(.66,.17,-.195,.0082),(.58,-.10,.235,.0066),(.74,-.50,.20,.0090),(.66,.50,-.135,.0058),(.78,-.13,-.235,.0072),(.58,.265,.045,.0034),(.52,-.215,.075,.0030),(.80,.05,.10,.0052),(.75,.38,-.245,.0060),(.60,-.43,.055,.0036),(.85,-.27,-.225,.0062),(.90,.22,.255,.0078),(.70,.12,.19,.0027),(.55,.07,-.115,.0024),(.50,-.40,-.20,.0040),(.50,-.372,-.175,.0019),(.57,-.30,-.02,.0021),(.64,.345,.09,.0026),(.52,.44,-.03,.0022),(.70,-.05,.015,.0017),(.60,.30,-.10,.0016),(.56,-.18,-.13,.0018))]
+    h=hanging(T-30,at=eye+f*1.9,box=(1.9,1.1,1.7),n=190,least=.0009,most=.0095,seed=11,hero=hero);h['beads']=h['beads'][h['beads'][:,1]>.03]
     W_=pool('f',x-5.0,-2.6,5.6,n=1536,fn=2048,crystals=26000,big=.012,clear=.46,salt=1.0,breath=.010);m=[meniscus((x+wx,z,0.,.30,.32),.005) for wx in(1.53,-1.36) for z in(-.87,.87)];o=W_.at(T,dict(beads=b),h,contacts=m,wake=w);o['parts']=q
     return dict(cam=(eye,at,37),truck=dict(x=x,z=0.,yaw=0.,spin=x/.47,steer=0.,lamps=1.,beam=.075,pitch=.01),focus=.60,K=7.5,tss=3,expo=6.8,**lamps(T,[(x-6.8,2.1,-6.,1.),(x+9.5,3.6,-13.,1.),(x-3.2,3.4,-9.,1.),(x-9.,3.6,-12.,1.),(x-5.6,1.2,-16.,1.)],only=lambda p:(p-eye)@r_<-.12*((p-eye)@f)),**o)
 PICS=dict(crown=(1.,),jet=(6.,),hanging=(11.,),boots=(16.,),close=(21.,),drying=(26.,),film=(31.,))
