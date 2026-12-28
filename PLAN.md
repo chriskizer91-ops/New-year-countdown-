@@ -10,6 +10,16 @@
 - What he is after is **the picture landing on the beat of the song**. He picks the songs.
 - Better 3D models, made by sub-agents: the little family first, then anything else that is used.
 
+## People: only from behind or as silhouettes (Christopher, 28 December)
+
+The stars of this film are **the sky and the lights**. The real family watches this countdown at home, so the film needs no faces.
+
+- No human face, not even in profile, not even small and readable. From behind, or a dark shape against the light. Nothing else.
+- Never larger than a third of the picture height, no close hands or mittens, and in most shots nobody at all.
+- Every shot of the stories that lived from a face is replaced by something the sky, the water, the lanterns or the guests do. Each part has its own small hero instead: part 1 the fallen star, part 2 the little lantern of the night without a moon, part 3 the smallest blue frog, part 4 the whale and 2027.
+- The faces are kept for a later film: `models/family` (faces.py, heads.npz, pictures/heads_*.jpg).
+- The violet and rose 2027 is approved.
+
 ## The four parts
 
 Lengths follow the songs he picks. Everything happens in one place on one night, so the parts belong together.

@@ -46,6 +46,9 @@ class Clay:
     def eye(s,c,a,hu,hl,R,lean=0.,k=.001,op=1,both=True):
         def m(q):q[:,0]*=-1;q[:,[6,9,12]]*=-1
         s._a(4,op,k,[np.r_[c,a,hu,hl,np.asarray(R).ravel(),lean]],both,m);return s
+    def cuts(s,Y,k=.01,op=0):
+        """a head made of level cuts.  rows of Y, evenly spaced from below: y, half width, front, back, where it is widest, how square in front, behind"""
+        Y=np.asarray(Y,float);o=np.zeros((len(Y),16));o[:,:7]=Y;o[:,7]=Y[0,0];o[:,8]=Y[1,0]-Y[0,0];s._a(5,op,k,o,False,None);return s
     def put(s,other,R,o,m=1.):
         """clay made in its own place, set down in this one: rows of R are its axes here, o its nought, m its size.  a mirror: det R < 0"""
         R=np.asarray(R,float)

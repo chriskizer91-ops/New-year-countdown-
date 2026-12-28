@@ -14,9 +14,13 @@ static inline f dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}static inline V cro
 static inline f cl(f x,f a,f b){return x<a?a:x>b?b:x;}
 // a volume: type 0 egg, 1 tube of stations, 2 box, 3 half space.   op 0 add, 1 carve, 2 keep only what is inside
 struct Pr{int type,op,i0,n;f k,pad0,pad1,pad2;};
-// stations: 16 floats.  egg: centre3 radii3 R9.   tube: centre3 radius normal3 flat.   box: centre3 half3 R9 round.   half space: point3 normal3.   type 4 the opening of an eye: centre3 halfwidth up down R9 lean
+// stations: 16 floats.  egg: centre3 radii3 R9.   tube: centre3 radius normal3 flat.   box: centre3 half3 R9 round.   half space: point3 normal3.   type 5 a head of level cuts.   type 4 the opening of an eye: centre3 halfwidth up down R9 lean
 struct St{f v[16];};
 static inline f egg2(f a,f b,f ra,f rb){f k0=sqrtf(a*a/(ra*ra)+b*b/(rb*rb))+1e-9f,k1=sqrtf(a*a/(ra*ra*ra*ra)+b*b/(rb*rb*rb*rb))+1e-9f;return k0<.02f?-min(ra,rb):k0*(k0-1)/k1;}
+// a head: level cuts one above the other, evenly spaced.  a station: y, half width, front, back, where it is widest, how square in front and behind;  the first one also: lowest y, step
+static inline f cut5(const f*s,int n,f x,f y,f z){f q=cl((y-s[7])/s[8],0,n-1.001f);int i=(int)q;q-=i;const f*a=s+16*max(i-1,0),*b=s+16*i,*c=s+16*(i+1),*d=s+16*min(i+2,n-1);f v[6];for(int k=0;k<6;k++){f B=b[k+1],C=c[k+1],m0=(C-a[k+1])*.5f,m1=(d[k+1]-B)*.5f;f q2=q*q,q3=q2*q;v[k]=(2*q3-3*q2+1)*B+(q3-2*q2+q)*m0+(-2*q3+3*q2)*C+(q3-q2)*m1;}
+  f w=max(v[0],.0005f),h=z>v[3]?v[1]-v[3]:v[3]-v[2];h=max(h,.0005f);f nn=z>v[3]?v[4]:v[5];f u=fabsf(x)/w,t=fabsf(z-v[3])/h;return powf(powf(u+1e-6f,nn)+powf(t+1e-6f,nn),1/nn)-1;}
+static f head5(const f*s,int n,V p){f y1=s[7]+s[8]*(n-1),yc=cl(p.y,s[7],y1),out=p.y-yc;const f e=.0006f;f F=cut5(s,n,p.x,yc,p.z);f ys=yc+e>y1?-e:e;f gx=(cut5(s,n,p.x+e,yc,p.z)-cut5(s,n,p.x-e,yc,p.z))/(2*e),gz=(cut5(s,n,p.x,yc,p.z+e)-cut5(s,n,p.x,yc,p.z-e))/(2*e),gy=(cut5(s,n,p.x,yc+ys,p.z)-F)/ys;f g2=gx*gx+gz*gz;f g=sqrtf(g2+min(gy*gy,g2*1.6f));f d=F/max(g,6.f);if(out!=0){f o=max(d,0.f);return sqrtf(o*o+out*out);}return d;}
 static f vol(const Pr&P,const St*S,V p){const f*s=S[P.i0].v;
   if(P.type==0){V d=p-V{s[0],s[1],s[2]};f x=d.x*s[6]+d.y*s[7]+d.z*s[8],y=d.x*s[9]+d.y*s[10]+d.z*s[11],z=d.x*s[12]+d.y*s[13]+d.z*s[14];x/=s[3];y/=s[4];z/=s[5];f k0=sqrtf(x*x+y*y+z*z);x/=s[3];y/=s[4];z/=s[5];f k1=sqrtf(x*x+y*y+z*z);f m=min(s[3],min(s[4],s[5]));return k0<.05f?-m:max(k0*(k0-1)/k1,-m*2);}
   if(P.type==1){f best=1e9;for(int j=0;j<P.n-1||(j==0&&P.n==1);j++){const f*a=S[P.i0+j].v,*b=P.n>1?S[P.i0+j+1].v:a;V A{a[0],a[1],a[2]},B{b[0],b[1],b[2]},ba=B-A,pa=p-A;f l=dot(ba,ba)+1e-12f,h=cl(dot(pa,ba)/l,0,1);f r=a[3]+(b[3]-a[3])*h;V d=pa-ba*h;f fl=a[7]+(b[7]-a[7])*h;f q;
@@ -24,6 +28,7 @@ static f vol(const Pr&P,const St*S,V p){const f*s=S[P.i0].v;
       if(q<best)best=q;}return best;}
   if(P.type==2){V d=p-V{s[0],s[1],s[2]};f x=fabsf(d.x*s[6]+d.y*s[7]+d.z*s[8])-s[3]+s[15],y=fabsf(d.x*s[9]+d.y*s[10]+d.z*s[11])-s[4]+s[15],z=fabsf(d.x*s[12]+d.y*s[13]+d.z*s[14])-s[5]+s[15];f X=max(x,0.f),Y=max(y,0.f),Z=max(z,0.f);return sqrtf(X*X+Y*Y+Z*Z)+min(max(x,max(y,z)),0.f)-s[15];}
   if(P.type==4){V d=p-V{s[0],s[1],s[2]};f x=d.x*s[6]+d.y*s[7]+d.z*s[8],y=d.x*s[9]+d.y*s[10]+d.z*s[11],z=d.x*s[12]+d.y*s[13]+d.z*s[14],a=s[3];f u=cl(x/a,-.995f,.995f),q=1-u*u;f top=s[4]*powf(q,.60f)*(1+s[15]*u),bot=-s[5]*powf(q,.72f);f g1=cl(-2*u*.60f/q*top/a,-2.5f,2.5f),g2=cl(-2*u*.72f/q*bot/a,-2.5f,2.5f);f e=max((y-top)/sqrtf(1+g1*g1),(bot-y)/sqrtf(1+g2*g2));if(fabsf(x)>a*.995f)e=sqrtf((fabsf(x)-a)*(fabsf(x)-a)+y*y);return max(e,-z);}
+  if(P.type==5)return head5(s,P.n,p);
   return dot(p-V{s[0],s[1],s[2]},V{s[3],s[4],s[5]});}
 static inline f smin(f a,f b,f k){if(k<=1e-6f)return min(a,b);f h=max(k-fabsf(a-b),0.f)/k;return min(a,b)-h*h*k*.25f;}
 static inline f join(f d,f e,int op,f k){return op==0?smin(d,e,k):op==1?-smin(-d,e,k):-smin(-d,-e,k);}

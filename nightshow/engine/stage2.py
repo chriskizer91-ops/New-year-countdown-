@@ -26,7 +26,7 @@ def turn(d,ax,a):
 class Stage2(Stage):
     C.leviathan.argtypes=[p,p,i,i,p,p,i,p,i,i,i,p,p,p,p,i,p,p,p,p,f,p];C.levi_sheet.argtypes=[p,p,i,i,f,p]
     def near_whale(s,X,Z,w,h,cc,wq,q,un,S,S2,wl,amb,ln,t,deep):
-        nq=wq['near'];V=nq['V'];hue=np.array(wq.get('hue',(.55,.50,1.,.35,.75,1.)),np.float32);pr=np.array([wq['scale'],wq.get('glow',1.),t,wq.get('wave',-99.),wq.get('lit',1.),*nq['prm']],np.float32)
+        nq=wq['near'];V=nq['V'];hue=np.array(wq.get('hue',(.55,.50,1.,.35,.75,1.)),np.float32);pr=np.array([wq['scale'],wq.get('glow',1.),t,wq.get('wave',-99.),wq.get('lit',1.),*nq['prm']],np.float32);pr=np.concatenate([pr,np.array([0.,1.,0.,0.,0.,.035],np.float32)[max(len(pr)-14,0):],np.zeros(8,np.float32)])
         for mode in((2,1) if un else (0,)):
             if mode==2 and V[:,1].min()>0 or mode!=2 and V[:,1].max()<0:continue
             fd=wq.get('fade',1.)*(wq.get('mirror',1.) if mode==1 else 1.)
@@ -69,7 +69,7 @@ class Stage2(Stage):
                     fd=wq.get('fade',1.)*(wq.get('mirror',1.) if mode==1 else 1.)
                     if fd>0:C.whale(P(X),P(Z),w,h,br(cc),P(V),len(V),P(SKIN.I),len(SKIN.I)//3,mode,w_ss,br(S),br(S2),P(wl),len(wl),P(amb),br(ln),wq['scale'],wq.get('glow',1.),t,wq.get('wave',-99.),wq.get('lit',1.),P(hue),fd,P(deep))
             own=T.get('own') if T is not None else None                                            # a truck that brings its own painter: solid first, people in it and round it, then its glass
-            if own:own(0,P(X),P(Z),w,h,br(cc),un,br(S),br(S2),br(S3),tl,amb,br(ln),t)
+            if own:own.scene=(L_,d,s,q);own(0,P(X),P(Z),w,h,br(cc),un,br(S),br(S2),br(S3),tl,amb,br(ln),t)
             for bq in q.get('bodies',[]):
                 if bq.get('clear'):continue
                 V=bq['V'];kb=np.array(bq.get('key',(0,1,.3,0,0,0)),np.float32);bv=wl0.copy();bv[:,3:]*=bq.get('bl',9.);am=np.ascontiguousarray((amb*bq.get('amb',.75)).astype(np.float32))
@@ -80,7 +80,7 @@ class Stage2(Stage):
             if T is not None and not own:
                 pp,n=s.truck_parts(T);pr=props(T.get('lampsU',T.get('lamps',1.)) if un else T.get('lamps',1.),T.get('brake',0.));mud=np.array(T.get('mud',[.5,1.2]),np.float32);C.truck(P(X),P(Z),w,h,br(cc),pp,n,un,q.get('tss',2),P(pr),br(S),br(S2),br(S3),P(tl),len(tl),P(amb),.55,br(ln),T['x'],1.2,T['z'],P(mud))
             C.ztest(P(Z))
-            if len(L_):z=(L_[:,:3]-eye)@fw;o=np.argsort(-z,kind='stable');L2,d2=np.ascontiguousarray(L_[o]),np.ascontiguousarray(d[o]);C.lanterns(P(X),P(Z),w,h,br(cc),P(L2),P(d2),len(L2),br(ln),P(s.paper),s.paper.shape[0],P(s.dec),512,s.best)
+            if len(L_):z=(L_[:,:3]-eye)@fw;o=np.argsort(-z,kind='stable');L2,d2=np.ascontiguousarray(L_[o]),np.ascontiguousarray(d[o]);C.lantern_round(ct.c_float(q.get('round',0.)));C.lanterns(P(X),P(Z),w,h,br(cc),P(L2),P(d2),len(L2),br(ln),P(s.paper),s.paper.shape[0],P(s.dec),512,s.best);C.lantern_round(ct.c_float(0.))
             if own:own(1,P(X),P(Z),w,h,br(cc),un,br(S),br(S2),br(S3),tl,amb,br(ln),t)
             if len(BR):C.birds(P(X),w,h,br(cc),P(BR),len(BR),br(ln),un,P(kd))
             if EV is not None and not env:

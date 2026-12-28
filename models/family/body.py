@@ -8,9 +8,10 @@ def joints(who):
     """where the joints are"""
     h,y,f,w,hs=TALL[who];m=lambda a,b:(a+(b-a)*y)*h;sx=m(.1015,.0965)*(1-.075*f);hx=m(.0530,.0500)*(1+.05*f);J={}
     J['hip']=(0,m(.530,.492),0);J['waist']=(0,m(.603,.575),-.004);J['chest']=(0,m(.700,.668),-.010*h);J['neck']=(0,m(.838,.800),-.012*h);J['head']=(0,m(.872,.838),-.004*h)
-    sh=m(.8160,.7600);ua,fa=m(.168,.163),m(.146,.141);a=math.radians(37);b=math.radians(29);d1=np.array([math.sin(a),-math.cos(a),-.02]);d2=np.array([math.sin(b),-math.cos(b),.20]);d1/=np.linalg.norm(d1);d2/=np.linalg.norm(d2)
+    sh=m(.8160,.7600);ua,fa=m(.168,.163),m(.146,.141);w_=who in('child','smallest');a=math.radians(52 if w_ else 47);b=math.radians(47 if w_ else 41)     # everything is sewn with the arms well out: nothing grows together under them
+    d1=np.array([math.sin(a),-math.cos(a),-.02]);d2=np.array([math.sin(b),-math.cos(b),.20]);d1/=np.linalg.norm(d1);d2/=np.linalg.norm(d2)
     for s,k in((1,'L'),(-1,'R')):
-        M=np.array([s,1,1]);J['clav'+k]=(s*.022*h,sh+.004*h,.010);S=np.array([s*sx,sh,-.010*h]);J['arm'+k]=S;J['elb'+k]=S+d1*M*ua;J['wri'+k]=J['elb'+k]+d2*M*fa;J['thi'+k]=(s*hx,m(.522,.485),0);J['kne'+k]=(s*(hx+m(.008,.014)),m(.282,.265),.006*h);J['ank'+k]=(s*(hx+m(.012,.022)),m(.050,.054),-.006*h);J['toe'+k]=(s*(hx+m(.022,.034)),.018*h,.070*h)
+        M=np.array([s,1,1]);J['clav'+k]=(s*.022*h,sh+.004*h,.010);S=np.array([s*sx,sh,-.010*h]);J['arm'+k]=S;J['elb'+k]=S+d1*M*ua;J['wri'+k]=J['elb'+k]+d2*M*fa;J['thi'+k]=(s*hx,m(.522,.485),0);J['kne'+k]=(s*(hx+m(.002,.004)),m(.282,.265),.006*h);J['ank'+k]=(s*(hx+m(.004,.008)),m(.050,.054),-.006*h);J['toe'+k]=(s*(hx+m(.014,.022)),.018*h,.070*h)
     J={k:np.array(v,float) for k,v in J.items()};e=h-.115*hs;J['eyes']=np.array([0,e,.012*h]);return J
 def frame(X,up):
     """rows: along X, up, across"""

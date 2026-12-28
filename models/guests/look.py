@@ -1,136 +1,87 @@
-"""the five guests in the film's own light.   python3 look.py still 1 11 21 31 41     (every guest has ten seconds of its own)
-   python3 look.py motion     the strip     python3 look.py steps [name ..]     how far any corner moves between two pictures
-   python3 look.py cost       seconds a picture     python3 look.py hand     draws everything in pictures/"""
-import sys,os;HERE=os.path.dirname(os.path.abspath(__file__));os.environ.setdefault('NIGHTSHOW_OUT',os.path.join(HERE,'..','..','nightshow','out','guests'));sys.path[:0]=[HERE,os.path.join(HERE,'..','..','nightshow','engine')]
+"""the three guests in part 3's own light, cameras and seconds.      python3 look.py still 128.6 141.5 123.4      (T is the second of the song; 200 and later: portraits; 300 Octave, 310 Ringlet)
+   python3 look.py hand       every picture in pictures/         python3 look.py strip     the movement      python3 look.py steps     how far a corner moves between two pictures      python3 look.py cost      seconds a picture, seconds to open"""
+import sys,os;HERE=os.path.dirname(os.path.abspath(__file__));os.environ.setdefault('NIGHTSHOW_OUT',os.path.join(HERE,'..','..','nightshow','out','guests'));sys.path[:0]=[HERE,os.environ.get('NIGHTSHOW_ENGINE',os.path.join(HERE,'..','..','nightshow','engine'))]
 from runner import *
-import model as M
-film=Film(end=160.,out=OUT+'film');act=film.act;R=np.random.default_rng(5)
-def field(n,box,seed,T,rise=.12,size=1.,near=None):
-    """lanterns in a box ((x0,x1),(y0,y1),(z0,z1)), drifting up slowly"""
-    r=np.random.default_rng(seed);p=np.stack([r.uniform(*b,n) for b in box],1);ya=r.uniform(-.5,.5,n);k=np.arange(n)
-    if near is not None:p[:len(near)]=near
-    p=p+np.stack([.25*np.sin(T*.4+k),rise*T+.1*np.sin(T*.6+k*2),0*k],1);A,U,d=lanterns(p,math.pi/2+ya+.05*T,size,1.,T,k);return dict(A=A,Ad=d,U=U,Ud=d)
-def more(F,pos,size,T,fire=1.):
-    """a few lanterns more, held by somebody"""
+import importlib.util;ENG=sys.modules['kit'].__file__.rsplit('/',1)[0]
+from scipy.interpolate import PchipInterpolator
+import guests as G,word as W_
+def neighbour(name,mod='model'):
+    """the family, the crane: they have a model.py too, so they are opened under a name of their own"""
+    d=os.path.join(HERE,'..',name);k=name+'_'+mod
+    if k in sys.modules:return sys.modules[k]
+    sys.path.insert(1,d);s=importlib.util.spec_from_file_location(k,os.path.join(d,mod+'.py'));m=importlib.util.module_from_spec(s);sys.modules[k]=m;s.loader.exec_module(m);return m
+fam=lambda:neighbour('family');crane=lambda:neighbour('crane')
+A3=G.A3;film=Film(end=400.,out=OUT+'film');act=film.act;ss=G.ss;mix=G.mix;R=np.random.default_rng(5)
+def cam(n,T,hand=None,roll=0.):
+    """the camera of a shot, as it stands in shots.json"""
+    c=W_.SHOTS[n-1]['camera'];K=c['keys'];t=[k[0] for k in K];f=lambda j:np.array(PchipInterpolator(t,np.array([np.atleast_1d(k[j]) for k in K],float))(np.clip(T,t[0],t[-1])));return cam_(tuple(f(1)),tuple(f(2)),float(f(3)[0]),T,c.get('hand',.3) if hand is None else hand,roll)
+def field(n,box,seed,T,rise=.12,size=1.,near=None,fire=1.):
+    """lanterns in a box ((x0,x1),(y0,y1),(z0,z1)), drifting up slowly.   near: rows x y z [size] that stand first"""
+    r=np.random.default_rng(seed);p=np.stack([r.uniform(*b,n) for b in box],1);ya=r.uniform(-.5,.5,n);k=np.arange(n);sz=np.full(n,float(size))
+    if near is not None:
+        for i,a in enumerate(near):
+            p[i]=a[:3]
+            if len(a)>3:sz[i]=a[3]
+    p=p+np.stack([.25*np.sin(T*.4+k),rise*(T%40)+.1*np.sin(T*.6+k*2),0*k],1)*np.where(np.arange(n)<len(near or []),.12,1.)[:,None];A,U,d=lanterns(p,math.pi/2+ya+.05*T,sz,fire,T,k);return dict(A=A,Ad=d,U=U,Ud=d)
+def more(F,pos,size,T,fire=1.,yaw=None):
     if not len(pos):return F
-    k=np.arange(len(pos))+400;A,U,d=lanterns(np.asarray(pos,float),math.pi/2+.3*np.sin(k),size,fire,T,k);return dict(A=np.concatenate([F['A'],A]),Ad=np.concatenate([F['Ad'],d]),U=np.concatenate([F['U'],U]),Ud=np.concatenate([F['Ud'],d]))
-def guest(q,g):
-    """hangs a guest into a moment"""
-    q=dict(q);q['bodies']=q.get('bodies',[])+g['bodies']
-    if len(g.get('parts',[])):p=np.asarray(g['parts'],float).reshape(-1,11);q['parts']=np.concatenate([q['parts'],p]) if 'parts' in q else p
-    if len(g.get('lights',[])):q['lights']=list(q.get('lights',[]))+list(g['lights'])
-    return q
-def on_water(T,where,lc,q=lambda q:0.,yaw=0.):return dict(after=lambda B,c:people(B,c,T,where,lc,q,yaw=yaw),afterU=lambda B,c:people(B,c,T,where,lc,q,True,yaw=yaw))
-# 1  the choir
-SING=[[1.,5.],[1.5,5.5],[1.9],[2.6],[.7,3.],[1.25,4.],[2.2]]                # when each of the seven sings
-@act(0,10)
-def choir(T):
-    t=T;g=M.choir(t,(0,0,-.2),sing=SING);F=field(70,((-9,9),(.5,5.5),(-24,-3.5)),3,t,.05,.55,near=[(-1.75,.60,-2.2),(1.75,.42,-1.5),(.62,1.3,-3.2)])
-    return guest(dict(cam=cam_((.0,.33,2.05),(-.02,.31,-.3),36,T,.3),focus=2.15,K=24.,expo=6.8,amp=.0009,**F),g)
-@act(10,20)
-def frog_close(T):
-    t=T-10;g=M.frog(t,(0,0,0),.25,.5,1,[1.],fine=True);F=field(40,((-9,9),(.25,5.5),(-22,-2.2)),3,t,.05,.55,near=[(-1.0,.72,.9),(1.9,.9,-1.9),(.55,1.05,-2.6)])
-    return guest(dict(cam=((.0,.34,1.75),(.0,.19,0),30),focus=1.7,K=8.,expo=6.8,**F),g)
-# 2  octave
-@act(20,30)
-def octave(T):
-    t=T-20;g=M.octave(t);F=field(100,((-40,40),(4,26),(-80,-24)),8,t,.12);L_=np.array(g['lamps']);F=more(F,L_[:,:3],L_[:,3],t,L_[:,4]);lc=np.array([.16,.10,.08])
-    return guest(dict(cam=cam_((-.6,1.55,9),(1.4,4.0,-12),54,T,.5),expo=6.6,amp=.0012,deep=(.004,.007,.022,.9),**on_water(T,(-2.9,0,-3.4),lc),**F),g)
-# 3  ringlet
-@act(30,40)
-def ringlet(T):
-    t=T-30+4;g=M.ringlet(t,ticks=[.2+.5*i for i in range(20)],look=(4,1.2,-9));F=field(120,((-60,50),(4,34),(-90,-20)),9,t,.12);lc=np.array([.12,.085,.07])
-    return guest(dict(cam=cam_((2,2.0,9),(3,4.9,-14),60,T,.5),expo=6.6,amp=.0010,lights=[[12,6,-6,1.2,.8,.5]],after=lambda B,c:people(B,c,T,(4,0,-9),lc,lambda q:.0),afterU=lambda B,c:people(B,c,T,(4,0,-9),lc,lambda q:.0,True),**F),g)
-# 4  umbrella
-def umb(T,cam,where,at=(0,26,-46),R_=27.,**k):
-    g=M.umbrella(T,at,R_,eye=cam[0]);F=field(80,((-70,70),(2,20),(-100,-8)),10,T,.12);lc=np.array([.13,.10,.16]);return guest(dict(cam=cam,expo=6.6,amp=.0010,wl=.6,tl=.1,**on_water(T,where,lc),**F,**k),g)
-@act(40,50)
-def umbrella(T):return umb(T-40+1,cam_((0,1.7,20),(2.5,16.,-46),62,T,.4),(-5.5,0,-7),(0,27,-46),29.)
-@act(95,100)
-def umbrella_under(T):return umb(T-95+1,((-5,1.4,-28),(1,24,-47),84),(0,0,-46))
-# 5  old salt
-@act(50,60)
-def salt_high(T):
-    t=T-50;g=M.salt(t,(3,-11,-15),-.50,30.);F=field(85,((-60,60),(3,26),(-120,14)),11,t,.12,near=[(-3.5,2.4,-3),(3.6,3.4,-5.5),(.4,5.,-7),(-1.8,3.9,-1)])
-    return guest(dict(cam=cam_((0,40,50),(1.5,-2.4,-11.5),57,T,.3),expo=6.8,amp=.0012,deep=(.003,.006,.020,.022),r0=.50,floor=.7,**on_water(T,(0,0,-4),np.array([.22,.15,.12])),**F),g)
-# close ones, to judge the clay
-@act(70,80)
-def octave_close(T):
-    t=T-70;g=M.octave(t);F=field(100,((-40,40),(4,26),(-80,-24)),8,t,.12,near=[(-1.6,2.2,-4.6),(4.2,3.6,-7.2)]);L_=np.array(g['lamps']);F=more(F,L_[:,:3],L_[:,3],t,L_[:,4])
-    return guest(dict(cam=((.3,1.5,-3.),(3.7,1.7,-15.2),40),focus=11.,K=10.,expo=6.6,deep=(.004,.007,.022,.9),**F),g)
-@act(80,90)
-def ringlet_close(T):
-    t=T-80+5;g=M.ringlet(t,ticks=[.2+.5*i for i in range(20)],look=(4,1.2,-9));F=field(120,((-60,50),(4,34),(-90,-20)),9,t,.12,near=[(8.2,2.6,-6.6),(12.6,1.6,-7.6)]);h=g['head']
-    return guest(dict(cam=(h+V(-4.6,-1.2,6.),h+V(.4,.0,0),38),focus=7.5,K=10.,expo=6.6,**F),g)
-def salt_at(T,H,yaw,size=30.,**k):
-    """Old Salt, set down so that her head is at H"""
-    c,s=math.cos(yaw),math.sin(yaw);h=V(0,-.015+.12*math.sin(k.get('head_up',0)),-1.12)*size;return M.salt(T,V(*H)-V(c*h[0]+s*h[2],h[1],-s*h[0]+c*h[2]),yaw,size,**k)
-@act(100,110)
-def salt_close(T):
-    t=T-100;g=salt_at(t,(5.4,2.9,-12.5),math.pi-.90,19.,head_up=.04,parts=('head',),wake=.7,key=(-.65,.35,.60,.085,.060,.060));F=field(70,((-40,40),(4,24),(-90,-26)),12,t,.12,near=[(-1.2,3.4,-5.5),(-6.2,4.6,-9.),(1.6,6.2,-10.)])
-    return guest(dict(cam=cam_((-.8,1.6,8.5),(2.2,3.6,-12),50,T,.4),expo=6.7,amp=.0012,deep=(.004,.007,.022,.9),**on_water(T,(-3.6,0,-3.5),np.array([.15,.10,.09])),**F),g)
-@act(110,120)
-def umbrella_mirror(T):return umb(T-110+1,cam_((0,1.8,17),(0,3.2,-46),74,T,.4),(-.2,0,2.),r0=.62)
-# how each of them is seen first: only a little
-@act(120,125)
-def glimpse_choir(T):
-    t=T-120;g=M.choir(t,(0,0,-.2),sing=[[],[],[],[1.],[],[],[]]);g=dict(g,bodies=[dict(b,amb=.35,key=(0,1,0,0,0,0)) for b in g['bodies']]);F=field(26,((-9,9),(1.2,6),(-40,-14)),3,t,.05,.55)
-    return guest(dict(cam=cam_((.0,.33,2.05),(-.02,.31,-.3),36,T,.3),focus=2.15,K=24.,expo=6.2,amp=.0009,gsky=.45,**F),g)
-@act(125,130)
-def glimpse_octave(T):
-    t=T-125;g=M.octave(t,up=[0,.0,.62,.0,0,.55,.58,0],head=False);F=field(70,((-40,40),(4,26),(-80,-24)),8,t,.12)
-    return guest(dict(cam=cam_((-.6,1.55,9),(1.4,3.0,-12),54,T,.5),expo=6.4,amp=.0012,**on_water(T,(-2.9,0,-3.4),np.array([.10,.07,.07])),**F),dict(g,lamps=[]))
-@act(130,135)
-def glimpse_ringlet(T):
-    t=T-130+4;w=M._C.setdefault('way',M.Way(M.ARCH,M.NECK));low=np.nonzero(w.X[:,1]<-1.9)[0];low=low[(w.X[low,0]>-7)&(w.X[low,0]<12)];g=M.ringlet(t,head=float(w.g[low[-1]]),ticks=[.2+.5*i for i in range(20)]);g=dict(g,bodies=g['bodies'][:2]);F=field(80,((-60,50),(4,34),(-90,-30)),9,t,.12)
-    return guest(dict(cam=cam_((0,1.8,6),(-7,4.2,-40),44,T,.5),expo=6.4,amp=.0010,**on_water(T,(2.5,0,-5),np.array([.08,.07,.08])),**F),g)
-@act(135,140)
-def glimpse_umbrella(T):
-    t=T-135+1.75;g=M.umbrella(t,(0,27,-30),29.,eye=(0,1.7,10));F=field(40,((-70,70),(2,20),(-100,-50)),10,t,.12)
-    return guest(dict(cam=cam_((0,1.7,10),(1,2.4,-30),31,T,.5),expo=6.4,amp=.0010,wl=.3,tl=.05,**on_water(T,(-2,0,-4),np.array([.09,.08,.12])),**F),g)
-@act(140,145)
-def glimpse_salt(T):
-    t=T-140+1.1;g=M.salt(t,(1.2,-17,-6),-.50,42.,bright=5.);F=field(60,((-60,60),(4,26),(-120,-20)),11,t,.12)
-    return guest(dict(cam=cam_((0,4.2,10),(0,.4,-8),50,T,.5),expo=6.4,amp=.0010,deep=(.003,.006,.020,.26),r0=.5,**on_water(T,(0,0,-2),np.array([.12,.08,.07])),**F),g)
-HERO=dict(choir=1.1,octave=21.2,ringlet=31.,umbrella=41.3,salt=51.)
-def crop_sheet(items,f,w=960,cols=2,cap=54,gap=14):
-    """pictures with a line of words under each"""
-    h=w*9//16;rows=(len(items)+cols-1)//cols;im=Image.new('RGB',(cols*w+(cols+1)*gap,rows*(h+cap)+gap),(14,11,24));d=ImageDraw.Draw(im);F_=ImageFont.truetype(FONTS+'Poppins-Regular.ttf',26)
-    for i,(a,tx) in enumerate(items):
-        r=i//cols;n=min(len(items)-r*cols,cols);x=gap+(i%cols)*(w+gap)+(cols-n)*(w+gap)//2;y=gap+r*(h+cap);im.paste(Image.fromarray(cv2.resize(a,(w,h),interpolation=cv2.INTER_AREA)),(x,y));d.text((x+6,y+h+8),tx,font=F_,fill=(226,214,236))
-    im.save(f,quality=90);print(f,im.size)
-MOVE=dict(choir=.6,octave=20.3,ringlet=26.,umbrella=40.2,salt=50.)
-def motion():
-    """eight pictures over two seconds for each guest"""
-    rows=[np.hstack([cv2.resize(film.draw(int(round((max(t0,30.) if n=='ringlet' else t0)*FPS+2*k/7*FPS))),(480,270),interpolation=cv2.INTER_AREA) for k in range(8)]) for n,t0 in MOVE.items()];cv2.imwrite(HERE+'/pictures/motion.jpg',np.vstack(rows)[...,::-1],[1,90])
-def steps(names,seconds=8.):
-    """how far any corner goes between two pictures 1/30 s apart, over eight seconds, in metres and in points of a 1080p picture.  A body is compared with itself: with the nearest one that has as many corners; one without a partner is counted as 'appears'"""
-    for n in names:
-        f=[x for x in film.acts if x[0]<=max(MOVE[n],{'ringlet':30.}.get(n,0))<x[1]][0][2];old=None;best=(0,);px=(0,);p99=0;new=[];N_=int(seconds*30)
-        for i in range(N_+1):
-            T=MOVE[n]+i/30;q=f(T);eye,_,fov=q['cam'][:3];b=[(x['V'][:29440,:3] if n=='octave' and k<8 else x['V'][::1+len(x['V'])//400000,:3]).copy() for k,x in enumerate(q['bodies'])]
-            if old is not None:
-                for k,p in enumerate(b):
-                    c=[o for o in old if o.shape==p.shape]
-                    if not c:new.append((i,k,None));continue
-                    o=min(c,key=lambda o:float(np.linalg.norm(o[::97].mean(0)-p[::97].mean(0))))
-                    if np.linalg.norm(o[::97].mean(0)-p[::97].mean(0))>.2*(1 if n=='choir' else 10):new.append((i,k,round(float(np.ptp(p,0).max()),3)));continue
-                    d=np.linalg.norm(o-p,axis=1);m=int(d.argmax());p99=max(p99,float(np.percentile(d,99)));s=d/np.maximum(np.linalg.norm(p-np.asarray(eye),axis=1),.1)*540/math.tan(math.radians(fov)/2);h=int(s.argmax())
-                    if d[m]>best[0]:best=(float(d[m]),round(T,2),k,p[m].round(2).tolist())
-                    if s[h]>px[0]:px=(float(s[h]),round(T,2),k)
-            old=b
-        print(f'{n}: largest step {best[0]*100:.1f} cm (second {best[1]}, body {best[2]}, at {best[3]}), 99% of corners under {p99*100:.1f} cm; on the screen at most {px[0]:.1f} points of 1080; appears: {new}',flush=True)
+    k=np.arange(len(pos))+400;A,U,d=lanterns(np.asarray(pos,float),math.pi/2+.3*np.sin(k) if yaw is None else yaw,size,fire,T,k);return dict(A=np.concatenate([F['A'],A]),Ad=np.concatenate([F['Ad'],d]),U=np.concatenate([F['U'],U]),Ud=np.concatenate([F['Ud'],d]))
+KEY=(.70,.35,.55,.16,.095,.055)                                   # a warm light from the side for faces
+CLEAR=(.003,.006,.020,.022);MURK=(.004,.007,.022,.9)              # how the water looks into the deep: the whole turtle, or only what stands out of it
+for f_ in ('shots_salt.py','shots_choir.py','shots_umbrella.py','shots_others.py'):
+    if os.path.exists(HERE+'/'+f_):exec(open(HERE+'/'+f_).read())
+
+def close(T0,f,ls,n=60,fps=30.,c=None,only=()):
+    """moves f(T) for n pictures: largest step of any corner between two pictures, and the largest change of that step (a snap would show there)"""
+    if only and not any(x in ls for x in only):return
+    a=[];p=[];old=None;v=None;pr=[]
+    for i in range(n):
+        X=[b['V'][:,:3] for b in f(T0+i/fps)];X=np.concatenate(X) if X else np.zeros((0,3))
+        if old is not None and len(old)==len(X)>0:
+            d=X-old;a.append(np.linalg.norm(d,axis=1).max())
+            if c is not None:
+                e=np.asarray(c[0],float);w=G.unit(np.asarray(c[1],float)-e);r=G.unit(np.cross(w,A3(0,1,0)));u=np.cross(r,w);k=540/math.tan(math.radians(c[2])/2);S=lambda X:np.stack([(X-e)@r,(X-e)@u],1)/((X-e)@w)[:,None]*k;pr.append(np.linalg.norm(S(X)-S(old),axis=1)[(X-e)@w>.2].max())
+            if v is not None and len(v)==len(d):p.append(np.linalg.norm(d-v,axis=1).max())
+            v=d
+        else:v=None
+        old=X
+    print(f'{ls}: largest step {max(a)*100:.2f} cm a picture, largest change of step {max(p)*100:.2f} cm'+(f', on the screen {max(pr):.0f} of 1080 points' if pr else ''),flush=True)
+def steps(only=()):
+    import functools;close=functools.partial(globals()['close'],only=only)
+    c=cam(3,25.);close(17.9,lambda T:G.frog(T,(-.72,0,-.32),.3,.70,0,[19.13,20.15],cam=c[0])['bodies'],'the big red frog sings (.70 m, camera of shot 3)',c=cam(3,18.8));close(24.8,lambda T:G.frog(T,(0,0,0),0.,.24,4,[25.6,26.1,26.4],cam=c[0])['bodies'],'the small blue frog, three notes in .8 s (.24 m)',c=cam(3,25.));close(60.,lambda T:G.frog(T,(0,0,0),0.,.36,2,[],cam=c[0])['bodies'],'a frog at rest, with one blink',95,c=cam(3,25.))
+    close(125.,lambda T:salt14(T,eye=cam(14,T)[0],under=1.)['bodies'],'Old Salt comes up out of the water (head 6.6 m)',c=cam(14,126.));close(127.4,lambda T:salt14(T,eye=cam(14,T)[0],under=1.)['bodies'],'her eye opens',c=cam(14,128.));close(141.9,lambda T:G.salt_at(T,(2.9,.84,-.35),math.pi/2,8.,parts=('head',),notes=[],neck=(4.6,-3.2,-1.),calm=.93,open_=1-ss(142.6,143.86,T),smile=ss(142.4,143.86,T),cam=(0,1,3))['bodies'],'nose to nose: she smiles and closes her eye (head 2.8 m)',c=cam(16,142.));close(118.,lambda T:G.salt(T,(0,-12,-3),-.35,30.,notes=[])['bodies'],'the whole turtle swims (60 m)',c=cam(13,122.))
+    f=lambda T:[b for b in G.umbrella(T,(0,24,-17),20.,beats=[74.86],light=[],open_=1-.97*ss(80.17,83.2,2*80.17+3.03-T) if T>79 else 1.,rain=0.)['bodies'] if len(b['V'])==768*8];close(73.9,f,'the edge of the umbrella closes for a beat (40 m)',c=cam(8,74.));close(80.1,f,'the umbrella opens in 3 s',95,c=cam(8,81.))
 def cost():
-    """seconds a picture, with and without the guest: the best of three each, because the machine may be shared"""
-    film.ready();b3=lambda f:min((lambda a:(f(),time.time()-a)[1])(time.time()) for _ in range(3))
-    for n,t in dict(HERO,frog_close=11.04,octave_close=71.,ringlet_close=81.,umbrella_under=96.,salt_close=101.).items():
-        i=int(round(t*FPS));film.draw(i);a=b3(lambda:film.draw(i));f=[x for x in film.acts if x[0]<=t<x[1]][0][2];q=dict(film.base);q.update(f(i/FPS+1e-4));q['t']=t;q.pop('puffs',None);k=sum(len(b['I'])//3 for b in q['bodies']);q['bodies']=[];b=b3(lambda:film.S.picture(dict(q)));print(n,'with',round(a,2),'without',round(b,2),'extra',round(a-b,2),'triangles',f'{k:,}',flush=True)
-def hand():
-    """all pictures of the folder"""
-    P_=HERE+'/pictures/';os.makedirs(P_,exist_ok=True);d=lambda t:film.draw(int(round(t*FPS)));w=lambda n,a:cv2.imwrite(P_+n+'.jpg',a[...,::-1],[1,90]);L=[]
-    for i,(n,t) in enumerate(HERO.items()):a=d(t);w(f'{i+1}_{n}',a);L.append((a,f'{i+1}  '+NAMES[n]));print(n,flush=True)
-    crop_sheet(L,P_+'all.jpg');crop_sheet([(d(t),x) for t,x in((11.04,'The Choir, the gold one, on his note'),(71.,'Octave: lanterns in her eyes'),(81.,'Ringlet: every piece of his back is another cloth'),(96.,'Umbrella from below: a rose window'),(101.,'Old Salt: her head, asleep a moment ago'),(111.,'Umbrella and her other half'))],P_+'close.jpg');crop_sheet([(d(t),x) for t,x in((121.,'1  one small light in the dark'),(126.,'2  something reaches up'),(131.,'3  rings that stand on the water'),(136.,'4  light that falls like rain'),(141.1,'5  the ground lights up under their feet'))],P_+'glimpses.jpg');w('4b_umbrella_from_below',d(96.));w('3b_ringlet_close',d(81.))
-NAMES=dict(choir='The Choir',octave='Octave',ringlet='Ringlet',umbrella='Umbrella',salt='Old Salt')
+    import subprocess
+    for n,s in(('the seven frogs',"import guests as G;G.choir(1.)"),('one frog',"import guests as G;G.frog(1.,(0,0,0),0.,.36,2)"),('Umbrella',"import guests as G;G.umbrella(1.)"),('Old Salt, all of her',"import guests as G;G.salt(1.)"),('Old Salt, her head',"import guests as G;G.salt(1.,parts=('head',))")):
+        t=[float(subprocess.run([sys.executable,'-c',"import sys,time;sys.path[:0]=[%r,%r];import kit,guests_tools;t=time.time();%s;print(time.time()-t)"%(HERE,ENG,s)],capture_output=True,text=True).stdout.split()[-1]) for _ in range(2)];print(f'{n}: ready in {min(t):.1f} s',flush=True)
+    for n,f in(('the seven frogs',lambda T:G.choir(T,sing=W_.sing())),('Umbrella',lambda T:G.umbrella(T,(0,26,-46),27.,lit=W_.petals(10))),('Old Salt, all of her',lambda T:G.salt(T,lit=W_.answer())),('Old Salt, her head',lambda T:G.salt(T,parts=('head',)))):
+        g=f(98.);t=time.time()
+        for i in range(5):g=f(98.+i/30)
+        print(f"{n}: {(time.time()-t)/5:.2f} s a picture to move, {sum(len(b['I'])//3 for b in g['bodies']):,} triangles",flush=True)
+def flash(a,b,fps=15):
+    """how often a quarter of the picture flashes: pairs of a rise and a fall of a tenth of full light within one second (small pictures, never written)"""
+    n=int((b-a)*fps);L=[]
+    for i in range(n):x=(cv2.resize(film.draw(int(round((a+i/fps)*30))),(48,27),interpolation=cv2.INTER_AREA)/255.)**2.2;L.append(x@[.2126,.7152,.0722])
+    L=np.array(L);lo=L[0].copy();hi=L[0].copy();d=np.zeros(L[0].shape,int);U=[];D=[]
+    for x in L[1:]:
+        up=(x-lo>.1)&(d!=1);dn=(hi-x>.1)&(d!=-1);U.append(up);D.append(dn);d=np.where(up,1,np.where(dn,-1,d));lo=np.where(up|dn,x,np.minimum(lo,x));hi=np.where(up|dn,x,np.maximum(hi,x))
+    U,D=np.array(U,int),np.array(D,int);q=[max((np.minimum(U[i:i+fps].sum(0),D[i:i+fps].sum(0))>=k).mean() for i in range(max(1,len(U)-fps+1))) for k in(1,2,3,4)]
+    print(f'{a} to {b}: mean light {L.mean(axis=(1,2)).min():.3f} to {L.mean(axis=(1,2)).max():.3f}; in the worst second this much of the picture flashes once {q[0]*100:.0f} %, twice {q[1]*100:.0f} %, three times {q[2]*100:.0f} %, four times {q[3]*100:.0f} % (more than three over 25 % would be too much)',flush=True)
+def strip(name,ts,cols=6,w=480):
+    I=[cv2.resize(film.draw(int(round(t*30)))[...,::-1],(w,w*9//16),interpolation=cv2.INTER_AREA) for t in ts];cv2.imwrite(HERE+'/pictures/'+name,np.vstack([np.hstack(I[i:i+cols]) for i in range(0,len(I),cols)]),[1,90])
+HAND={'1_choir.jpg':30.0,'1b_choir_nose_to_nose.jpg':47.45,'1c_choir_close.jpg':215.0,'4_umbrella.jpg':86.65,'4b_umbrella_beside.jpg':97.75,'4c_umbrella_close.jpg':261.2,'5_salt.jpg':128.75,'5b_salt_nose_to_nose.jpg':142.25,'5d_salt_close.jpg':241.6,'5c_salt_from_above.jpg':122.95,'together.jpg':150.60}
+def hand(names=None):
+    os.makedirs(HERE+'/pictures',exist_ok=True)
+    for n,t in HAND.items():
+        if names and not any(x in n for x in names):continue
+        cv2.imwrite(HERE+'/pictures/'+n,film.draw(int(round(t*30)))[...,::-1],[1,90]);print(n,flush=True)
 if __name__=='__main__':
-    a=sys.argv[1] if len(sys.argv)>1 else ''
-    motion() if a=='motion' else steps(sys.argv[2:] or list(MOVE)) if a=='steps' else cost() if a=='cost' else hand() if a=='hand' else film.main()
+    import time;a=sys.argv[1:]
+    if a and a[0]=='hand':hand(a[1:])
+    elif a and a[0]=='steps':steps(a[1:])
+    elif a and a[0]=='cost':cost()
+    elif a and a[0]=='flash':flash(float(a[1]),float(a[2]))
+    elif a and a[0]=='strip':
+        L=[16.4,18.2,19.6,21.2,23.6,28.4, 124.6,125.8,127.0,127.8,128.6,130.7, 77.0,79.6,81.4,83.4,84.6,86.6, 116.4,117.6,118.6,120.4,122.4,124.0];strip('motion.jpg',L)
+    else:film.main()

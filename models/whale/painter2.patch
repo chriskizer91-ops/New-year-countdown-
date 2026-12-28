@@ -1,0 +1,194 @@
+--- a/paint.ispc
++++ b/paint.ispc
+@@ -288,22 +288,34 @@
+   foreach_unique(k in li){f4 a=ltex(M,k,u,v);f4 b=ltex(M,k+1,u,v);o=a+(b-a)*lf;}
+   f4 r;r.x=slope8(o.x);r.y=slope8(o.y);r.z=(o.z-128.f)*(1.f/127.f);r.w=o.w*(1.f/255.f);return r;}
+ static inline f3 cross3(f3 a,f3 b){return v3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
+-// one layer of stars that sit in the hide: x y in star cells
++// one layer of stars that sit in the hide: x y in star cells.  only the eye still uses this one (the night in her pupil)
+ static inline float lstar(float x,float y,uniform int o_,uniform float f_,float px,float small,float t,float vr,float &w){int a=(int)floor(x);int b=(int)floor(y);float k=h1(a+o_*131,b);float cx=a+.2f+.6f*h1(a,b+977);float cy=b+.2f+.6f*h1(a+313,b);float d2=((x-cx)*(x-cx)+(y-cy)*(y-cy)*vr*vr)/(f_*f_);float rr=(.010f+.017f*k*k*k*(o_==0?1.7f:1.f))*(o_<3?1.f:o_==3?.42f:.20f);float r0=rr*small;float r2=r0*r0+px*px*.45f;float amp=ss(o_==0?.62f:.70f,1.f,k)*(o_==0?2.0f:o_==1?.85f:o_==2?.45f:.30f);float tw=.65f+.35f*sin(t*(1.5f+3*k)+k*60);w=h1(a+71,b+5);
+   float edge=min(min(x-a,a+1-x),min(y-b,b+1-y)*vr)/f_;float core=r0*r0/r2*ex(-min(d2/r2,60.f));float halo=(1-small)*.13f*ex(-min(d2/(rr*rr*2.f+px*px),60.f))*ss(0,.07f*8/max(f_,8.f),edge);return amp*tw*(core*(1+1.2f*(1-small))+halo);}
++// a star in her skin is a round point of light from wherever it is seen: its distance is measured on the picture, not on the skin.  mu mv: metres that one step of u and v is worth, va vb: how far skin directions run away from the eye
++// far away the many small ones melt together and only the few bright ones are left, each one always as wide as the dots of the picture need it: nothing blinks when she moves
++static inline float wstar(float x,float y,uniform int o_,uniform float f_,float mu,float mv,float va,float vb,float px,uniform float t,float &w){
++  float af=floor(x);float bf=floor(y);int a=(int)af;int b=(int)bf;float k=h1(a+o_*131,b);uniform float dens=o_==0?.40f:o_==1?.32f:.26f;float q=(k-1+dens)/dens;if(q<=0)return 0;
++  float lod=1-ss(.16f,.42f,px*f_/max(min(mu,mv),.015f));if(lod<=0)return 0;
++  float cx=af+.28f+.44f*h1(a,b+977);float cy=bf+.28f+.44f*h1(a+313,b);float mx=(x-cx)/f_*mu;float my=(y-cy)/f_*mv;float p=mx*va+my*vb;float d2=max(mx*mx+my*my-p*p*.90f,0.f);
++  float q2=q*q;float q8=q2*q2*q2*q;uniform float sz=o_==0?1.f:o_==1?.72f:o_==2?.42f:o_==3?.21f:.11f;uniform float br=o_==0?1.f:o_==1?.75f:o_==2?.55f:o_==3?.42f:.34f;
++  float r=(.0036f+.0026f*q2+.0050f*q8)*sz+px*(.10f+.22f*q8);float r2=r*r+px*px*.62f;float amp=(.11f+.30f*q2+1.15f*q8)*br;float tw=.80f+.20f*sin(t*(.9f+1.7f*k)+k*60);w=h1(a+71,b+5);
++  float halo=q8*.10f*ex(-min(d2/(r2*12.f),60.f));float ed=min(min(x-af,af+1-x),min(y-bf,bf+1-y));return amp*tw*lod*(r*r/r2*ex(-min(d2/r2,60.f))+halo)*ss(0.f,.16f,ed);}
+ // prm: 0 scale 1 glow 2 time 3 wave 4 lit 5 stars 6 relief 7 scars 8 wet 9 seconds the water has run 10 how strongly fins let light through 11 eye light 12 0 13 sharp near
+-export void leviskin(uniform float out[],const uniform float G[],uniform int n,const uniform Cam &c,const uniform Sky &S,const uniform Sky &S2,const uniform float L[],uniform int m,const uniform float sh[],uniform float under,const uniform float prm[],const uniform float hue[],const uniform LMap M[],uniform float sub){
+-  uniform float scale=prm[0];uniform float glow=prm[1];uniform float t=prm[2];uniform float wave=prm[3];uniform float lit=prm[4];uniform float wetp=prm[8];uniform float iss=1.f/scale;
++//      14 a dark warm eye (the calf) 15 metres along her that one step of s is worth at the eye 16 blaze: she stands in front of bright fire 17 singing 18 light in the eye 19 how wide her bright edge is, metres.   edge: 1 on her outline, 0 inside
++export void leviskin(uniform float out[],const uniform float G[],uniform int n,const uniform Cam &c,const uniform Sky &S,const uniform Sky &S2,const uniform float L[],uniform int m,const uniform float sh[],uniform float under,const uniform float prm[],const uniform float hue[],const uniform LMap M[],uniform float sub,const uniform float edge[]){
++  uniform float scale=prm[0];uniform float glow=prm[1];uniform float t=prm[2];uniform float wave=prm[3];uniform float lit=prm[4];uniform float wetp=prm[8];uniform float iss=1.f/scale;uniform float blaze=prm[16];
+   foreach(i=0...n){
+     float g_[16];for(uniform int j=0;j<16;j++){
+       #pragma ignore warning(perf)
+       g_[j]=G[i*16+j];}
+-    f3 N={g_[0],g_[1],g_[2]};f3 P={g_[3],g_[4],g_[5]};float s=g_[6];float th=g_[7];float kf=g_[8];f3 Sd={g_[9],g_[10],g_[11]};float ao=g_[12];float e0=g_[13];float e1=g_[14];float e2_=g_[15];int kd=(int)(kf+.5f);
++    f3 N={g_[0],g_[1],g_[2]};f3 P={g_[3],g_[4],g_[5]};float s=g_[6];float th=g_[7];float kf=g_[8];f3 Sd={g_[9],g_[10],g_[11]};float ao=g_[12];float e0=g_[13];float e1=g_[14];float e2_=g_[15];int kd=(int)(kf+.5f);float edg=edge[i];
+     f3 V={P.x-c.px,P.y-under*c.py,P.z-c.pz};float dist=len(V);V=norm(V);float nv=-dot(N,V);if(nv<0){N=N*-1.f;nv=-nv;}float px=dist/(c.f*scale)*sub;
+     Sd=norm(Sd-N*dot(Sd,N));f3 Bd=cross3(N,Sd);f3 Nb=N;                                    // Nb: the big shape, N: with every wrinkle
+     bool skin_=kd<4;bool body=kd==0||kd==3;float kind=kd==3?0:kf;float ath=abs(th);
++    float seam=kd==0?sat(e1):kd==1?sat(e2_):0.f;                                          // 1 where a flipper grows out of her
+     float pale=0;float open=1;
+-    if(skin_){f4 q={0,0,0,1};if(body){float w=ss(.48f,.72f,s);if(w<1)q=lmap(M[0],s,th,px);if(w>0){f4 qb=lmap(M[1],s,th,px);q=q+(qb-q)*w;}}else if(kd==1)q=lmap(M[2],s,th,px);else q=lmap(M[3],s,th,px);if(!body)q.y=q.y*e1;
++    if(skin_){f4 q={0,0,0,1};if(body){float w=ss(.48f,.72f,s);if(w<1)q=lmap(M[0],s,th,px);if(w>0){f4 qb=lmap(M[1],s,th,px);q=q+(qb-q)*w;}}else if(kd==1)q=lmap(M[2],s,th,px);else q=lmap(M[3],s,th,px);if(!body)q.y=q.y*(e1<0?-1.f:1.f);
++      float qk=(1-ss(.25f,.95f,seam))*(body?ss(0.f,mix(.50f,1.0f,prm[14]),s+4.86f):1.f);q.x=q.x*qk;q.y=q.y*qk;q.z=q.z*qk;q.w=mix(1.f,q.w,qk);
+       if(kd==3){f4 q2=lmap(M[4],e0,e1,px);float w=1-ss(.80f,1.f,e1);q.x=q.x+q2.x*w;q.y=q.y+q2.y*(th<0?-w:w);q.w=q.w*mix(1.f,q2.w,w);q.z=q.z+q2.z*w;}
+       uniform float rl=prm[6];N=norm(N-Sd*(q.x*rl)-Bd*(q.y*rl));pale=q.z>0?q.z*prm[7]:q.z;open=mix(1.f,q.w,min(rl,1.f));
+       // finer than any map: the grain of living skin
+@@ -317,49 +329,76 @@
+       float th1=ss(lev,lev+.20f,r1);float th2=ss(lev,lev+.20f,r2);flm=mix(th2,th1,ss(.35f,.65f,ws))*sat(wetp*1.5f);wet=max(flm,.55f*sat(wetp));
+       float k=flm*.62f*(1-ss(.012f,.05f,px));N=norm(N+Bd*((ra-r1)*k*ws*3)*-1.f+Sd*((rb-r2)*k*(1-ws)*3)*-1.f);}
+     nv=-dot(N,V);nv=max(nv,.015f);f3 r=V+N*(2*nv);r=norm(r);f3 R=r;R.y=abs(R.y);float low=r.y<0?.5f:1.f;
+-    float belly=body?ss(1.75f,2.35f,ath):(kd==1?.75f*ss(.45f,.55f,th)+.15f:.25f);
+-    float g1=vn(s*2.1f+kind*17,th*3.1f);float g2=vn(s*9.f,th*13.f+kind*5);float pl=0;if(body){float w=cos(th*30.f);pl=belly*ss(7.5f,5.f,s)*ss(-4.7f,-3.9f,s)*w;}
+-    float alb=mix(.035f,.24f,belly)*(.72f+.40f*g1+.25f*g2)*(1+.35f*pl);f3 al={alb*.86f,alb*.95f,alb*1.12f};
+-    float pp=max(pale,0.f);al=mix3(al,v3(.30f,.31f,.34f),pp*.75f);al=al*(1+.75f*min(pale,0.f));float dark=1-.55f*belly;float thin=0;
+-    if(kd==1||kd==2)thin=ex(-e0*prm[10]);
+-    if(kd==4){al=v3(.012f,.008f,.006f);}else if(kd==5){al=v3(.26f,.17f,.07f);}else if(kd==6){al=mix3(v3(.012f,.008f,.010f),v3(.050f,.052f,.062f),ss(.45f,.95f,ao));}else if(kd==7){al=v3(.215f,.205f,.195f)*(.55f+.6f*g2+.25f*vn(s*90.f,th*150.f));}
++    float belly=body?ss(1.75f,2.35f,ath):(kd==1?.18f+.52f*(.5f+.5f*cos((th-.75f)*6.2832f)):.22f);belly=mix(belly,.42f,ss(0.f,1.f,seam));if(body)belly=mix(belly,.30f,1-ss(mix(.0f,.25f,prm[14]),mix(.35f,1.9f,prm[14]),s+4.86f));
++    float g1=vn(s*2.1f+kind*17,th*3.1f);float g2=vn(s*9.f,th*13.f+kind*5);if(body){float w=ss(.1f,mix(.8f,1.6f,prm[14]),s+4.86f);g1=mix(.5f,g1,w);g2=mix(.5f,g2,w);}{float w=ss(.2f,.9f,seam);g1=mix(g1,.5f,w);g2=mix(g2,.5f,w);}float pl=0;if(body){float w=cos(th*30.f);pl=belly*ss(7.5f,5.f,s)*ss(-4.7f,-3.9f,s)*w*(1-seam);}
++    float alb=mix(.030f,.128f,belly)*(.72f+.40f*g1+.25f*g2)*(1+.35f*pl);f3 al={alb*mix(.42f,.80f,belly),alb*mix(.60f,.86f,belly),alb*mix(1.62f,1.36f,belly)};
++    float pp=max(pale,0.f);al=mix3(al,v3(.24f,.26f,.34f),pp*.60f);al=al*(1+.75f*min(pale,0.f));float dark=1-.34f*belly;float thin=0;
++    if(kd==1||kd==2)thin=ex(-e0*prm[10])*(1-seam);
++    if(kd==4){al=v3(.012f,.008f,.006f);}else if(kd==5){al=v3(.24f,.16f,.07f);}else if(kd==6){al=mix3(v3(.012f,.006f,.014f),v3(.014f,.013f,.038f),ss(.55f,.98f,ao));al=al+v3(.012f,.004f,.010f)*e1;}else if(kd==7){al=v3(.215f,.205f,.195f)*(.55f+.6f*g2+.25f*vn(s*90.f,th*150.f));}
+     float occ=ao*open;
+     f3 dif={0,0,0};f3 sp={0,0,0};f3 bk={0,0,0};uniform float tight=60.f+360.f*prm[13];float gw=.16f+.84f*wet;
+     for(uniform int q=0;q<m;q++){uniform const float*uniform l=L+q*6;f3 e={l[0]-P.x,l[1]+.35f-P.y,l[2]-P.z};float d2=dot(e,e)+.3f;float id2=1.f/d2;e=e*sqrt(id2);float nl=dot(N,e);float w=max(nl*.8f+.2f,0.f)*id2;dif.x+=w*l[3];dif.y+=w*l[4];dif.z+=w*l[5];
+-      if(thin>.01f){float b=max(-dot(Nb,e)*.8f+.2f,0.f)*id2;bk.x+=b*l[3];bk.y+=b*l[4];bk.z+=b*l[5];}
++      if(thin>.01f||blaze>0){float b=max(-dot(Nb,e)*.8f+.2f,0.f)*id2;bk.x+=b*l[3];bk.y+=b*l[4];bk.z+=b*l[5];}
+       float cd=1-dot(R,e);float x1=(ex(-min(cd*60.f,60.f))*60.f+ex(-min(cd*tight,60.f))*tight*.35f*gw*prm[13])*id2;sp.x+=x1*l[3];sp.y+=x1*l[4];sp.z+=x1*l[5];}
+-    f3 ir={sh[0]+sh[3]*N.y,sh[1]+sh[4]*N.y,sh[2]+sh[5]*N.y};float nvm=skin_?mix(nv,max(-dot(Nb,V),.015f),.55f):nv;float fz=pow(max(1-sat(nvm),.001f),4.f);float crisp=max(.35f,wet*.9f);f3 es=mix3(skyat(S2,R),skyat(S,R),crisp);
+-    float so=kd==3?.06f+.94f*occ:.35f+.65f*occ;f3 o=al*(dif*(.32f*lit*occ)+ir*((1+1.2f*belly)*occ))+(es*low+sp*.05f*lit)*((.05f+.75f*fz)*so*(1+.5f*wet));
+-    if(thin>.01f){f3 back=skyat(S2,v3(V.x,abs(V.y),V.z));o=o+(bk*(.30f*lit)+back*.55f)*v3(.42f,.62f,.80f)*(thin*(1-.6f*fz));}
++    {float q=1.f/(1+2.f*(bk.x*.3f+bk.y*.5f+bk.z*.2f));bk=bk*q;}                              // however bright the fire behind her: it shines through, it never bleaches her
++    f3 ir={sh[0]+sh[3]*N.y,sh[1]+sh[4]*N.y,sh[2]+sh[5]*N.y};float nvm=skin_?mix(nv,max(-dot(Nb,V),.015f),.55f):nv;float fz=pow(max(1-sat(nvm),.001f),5.f);float crisp=max(.12f,wet*.9f);f3 es=mix3(skyat(S2,R),skyat(S,R),crisp);
++    if(skin_){float le=es.x*.3f+es.y*.5f+es.z*.2f;es=mix3(es,v3(le*.55f,le*.74f,le*1.50f),.80f);}                       // the glass is violet: gold of the milky way turns blue in it, never brown
++    uniform float tint=.75f*(1-.6f*wetp);{f3 q={(sp.x*.3f+sp.y*.5f+sp.z*.2f)*.95f,(sp.x*.3f+sp.y*.5f+sp.z*.2f)*.74f,(sp.x*.3f+sp.y*.5f+sp.z*.2f)*1.15f};if(skin_)sp=mix3(sp,q,tint)*(1-.45f*tint);}      // lantern light on her folds is rose, not sand
++    float so=.35f+.65f*occ;if(kd==3)so=mix(.06f+.94f*occ,so,ss(.45f,1.f,e1));f3 o=al*(dif*(.32f*lit*occ)+ir*((1+1.2f*belly)*occ))+(es*low+sp*((.034f+.016f*wet)*lit))*((.045f+.60f*fz*(1-.7f*seam))*so*(1+.5f*wet));
++    if(thin>.01f){f3 back=skyat(S2,v3(V.x,abs(V.y),V.z));o=o+(bk*(.13f*lit)+back*.21f)*v3(.42f,.50f,.86f)*(thin*(1-.6f*fz));}
+     if(flm>.01f){f3 s1=skyat(S,R);float ff=.02f+.98f*pow(max(1-sat(nv),.001f),5.f);o=o*(1-.18f*flm)+(s1*low+sp*.10f*lit)*(ff*flm*so);}
+-    f3 em={0,0,0};float rq=(s-wave)/1.1f;float run=ex(-min(rq*rq,60.f));float nvr=sat(mix(-dot(Nb,V),nv,.35f));
++    f3 em={0,0,0};float rq=(s-wave)/1.1f;float run=ex(-min(rq*rq,60.f));float nvs=sat(-dot(Nb,V));float nvr=sat(mix(nvs,nv,.35f));
+     if(skin_){
+-      // the night inside: the same stars at the same places; near, each one draws together into a point, finer ones come up from deeper down
+-      float near=1-ss(.0022f,.0120f,px);float small=mix(1.f,.30f,near);float u=s*1.25f;float v=(body?th*2.6f:th*3.4f)+kind*31;f3 Vt=V-Nb*dot(V,Nb);float iv=1.f/max(-dot(Nb,V),.40f)*.75f*near;float mt=kd==0?clamp(e0,.45f,5.f):kd==3?clamp(e2_,.45f,5.f):kd==1?2.0f:1.6f;float vr=mt*1.25f/(body?2.6f:3.4f);vr=clamp(vr,.35f,2.4f);float du=dot(Vt,Sd)*iv*1.25f;float dv=dot(Vt,Bd)*iv*(body?2.6f:3.4f)/mt*(body?-1.f:1.f);
+-      for(uniform int o_=0;o_<5;o_++){uniform float f_=o_==0?1.6f:o_==1?3.7f:o_==2?8.2f:o_==3?17.f:37.f;uniform float dp=o_==0?.03f:o_==1?.09f:o_==2?.17f:o_==3?.28f:.40f;if(o_>2&&near<.02f)continue;float w;float e=lstar((u+du*dp)*f_+o_*7.3f,(v+dv*dp)*f_+o_*3.1f,o_,f_,px,small,t,vr,w);if(o_>2)e=e*near;em.x+=e*(.62f+.38f*w);em.y+=e*(.82f+.05f*w);em.z+=e*(1.05f-.35f*w);}
+-      float uu=u+du*.22f;float vv=v+dv*.22f;{float wx=vn(uu*1.9f+17,vv*2.3f)-.5f;float wy=vn(uu*2.1f,vv*1.9f+23)-.5f;uu+=wx*.42f;vv+=wy*.42f;}float n1=vn(uu*.55f+3,vv*.9f)*.55f+vn(uu*1.6f,vv*2.3f)*.30f+vn(uu*4.1f,vv*5.7f)*.15f;float fine=0;if(near>.01f){fine=(vn(uu*10.3f,vv*13.1f)-.5f)*.16f+(vn(uu*25.f+4,vv*31.f)-.5f)*.10f+(vn(uu*61.f,vv*77.f+2)-.5f)*.06f;n1+=fine*near;}
+-      float bq=(ath-1.25f)/.55f;float band=ex(-bq*bq);float way=ss(.38f,.80f,n1)*(body?band*.8f+.2f:.35f);float dust=near*ss(.52f,.66f,vn(uu*2.7f+9,vv*4.1f)+fine*1.6f)*.55f;way=way*(1-dust);em.x+=way*.085f*hue[0]*(1+.25f*dust);em.y+=way*.085f*hue[1]*(1-.2f*dust);em.z+=way*.085f*hue[2];
+-      em=em*(prm[5]*(1-.75f*pp)*(.55f+.45f*open));
+-      float gr=body?belly*ss(7.5f,5.f,s)*ss(-4.8f,-3.6f,s)*pow(max(.5f-.5f*cos(th*30.f),.001f),6.f):ss(.80f,1.f,abs(th*2-1))*.8f;em.x+=gr*(.018f+.42f*run)*hue[3];em.y+=gr*(.018f+.42f*run)*hue[4];em.z+=gr*(.018f+.42f*run)*hue[5];
+-      float rim=pow(max(1-nvr,.001f),3.2f)*(.35f+.65f*occ)*(kd==3?.45f+.55f*ss(.80f,1.f,e1):1.f);em.x+=rim*(.13f+.4f*run)*hue[3];em.y+=rim*(.13f+.4f*run)*hue[4];em.z+=rim*(.13f+.4f*run)*hue[5];
++      // the night inside.  stars sit at fixed places in her, some deeper than others, so they slide a little against each other as she passes
++      float near=1-ss(.0022f,.0120f,px);float u=s*1.25f;float v=(body?th*2.6f:th*3.4f)+kind*31;f3 Vt=V-Nb*dot(V,Nb);float iv=1.f/max(nvs,.40f)*.75f*near;float mt=kd==0?clamp(e0,.06f,5.f):clamp(e2_,.06f,5.f);
++      if(kd==1){float K_=s*.2f;float a_=th*6.2832f;float x_=(.55f-.42f*ss(.55f,1.f,K_))*sin(a_);float y_=mix(.32f,.07f,ss(0.f,.55f,K_))*cos(a_);mt=6.2832f*sqrt(x_*x_+y_*y_)*mix(1.f,.86f,prm[14]);}else if(kd==2)mt=max(1.28f-1.0f*ss(.25f,1.f,s*.3333f),.12f);float mv=mt/(body?2.6f:3.4f);float mu=kd==3?prm[15]*.8f:kd==1?.8f*mix(1.f,.62f,prm[14]):.8f;float du=dot(Vt,Sd)*iv*1.25f;float dv=dot(Vt,Bd)*iv*(body?2.6f:3.4f)/max(mt,.45f)*(body?-1.f:1.f);
++      float va=dot(V,Sd);float vb=body?-dot(V,Bd):dot(V,Bd);float sk=kd==1?(1-ss(.03f,.45f,seam))*(.45f+.55f*ss(.10f,.32f,s*.2f)):1-.6f*ss(.80f,1.f,seam);f3 st={0,0,0};
++      for(uniform int o_=0;o_<5;o_++){uniform float f_=o_==0?1.6f:o_==1?3.7f:o_==2?8.2f:o_==3?17.f:37.f;uniform float dp=o_==0?.03f:o_==1?.09f:o_==2?.17f:o_==3?.28f:.40f;float w=.5f;float e=wstar((u+du*dp)*f_+o_*7.3f,(v+dv*dp)*f_+o_*3.1f,o_,f_,mu,mv,va,vb,px,t,w);st.x+=e*(.62f+.38f*w);st.y+=e*(.82f+.05f*w);st.z+=e*(1.05f-.35f*w);}
++      em=st*(sk*(1-.66f*blaze)*(.35f+.65f*ss(.02f,.30f,nvs))*(body?ss(.05f,mix(.40f,.70f,prm[14]),s+4.86f):1.f));
++      float uu=u+du*.22f;float vv=v+dv*.22f;float tw_=0;float tn=.45f;if(body){tw_=1-ss(mix(.10f,.20f,prm[14]),mix(1.05f,1.6f,prm[14]),s+4.86f);if(tw_>0){float r_=(s+4.86f)*mix(1.5f,1.2f,prm[14]);float a=9+r_*sin(th);float b=4+r_*cos(th);tn=.12f+.42f*vn(a*1.3f,b*1.3f)+.24f*vn(a*3.7f+2,b*3.7f);}}     // at the very tip of her nose all lines meet: there the mist lies flat over it
++      {float wx=vn(uu*1.9f+17,vv*2.3f)-.5f;float wy=vn(uu*2.1f,vv*1.9f+23)-.5f;uu+=wx*.42f;vv+=wy*.42f;}float n1=vn(uu*.55f+3,vv*.9f)*.55f+vn(uu*1.6f,vv*2.3f)*.30f+vn(uu*4.1f,vv*5.7f)*.15f;float fine=0;if(near>.01f){fine=(vn(uu*10.3f,vv*13.1f)-.5f)*.16f+(vn(uu*25.f+4,vv*31.f)-.5f)*.10f+(vn(uu*61.f,vv*77.f+2)-.5f)*.06f;n1+=fine*near;}
++      em=em*(.40f+1.15f*ss(.34f,.74f,n1));                                                                              // stars gather where the mist is, and leave dark places between
++      n1=mix(n1,.44f,ss(.25f,.95f,seam));
++
++      n1=mix(n1,tn,tw_);float bq=(ath-1.25f)/.55f;float band=ex(-bq*bq);float way=ss(.43f,.86f,n1)*mix(body?mix(band*.75f+.25f,.45f,tw_):.55f,.45f,ss(0.f,1.f,seam));float dust=(1-ss(.25f,.95f,seam))*near*ss(.52f,.66f,vn(uu*2.7f+9,vv*4.1f)+fine*1.6f)*.55f*(1-tw_);way=way*(1-dust);float ros=ss(.45f,.80f,mix(vn(uu*.9f+31,vv*1.3f+7),.55f,tw_));
++      em.x+=way*.066f*mix(hue[0],hue[0]*1.45f,ros)*(1+.25f*dust);em.y+=way*.066f*mix(hue[1],hue[1]*.80f,ros)*(1-.2f*dust);em.z+=way*.066f*hue[2];
++      float deep_=(.55f+.75f*n1)*(1-.62f*blaze);em.x+=.0015f*deep_;em.y+=.0021f*deep_;em.z+=.0082f*deep_;                                          // and never black: the blue of the night itself
++      if(body&&prm[14]>0){float a=(s+.98f)*2.6f;float b=(ath-1.30f)*4.2f;em=em+v3(.0160f,.0052f,.0105f)*(prm[14]*ex(-min(a*a+b*b,60.f)));}                 // the calf has rosy cheeks
++      em=em*(prm[5]*(1-.75f*pp)*(.55f+.45f*open)*(1+.8f*blaze));
++      float gr=body?belly*(1-seam)*ss(7.5f,5.f,s)*ss(-4.8f,-3.6f,s)*pow(max(.5f-.5f*cos(th*30.f),.001f),6.f):ss(.80f,1.f,abs(th*2-1))*.35f*(1-seam);em.x+=gr*(.012f+.42f*run)*hue[3];em.y+=gr*(.012f+.42f*run)*hue[4];em.z+=gr*(.012f+.42f*run)*hue[5];
++      // her bright edge: thin, and only where she ends.  inside of it the night goes on
++      float lk=kd==3?.45f+.55f*ss(.80f,1.f,e1):1.f;float f1=1-nvr;float rim=edg*(.12f+.88f*f1*f1)*(.068f+.40f*run)*(1+3.0f*blaze)*lk;float soft_=f1*f1*f1*(.35f+.65f*occ)*(.012f+.030f*ss(.0030f,.0010f,px)+.16f*run+.050f*blaze)*lk;            // close by, the folds of her skin catch a cool light
++      rim=rim/(1+3.4f*blaze*glow*rim);                    // in front of fire it is bright, but not so bright that it eats its own soft border
++      em.x+=rim*hue[3]+soft_*mix(hue[0],hue[3],.3f);em.y+=rim*hue[4]+soft_*mix(hue[1],hue[4],.3f);em.z+=rim*hue[5]+soft_*mix(hue[2],hue[5],.3f);
++      if(blaze>0)o=o+bk*v3(.62f,.50f,1.05f)*(.060f*blaze*(.10f+.90f*f1*f1));                                                             // the fire behind her shines through her
+       if(kd==3)em=em*(1-.9f*ss(.35f,1.f,1-ao));}
+     else if(kd==4){
+       // the eye: a ball with a bright ring of amber round a long soft pupil, and a lantern in the wet of it.  e = which way this dot looks, in the eye's own frame (x out)
+-      float rr=sqrt(e1*e1+e2_*e2_);float an=atan2(e2_,e1);float bx=e1+.15f*dot(V,Sd)*.25f;float ir_=rr/.53f;
+-      float pw=sqrt((e1*e1)/(.285f*.285f)+(e2_*e2_+.0004f)/(.195f*.195f));float pu=ss(1.10f,.90f,pw);
++      uniform float dk=prm[14];uniform float ia=1.f/(.285f+.255f*dk);uniform float ib=1.f/(.195f+.335f*dk);
++      float rr=sqrt(e1*e1+e2_*e2_);float an=atan2(e2_,e1);float ir_=rr*(1.f/mix(.53f,.74f,dk));
++      float pw=sqrt((e1*e1)*(ia*ia)+(e2_*e2_+.0004f)*(ib*ib));float pu=ss(1.10f,.90f,pw);if(dk>.5f)pu=ss(1.30f,.80f,pw);
+       float fib=.5f+.5f*sin(an*46.f+5*vn(an*4.f,rr*9.f));float fib2=vn(an*22.f+40,rr*14.f);float fur=.42f+.30f*fib2*fib+.42f*fib2+.35f*vn(an*9.f+11,rr*30.f);float iris=ss(1.02f,.90f,ir_)*(1-pu);float lim=ss(.62f,1.0f,ir_);float col=ss(1.10f,1.55f,pw);
+       f3 am=mix3(v3(.56f,.245f,.070f),v3(.165f,.074f,.032f),col)*fur*(1-.88f*lim);am=am+v3(.75f,.46f,.17f)*(ex(-min((pw-1.20f)*(pw-1.20f)*100.f,60.f))*.08f);
+-      float od=max(occ,.05f);f3 lt=dif*(.32f*lit)+ir;float lg=(lt.x+lt.y+lt.z)*.333f;o=al*lt*od+am*(iris*od)*(lt*.35f+v3(1,.8f,.6f)*lg*.25f);em=am*(iris*.105f*prm[11]*od*(.55f+.75f*ss(.10f,-.45f,e2_)));
++      am=mix3(am,v3(.30f,.105f,.030f)*fur*(1-.55f*lim),dk);
++      float od=max(occ,.05f);f3 lt=dif*(.32f*lit)+ir;float lg=(lt.x+lt.y+lt.z)*.333f;o=al*lt*od+am*(iris*od)*(lt*.35f+v3(1,.8f,.6f)*lg*.25f);em=am*(iris*mix(.105f,.085f,dk)*prm[11]*od*(mix(.55f,.22f,dk)+mix(.75f,2.3f,dk)*ss(.10f,-.45f,e2_)));
+       // the white of it, dark and veined; the night far down in the pupil
+       float scl=ss(1.0f,1.12f,ir_);f3 sc=v3(.020f,.013f,.013f)*(.6f+.8f*vn(an*7,rr*16.f));float ve=1-abs(2*vn(an*9.f+3*vn(rr*20.f,an*4.f),rr*7.f)-1);sc.x+=.007f*pow(max(ve,.001f),3.f);o=o+sc*lt*(scl*od);
+-      float st=0;for(uniform int o_=0;o_<2;o_++){uniform float f_=o_==0?22.f:51.f;float w;st+=lstar((e1+V.x*.06f)*f_,(e2_+V.y*.06f)*f_,o_,f_*(o_==0?.55f:.40f),px*4.f,.35f,t,1.f,w);}em=em+v3(.55f,.62f,1.f)*(st*pu*.03f)+v3(.0020f,.0016f,.0060f)*pu*(.2f+1.3f*vn(e1*9,e2_*11));
++      float st=0;for(uniform int o_=0;o_<2;o_++){uniform float f_=o_==0?22.f:51.f;float w;st+=lstar((e1+V.x*.06f)*f_,(e2_+V.y*.06f)*f_,o_,f_*(o_==0?.55f:.40f),px*4.f,.35f,t,1.f,w);}em=em+v3(.55f,.62f,1.f)*(st*pu*.03f*(1-.6f*dk))+v3(.0020f,.0016f,.0060f)*pu*(.2f+1.3f*vn(e1*9,e2_*11));
++      if(dk>0)em=em+v3(.0042f,.0014f,.0007f)*(dk*od*pu*ss(.10f,-.50f,e2_)*(1-ss(.5f,1.2f,pw)*.4f));                               // warmth from below in the dark of the calf's eye
+       // the wet: sky, water and every lantern, sharp
+       f3 s1=skyat(S,R);if(r.y<0)s1=s1*.45f;float ff=.030f+.97f*pow(max(1-sat(nv),.001f),5.f);o=o*(1-ff)+s1*(ff*so*1.6f);
+       f3 la={0,0,0};for(uniform int q=0;q<m*2;q++){uniform const float*uniform l=L+(q>>1)*6;uniform bool lo=(q&1)==1;f3 e={l[0]-P.x,(lo?-l[1]-.38f:l[1]+.38f)-P.y,l[2]-P.z};float d=dot(e,r);if(d<=0)continue;f3 q_=r*d-e;if(lo)q_.y=-q_.y;float sq=1.f/.34f;float ax=(q_.x*q_.x+q_.z*q_.z)*sq*sq;float ay=q_.y*(1.f/.50f);float el=sqrt(ax+ay*ay);float aa=min(.10f+px*scale*3.f/d*8.f,.7f);float nar=1.12f-.20f*ay;float k=ss(1+aa,1-aa,pow(ax*ax*nar*nar*nar*nar+ay*ay*ay*ay+1e-9f,.25f));uniform float pk=max(l[3],max(l[4],l[5]))+1e-6f;float hot=.42f+.50f*ss(.9f,-.7f,ay)+3.2f*ex(-min((ay+.62f)*(ay+.62f)*9.f+ax*14.f,60.f));float ga=ex(-min((1-d*rsqrt(dot(e,e)))*900.f,60.f))*.07f;uniform float a_=min(pk*14.f,1.f)*(lo?.35f:1.f);la.x+=(k*hot+ga)*l[3]/pk*a_;la.y+=(k*hot+ga)*l[4]/pk*a_;la.z+=(k*hot+ga)*l[5]/pk*a_;}
+-      o=o+v3(la.x,la.y*.80f,la.z*.62f)*(.36f*so*mix(1.f,.55f,ss(.3f,1.f,ff)));dark=1;}
+-    else if(kd==5){float fl=.55f+.45f*sin(t*9+floor(-s/.145f+.5f)*-2.4f);float k_=(.17f+1.1f*run)*fl*(.25f+.75f*nvr*nvr)*(.55f+.45f*ss(0.f,.15f,min(e0,1-e0)));float wd=e0*150.f;float wn=1-ss(.0006f,.0022f,px);k_=k_*(1-.35f*wn*(.5f+.5f*sin(wd*6.2831853f+2.f*dot(N,Sd))));em.x=k_*1.f;em.y=k_*.70f;em.z=k_*.34f;o=o*.45f;dark=1;}
+-    else if(kd==6){float w=max(cos(s*(6.2831853f/.145f)),0.f);float k_=e0*(.0035f+.055f*run)*(.45f+.55f*w);em.x=k_*1.f;em.y=k_*.60f;em.z=k_*.26f;o=o*(.4f+.6f*ao);float rm=pow(max(1-nvr,.001f),3.2f)*ss(.6f,1.f,ao)*(.10f+.3f*run);em.x+=rm*hue[3];em.y+=rm*hue[4];em.z+=rm*hue[5];dark=1;}
+-    else if(kd==7){float rim=pow(max(1-nvr,.001f),3.2f)*occ;em.x=rim*(.07f+.2f*run)*hue[3];em.y=rim*(.07f+.2f*run)*hue[4];em.z=rim*(.07f+.2f*run)*hue[5];dark=1;}
++      o=o+v3(la.x,la.y*.80f,la.z*.62f)*(.36f*so*mix(1.f,.55f,ss(.3f,1.f,ff)));
++      // a kind light in it that can be seen from far away
++      {float a=e1+.17f;float b=e2_-.23f;float k1=ss(.155f,.095f,sqrt(a*a+b*b*1.1f));a=e1-.19f;b=e2_+.22f;float k2=ss(.090f,.030f,sqrt(a*a+b*b))*.30f;float k=(k1+k2)*prm[18]*ss(.30f,.62f,ao)*mix(.70f*ss(1.7f,3.4f,dist*iss),1.f,dk);o=o+v3(.30f,.235f,.185f)*k;}
++      dark=1;}
++    else if(kd==5){float fl=.55f+.45f*sin(t*9+floor(-s/.145f+.5f)*-2.4f);float cov=min(1.f,e1/(.62f*px*scale));float k_=(.0015f+.205f*prm[17]+1.1f*run*(.25f+.75f*prm[17]))*mix(1.f,fl,sat(run*2+prm[17]*.6f))*(.30f+.70f*nvr*nvr)*(.05f+.95f*ss(.01f,.16f,min(e0,1-e0)))*e2_*(.25f+.75f*cov);em.x=k_*1.f;em.y=k_*.70f;em.z=k_*.34f;o=o*(.45f*cov*(.08f+.92f*prm[17]));dark=1;}
++    else if(kd==6){                                                                                                                 // the mouth: soft dark that goes round, far back in it a little warmth, and the light of the strings on the round of the gum
++       float th_=e0*e0*e0*ex(-min((s+2.45f)*(s+2.45f)*1.5f,60.f));float k_=th_*(.0008f+.0060f*prm[17]+.008f*run);em.x=k_*1.f;em.y=k_*.42f;em.z=k_*.50f;
++       // a few small stars, far inside her
++       {float st=0;for(uniform int o_=0;o_<3;o_++){uniform float f_=o_==0?2.2f:o_==1?4.6f:9.f;float w;st+=lstar(s*f_,e2_*f_,o_,f_,px,.45f,t,1.f,w)*(o_==0?1.f:.7f);}em=em+v3(.80f,.72f,1.f)*(st*.10f*e0*(1-ao)*prm[17]);}
++       em=em+v3(.0014f,.0007f,.0026f)*(e0*prm[17]);em=em+v3(.0022f,.0018f,.0078f)*(.15f+.85f*ao)+v3(.0060f,.0034f,.0050f)*((prm[17]+run)*ss(.60f,.95f,ao)*nvr*nvr);o=o*(.10f+.90f*ao);float rm=pow(max(1-nvr,.001f),3.2f)*ss(.75f,1.f,ao)*(.030f+.2f*run);em.x+=rm*hue[3];em.y+=rm*hue[4];em.z+=rm*hue[5];dark=1;}
++    else if(kd==7){float rim=pow(max(1-nvr,.001f),3.2f)*occ;em.x=rim*(.05f+.2f*run)*hue[3];em.y=rim*(.05f+.2f*run)*hue[4];em.z=rim*(.05f+.2f*run)*hue[5];dark=1;}
+     o=o+em*(glow*dark);out[i*3]=o.x;out[i*3+1]=o.y;out[i*3+2]=o.z;}}
+ // ---------- people: soft shapes grown together, in winter clothes.  R rows of 16: a(3) b(3) ra rb mat k zflat type . . . .   M rows of 8: rgb, cloth, sheen
+ static inline float wavy(float x){return sin(x);}
+--- a/leviathan.inc
++++ b/leviathan.inc
+@@ -1,3 +1,4 @@
++extern "C" int leviathan_version(){return 2;}    // 2: a thin bright edge measured on the picture, round stars, fine strings that never break up
+ // the whale close up (models/whale).  V 16 floats: pos nrm along round kind forward(3) ao e(3).   only which triangle covers a dot is kept, so that a big picture stays small in memory
+ using ispc::LMap;
+ extern "C" void levi_sheet(const float*X,const float*h,int m,int n,float sg,float*V){ // X (m,n,3) a sheet, rows round her, columns along her; h how far the skin stands out.  writes pos nrm .. forward into V
+@@ -6,19 +7,23 @@
+     o[0]=x[0]+nx*k;o[1]=x[1]+ny*k;o[2]=x[2]+nz*k;o[3]=nx;o[4]=ny;o[5]=nz;o[9]=sx*l;o[10]=sy*l;o[11]=sz*l;}}
+ extern "C" void leviathan(float*T,float*D,int W,int H,const Cam*c0,const float*V,int nv,const uint32_t*I,int nt,int mode,int ssn,const LMap*M,const Sky*S1,const Sky*S2,const float*L,int m,const float*sh,const Lens*ln,const float*prm,const float*hue,float fade,const float*deep){
+   Cam c=*c0;float U=mode==1?-1.f:1.f;static vector<float>vs;vs.resize((size_t)nv*3);float x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,zn=1e9,zf=0;
+-  for(int k=0;k<nv;k++){const float*a=V+(size_t)k*16;float sx,sy,d;if(!proj(c,a[0],a[1]*U,a[2],sx,sy,d)){vs[k*3+2]=0;continue;}vs[k*3]=sx;vs[k*3+1]=sy;vs[k*3+2]=1/d;x0=min(x0,sx);x1=max(x1,sx);y0=min(y0,sy);y1=max(y1,sy);if(sx>-W*.2f&&sx<W*1.2f&&sy>-H*.2f&&sy<H*1.2f){zn=min(zn,d);zf=max(zf,d);}}
++  for(int k=0;k<nv;k++){const float*a=V+(size_t)k*16;float sx,sy,d;if(!proj(c,a[0],a[1]*U,a[2],sx,sy,d)){vs[k*3+2]=0;continue;}if(a[8]==5.f&&a[14]>0){float w=.62f*d/c.f-a[14];if(w>0)proj(c,a[0]+a[3]*w,(a[1]+a[4]*w)*U,a[2]+a[5]*w,sx,sy,d);}vs[k*3]=sx;vs[k*3+1]=sy;vs[k*3+2]=1/d;x0=min(x0,sx);x1=max(x1,sx);y0=min(y0,sy);y1=max(y1,sy);if(sx>-W*.2f&&sx<W*1.2f&&sy>-H*.2f&&sy<H*1.2f){zn=min(zn,d);zf=max(zf,d);}}
+   if(x1<0||y1<0||x0>W||y0>H||x1<x0||zf<=0)return;auto coc=[&](float iz){return fminf(ln->K*fabsf(iz-1/ln->focus),fminf(ln->maxc,48.f));};float co=max(coc(1/zn),coc(1/zf));int pad=(int)ceilf(co)+3,ax=max(0,(int)max(x0,-1.f)-pad),ay=max(0,(int)max(y0,-1.f)-pad),bx=min(W,(int)min(x1,W+1.f)+pad+1),by=min(H,(int)min(y1,H+1.f)+pad+1),w=bx-ax,h=by-ay;if(w<=0||h<=0)return;
+   int w2=w*ssn,h2=h*ssn;size_t N=(size_t)w2*h2;static vector<uint32_t>ID;static vector<float>Zz,GG_,CC,WW;ID.assign(N,0xffffffffu);Zz.assign(N,0.f);
+   for(int k=0;k<nv;k++){vs[k*3]=(vs[k*3]-ax)*ssn;vs[k*3+1]=(vs[k*3+1]-ay)*ssn;}
+   for(int t=0;t<nt;t++){const float*a=&vs[(size_t)I[t*3]*3],*b=&vs[(size_t)I[t*3+1]*3],*e=&vs[(size_t)I[t*3+2]*3];if(a[2]<=0||b[2]<=0||e[2]<=0)continue;
+     float mx=max(a[0],max(b[0],e[0])),nx=min(a[0],min(b[0],e[0])),my=max(a[1],max(b[1],e[1])),ny=min(a[1],min(b[1],e[1]));int X0=max(0,(int)ceilf(nx-.5f)),X1=min(w2-1,(int)floorf(mx-.5f)),Y0=max(0,(int)ceilf(ny-.5f)),Y1=min(h2-1,(int)floorf(my-.5f));if(X0>X1||Y0>Y1)continue;
+     float ar=(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0]);if(fabsf(ar)<1e-9f)continue;float ia=1/ar;const float ya=V[(size_t)I[t*3]*16+1],yb=V[(size_t)I[t*3+1]*16+1],ye=V[(size_t)I[t*3+2]*16+1];bool cut=mode==2?(ya>0||yb>0||ye>0):(ya<0||yb<0||ye<0);if(cut&&(mode==2?(ya>0&&yb>0&&ye>0):(ya<0&&yb<0&&ye<0)))continue;
+-    for(int y=Y0;y<=Y1;y++)for(int x=X0;x<=X1;x++){float px=x+.5f,py=y+.5f,w1=((px-a[0])*(e[1]-a[1])-(py-a[1])*(e[0]-a[0]))*ia,wz=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*ia,wo=1-w1-wz;if(wo<-3e-4f||w1<-3e-4f||wz<-3e-4f)continue;float iz=wo*a[2]+w1*b[2]+wz*e[2];size_t k=(size_t)y*w2+x;if(iz<=Zz[k])continue;if(cut){float Y=(wo*a[2]*ya+w1*b[2]*yb+wz*e[2]*ye)/iz;if(mode==2?Y>0:Y<0)continue;}Zz[k]=iz;ID[k]=t;}}
+-  SP.assign((size_t)w*h*4,0);static vector<float>zz;zz.assign((size_t)w*h,0.f);float wn=1.f/(ssn*ssn);const int BN=4096;GG_.resize(BN*16);CC.resize(BN*3);WW.resize(BN);vector<size_t>at(BN);int bn=0;
+-  auto flush=[&]{if(!bn)return;ispc::leviskin(CC.data(),GG_.data(),bn,*c0,*S1,*S2,L,m,sh,U,prm,hue,M,1.f);for(int i=0;i<bn;i++){float*q=&CC[i*3];uint32_t u[3];memcpy(u,q,12);if((u[0]&0x7f800000u)==0x7f800000u||(u[1]&0x7f800000u)==0x7f800000u||(u[2]&0x7f800000u)==0x7f800000u)q[0]=q[1]=q[2]=0;float a=fade,r=cl(q[0],0,8),g=cl(q[1],0,8),b=cl(q[2],0,8);
++    for(int y=Y0;y<=Y1;y++)for(int x=X0;x<=X1;x++){float px=x+.5f,py=y+.5f,w1=((px-a[0])*(e[1]-a[1])-(py-a[1])*(e[0]-a[0]))*ia,wz=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*ia,wo=1-w1-wz;if(wo<-3e-4f||w1<-3e-4f||wz<-3e-4f)continue;float iz=wo*a[2]+w1*b[2]+wz*e[2];size_t k=(size_t)y*w2+x;if(iz<=Zz[k])continue;if(cut){float Y=(wo*a[2]*ya+w1*b[2]*yb+wz*e[2]*ye)/iz;if(mode==2?Y>0:Y<0){if(ID[k]==0xffffffffu)ID[k]=0xfffffffeu;continue;}}Zz[k]=iz;ID[k]=t;}}
++  // how far every dot is from her outline (or from where one part of her stands in front of another), in fine dots
++  static vector<float>ED;ED.assign(N,1e6f);float gap=.95f*prm[0];for(int y=0;y<h2;y++)for(int x=0;x<w2;x++){size_t k=(size_t)y*w2+x;if(ID[k]>=0xfffffffeu){if(ID[k]==0xffffffffu)ED[k]=0;continue;}float d=1/Zz[k],g=1/(d+gap+14.f*d/(c.f*ssn));auto far=[&](size_t j){return ID[j]==0xffffffffu||(ID[j]<0xfffffffeu&&Zz[j]<g);};if((x>0&&far(k-1))||(x<w2-1&&far(k+1))||(y>0&&far(k-w2))||(y<h2-1&&far(k+w2)))ED[k]=0;}
++  for(int y=0;y<h2;y++)for(int x=0;x<w2;x++){size_t k=(size_t)y*w2+x;float v=ED[k];if(x>0)v=min(v,ED[k-1]+1);if(y>0){v=min(v,ED[k-w2]+1);if(x>0)v=min(v,ED[k-w2-1]+1.414f);if(x<w2-1)v=min(v,ED[k-w2+1]+1.414f);}ED[k]=v;}
++  for(int y=h2-1;y>=0;y--)for(int x=w2-1;x>=0;x--){size_t k=(size_t)y*w2+x;float v=ED[k];if(x<w2-1)v=min(v,ED[k+1]+1);if(y<h2-1){v=min(v,ED[k+w2]+1);if(x<w2-1)v=min(v,ED[k+w2+1]+1.414f);if(x>0)v=min(v,ED[k+w2-1]+1.414f);}ED[k]=v;}
++  SP.assign((size_t)w*h*4,0);static vector<float>zz;zz.assign((size_t)w*h,0.f);float wn=1.f/(ssn*ssn);const int BN=4096;GG_.resize(BN*16);CC.resize(BN*3);WW.resize(BN);static vector<float>EE;EE.resize(BN);vector<size_t>at(BN);int bn=0;
++  auto flush=[&]{if(!bn)return;ispc::leviskin(CC.data(),GG_.data(),bn,*c0,*S1,*S2,L,m,sh,U,prm,hue,M,1.f,EE.data());for(int i=0;i<bn;i++){float*q=&CC[i*3];uint32_t u[3];memcpy(u,q,12);if((u[0]&0x7f800000u)==0x7f800000u||(u[1]&0x7f800000u)==0x7f800000u||(u[2]&0x7f800000u)==0x7f800000u)q[0]=q[1]=q[2]=0;float a=fade,r=cl(q[0],0,8),g=cl(q[1],0,8),b=cl(q[2],0,8);
+       if(mode==2){float dp=-GG_[i*16+4],e=expf(-dp*deep[3]);r=r*e+deep[0]*(1-e);g=g*e+deep[1]*(1-e);b=b*e+deep[2]*(1-e);a*=cl(.25f+.75f*e,0,1);}float*o=&SP[at[i]*4];o[0]+=r*a*wn;o[1]+=g*a*wn;o[2]+=b*a*wn;o[3]+=a*wn;}bn=0;};
+-  for(int y=0;y<h2;y++)for(int x=0;x<w2;x++){size_t k=(size_t)y*w2+x;uint32_t t=ID[k];if(t==0xffffffffu)continue;const uint32_t*q=I+(size_t)t*3;const float*a=&vs[(size_t)q[0]*3],*b=&vs[(size_t)q[1]*3],*e=&vs[(size_t)q[2]*3];float ia=1/((b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0])),px=x+.5f,py=y+.5f,w1=((px-a[0])*(e[1]-a[1])-(py-a[1])*(e[0]-a[0]))*ia,wz=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*ia,wo=1-w1-wz,d=1/Zz[k],p0=wo*a[2]*d,p1=w1*b[2]*d,p2=wz*e[2]*d;
+-    const float*va=V+(size_t)q[0]*16,*vb=V+(size_t)q[1]*16,*ve=V+(size_t)q[2]*16;float*g=&GG_[bn*16];static const int mp[16]={3,4,5,0,1,2,6,7,8,9,10,11,12,13,14,15};for(int j=0;j<16;j++){int z=mp[j];g[j]=p0*va[z]+p1*vb[z]+p2*ve[z];}float l=1/sqrtf(g[0]*g[0]+g[1]*g[1]+g[2]*g[2]+1e-12f);g[0]*=l;g[1]*=l;g[2]*=l;g[8]=va[8];size_t j=(size_t)(y/ssn)*w+x/ssn;at[bn]=j;zz[j]=max(zz[j],Zz[k]);if(++bn==BN)flush();}
++  for(int y=0;y<h2;y++)for(int x=0;x<w2;x++){size_t k=(size_t)y*w2+x;uint32_t t=ID[k];if(t>=0xfffffffeu)continue;const uint32_t*q=I+(size_t)t*3;const float*a=&vs[(size_t)q[0]*3],*b=&vs[(size_t)q[1]*3],*e=&vs[(size_t)q[2]*3];float ia=1/((b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0])),px=x+.5f,py=y+.5f,w1=((px-a[0])*(e[1]-a[1])-(py-a[1])*(e[0]-a[0]))*ia,wz=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*ia,wo=1-w1-wz,d=1/Zz[k],p0=wo*a[2]*d,p1=w1*b[2]*d,p2=wz*e[2]*d;
++    const float*va=V+(size_t)q[0]*16,*vb=V+(size_t)q[1]*16,*ve=V+(size_t)q[2]*16;float*g=&GG_[bn*16];static const int mp[16]={3,4,5,0,1,2,6,7,8,9,10,11,12,13,14,15};for(int j=0;j<16;j++){int z=mp[j];g[j]=p0*va[z]+p1*vb[z]+p2*ve[z];}float l=1/sqrtf(g[0]*g[0]+g[1]*g[1]+g[2]*g[2]+1e-12f);g[0]*=l;g[1]*=l;g[2]*=l;g[8]=va[8];size_t j=(size_t)(y/ssn)*w+x/ssn;at[bn]=j;zz[j]=max(zz[j],Zz[k]);{float wd=fminf(fmaxf(prm[19]*prm[0]*c.f/d,1.1f),40.f)*ssn,q=ED[k]/wd;EE[bn]=expf(-q*q);}if(++bn==BN)flush();}
+   flush();const float*s=SP.data();
+   // the lens: every dot is blurred by its own distance
+   if(co>.6f){SQ.assign(SP.size(),0.f);const int NS=56;static float ox[NS],oy[NS];static bool rd=false;if(!rd){for(int i=0;i<NS;i++){float r=sqrtf((i+.5f)/NS),a=i*2.39996323f;ox[i]=r*cosf(a);oy[i]=r*sinf(a);}rd=true;}const int B=8;int gw=(w+B-1)/B,gh=(h+B-1)/B;vector<float>mc((size_t)gw*gh,0.f),me;for(int y=0;y<h;y++)for(int x=0;x<w;x++)if(zz[(size_t)y*w+x]>0){float&q=mc[(size_t)(y/B)*gw+x/B];q=max(q,coc(zz[(size_t)y*w+x]));}
+--- a/stage2.py
++++ b/stage2.py
+@@ -26,7 +26,7 @@
+ class Stage2(Stage):
+     C.leviathan.argtypes=[p,p,i,i,p,p,i,p,i,i,i,p,p,p,p,i,p,p,p,p,f,p];C.levi_sheet.argtypes=[p,p,i,i,f,p]
+     def near_whale(s,X,Z,w,h,cc,wq,q,un,S,S2,wl,amb,ln,t,deep):
+-        nq=wq['near'];V=nq['V'];hue=np.array(wq.get('hue',(.55,.50,1.,.35,.75,1.)),np.float32);pr=np.array([wq['scale'],wq.get('glow',1.),t,wq.get('wave',-99.),wq.get('lit',1.),*nq['prm']],np.float32)
++        nq=wq['near'];V=nq['V'];hue=np.array(wq.get('hue',(.55,.50,1.,.35,.75,1.)),np.float32);pr=np.array([wq['scale'],wq.get('glow',1.),t,wq.get('wave',-99.),wq.get('lit',1.),*nq['prm']],np.float32);pr=np.concatenate([pr,np.array([0.,1.,0.,0.,0.,.035],np.float32)[max(len(pr)-14,0):],np.zeros(8,np.float32)])
+         for mode in((2,1) if un else (0,)):
+             if mode==2 and V[:,1].min()>0 or mode!=2 and V[:,1].max()<0:continue
+             fd=wq.get('fade',1.)*(wq.get('mirror',1.) if mode==1 else 1.)

@@ -192,7 +192,13 @@ _L1=keys((64.1,-1.33,-.75,-24.50),(64.65,-1.33,-.42,-24.50),(65.16,-1.33,0,-24.5
 _b=_beside();_dn=-NORMAL;_sd=2.2*unit(np.cross(HOME-_b,V(0,1,0)));_L2=keys((67.63,*_b),(68.4,*(_b+(HOME-_b)*.055+_dn*.26)),(70.0,*(_b+(HOME-_b)*.43+_dn*1.6+_sd)),(71.8,*(_b+(HOME-_b)*.84+_dn*1.75+_sd)),(73.0,*(HOME+_dn*1.0+_sd*.5)),(74.4,*HOME),(75,*HOME))
 _L3=keys((99.,0,0,0),(99.45,0,0,0),(99.9,.02,-.10,0),(100.4,.07,-.62,.05),(100.8,.13,-1.45,.09),(101.17,.18,-2.5,.12))
 _L4=keys((101.17,2.45),(102.02,1.78),(103.32,.98),(104.3,.86),(105.30,.50),(106.29,.10),(106.97,.016),(107.19,0),(114.9,0),(115.72,.06),(116.2,.50),(116.70,1.25),(117.21,1.95))
-_L5=keys((117.21,-8,15.28,-37),(120.20,-13.2,22.38,-44.8),(121.9,-16.75,26.75,-50.05),(122.98,*(HOME-V(0,.10,0))),(123.15,*HOME))
+# shot 13: the little one flies along under the row of August, from its last night inwards to its own place; we fly ahead of it and look back
+ARM13=lambda r:disc(np.array([r]),np.radians([90-30*8-18*r/42]),np.zeros(1),V(0,32,-46),TILT)[0]            # the middle line of August, r metres from the hub
+_R13=keys((117.21,41.6),(118.87,34.3),(120.2,28.9),(121.5,23.2),(122.3,20.9),(122.98,19.93),(123.15,RAD[LITTLE]),(124,RAD[LITTLE]))
+def _L5(T):e=float(smooth((T-120.9)/2.08));return ARM13(float(_R13(T)))+(-NORMAL*1.45+V(0,-.10,.55))*(1-e)+(V(0,-.10,0)*float(ss(123.15,122.98,T)) if e>0 else 0.)*e
+def lens13(T):
+    """ahead of the little one, a little below the row, looking back along the months"""
+    u=float(smooth((T-117.21)/5.94));l=_L5(T);e=l+V(2.55-1.20*u,-.42-.08*u,1.15+1.20*u);a,h=math.radians(-59.+9.*u),math.radians(10.5-2.5*u);return e,e+6*V(math.sin(a)*math.cos(h),math.sin(h),-math.cos(a)*math.cos(h)),53.
 _L6=keys((177.22,0),(177.67,-.06),(178.19,-.50),(178.75,-.98),(179.28,-1.5),(180,-2.0))
 def little(T,p):
     if T<67.63:return _L1(T)
@@ -221,8 +227,10 @@ def places(T):
 # ------------------------------------------------ light
 BASE=.35+.95*MOON;PAPERS=dict(cream=(.95,1.36,2.9),rose=(1.06,.84,3.1),gold=(1.05,1.20,.62),copper=(1.16,.66,.42));TINT=np.array([PAPERS[r[5]] for r in TABLE],float);TINT[LITTLE]=(1.,.86,1.9)
 WALK=[near(t) for t in(95.38,95.72,96.37,96.86,97.05,97.36,97.70,98.04,98.35,98.70)]                         # 2 to 11 August
-_wk=np.full(N,near(123.15));_wk[MONTH==7]=near(119.20);_wk[MONTH==8]=near(120.68);_wk[238]=near(118.87)
-for n_,t_ in zip((216,201,231,205,226),(117.21,117.71,118.17,118.53,119.69)):_wk[n_]=near(t_)
+_wk=np.full(N,near(123.15));_wk[MONTH==7]=near(119.20);_wk[MONTH==9]=near(120.68);_aug=np.nonzero(MONTH==8)[0]
+for i_ in _aug:                                                                                         # each night of August wakes on the first sound after the little one has passed it
+    if i_!=LITTLE:t_k=[near(t) for t in(117.21,117.71,118.17,118.53,119.20,119.69,120.68,121.50,122.00,122.65,122.98,123.15)];_wk[i_]=next((t for t in t_k if RAD[i_]>=float(_R13(t))-.35),t_k[-1])
+_wk[238]=near(118.87)                                                                                  # the full moon of 27 August waits for the great clap, far behind it
 WAKE=_wk
 def _near5():
     a=np.array([LENS[17][0](t) for t in(167.47,167.77,168.28,168.78,169.28)]);z=LENS[17][1](168.3)-LENS[17][0](168.3);z=unit(z*V(1,0,1));e=LENS[17][0](168.3);d=np.stack([CARPET[:,0]-e[0],CARPET[:,1]-e[2]],1);f=d@z[[0,2]];s=np.abs(d@V(-z[2],z[0]));o=[]
@@ -244,7 +252,7 @@ def light(T):
         for t in(72.28,77.05,78.23,129.10,129.51,129.94,130.43):f*=1+.75*_hub(T,near(t))*(ON<t)                                    # those that wait keep their ember
         if T>91.4:f*=1+1.3*_go(T,near(91.43),-(ANG-ANG[364]),1.2)*(RAD>34)
         for k,t in enumerate(WALK):f[213+k]*=1+1.9*float(ring(T,t,.42))*(1-.4*float(T<t))
-        dim=mix(1.,.30,float(ss(99.0,101.0,T)));f=np.where(T<WAKE,f*dim,f*(1+.9*np.exp(-np.maximum(T-WAKE,0)/.5)))*(1.35 if T>=123.15 else 1.)
+        dim=mix(1.,.30,float(ss(99.0,101.0,T)));dim*=.45 if T>=117.21 else 1.;f=np.where(T<WAKE,f*dim,f*(1+.9*np.exp(-np.maximum(T-WAKE,0)/.5)))*(1.35 if T>=123.15 else 1.)
     elif T<146.86:
         v=T-PHASE;w=BASE*np.where(GROUP==0,1-ss(131.11,131.32,T),1-ss(131.11,131.85,T));x=np.where(v>=0,(1-.6*np.exp(-np.maximum(v,0)/.05))*(1+.55*np.exp(-np.maximum(v,0)/.35)),0.);f=np.maximum(w,EMBER+(MOONFIRE-EMBER)*x);f*=1+.32*float(ring(T,near(138.22),.8))+.14*float(bump(T,144.75,.8,.9));l=float(ss(near(146.45)-.05,near(146.45)+.35,T));f=mix(f,.30+.55*BASE,l)
     elif T<158.87:
@@ -278,7 +286,8 @@ def turning(T,p):
     if j==2:y=np.arctan2(4.,np.clip(p[:,0]+1.4,-.9,5.2)-p[:,0])
     if j==0:y=np.full(N,math.pi/2-.06)
     if j in(14,16):y=np.full(N,math.pi/2)
-    if j in(7,12):e=lens(T)[0]+.35*(FACING[j]-lens(T)[0]);y[LITTLE]=math.atan2(e[2]-p[LITTLE,2],e[0]-p[LITTLE,0])
+    if j==12:y=np.arctan2(-50.5-p[:,2]+2.*np.sin(PH[2]),-9.-p[:,0]);e=lens13(T)[0];y[LITTLE]=math.atan2(e[2]-p[LITTLE,2],e[0]-p[LITTLE,0])      # they look the way the camera flies
+    if j==7:e=lens(T)[0]+.35*(FACING[j]-lens(T)[0]);y[LITTLE]=math.atan2(e[2]-p[LITTLE,2],e[0]-p[LITTLE,0])
     c=CALM.get(j,1.);return y+c*(.30*WIGGLE+.09*np.sin(T*.43+PH[4]))
 WIND=((78.52,-.11),(82.20,-.09))
 def state(T):

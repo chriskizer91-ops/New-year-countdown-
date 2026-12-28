@@ -1,4 +1,6 @@
 > `painter.patch` is already in the shared painter (`nightshow/engine`). It stays here only as a record; do not apply it again.
+
+*`painter2.patch` is joined into `nightshow/engine` since 28 December: do not apply it again, the file is only a record.*
 >
 > **`painter2.patch` is new and not joined yet.** Once, in the repository's folder: `patch -p1 < models/truck/painter2.patch && sh nightshow/engine/build.sh`. It changes `paint.ispc`, `rig.inc` and one line of `stage2.py`, made against the engine of 27 December, 23:34. The finished film stays the same: 14 full-size stills between second 8 and 157, byte for byte equal with and without it. Without the patch the truck still draws, but with the old drops, blank mirrors, no reflection in the windscreen and a darker body.
 

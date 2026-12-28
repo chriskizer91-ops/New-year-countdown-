@@ -17,7 +17,7 @@ def fold(d,name,out,meta,st):
     X=np.asarray(d['X'],np.float64);part=np.asarray(d.get('m',np.zeros(len(X))),np.int64);o,new,I=order(X,np.asarray(d['I']),part);I=new[I];far=new[np.asarray(d['far'])];X=X[o];lo=X.min(0);sc=float(np.ptp(X,0).max());g=lambda k:np.asarray(d[k])[o];M=dict(n=len(X),t=len(I),f=len(far),lo=lo.tolist(),sc=sc)
     put=lambda k,a:out.__setitem__(name+'_'+k,sq(a));Xi=np.round((X-lo)/sc*16383).astype(np.int32);dX=np.diff(Xi,axis=0,prepend=0);zz=lambda v:((v<<1)^(v>>31)).astype(np.uint32);put('X',planes(zz(dX).astype(np.uint16)));No=octa(g('N'));put('N',np.diff(No,axis=0,prepend=np.int8(0)).T);C=np.round(np.sqrt(np.clip(g('col'),0,1))*255).astype(np.uint8);put('col',np.diff(C,axis=0,prepend=np.uint8(0)).T);put('ao',np.diff(np.round(g('ao')*255).astype(np.uint8),prepend=np.uint8(0)))
     R=I.astype(np.int64);hi=np.maximum.accumulate(R.ravel());put('I',planes(zz((np.r_[-1,hi[:-1]]+1-R.ravel()).astype(np.int32))));put('far',planes(zz(np.diff(far.ravel().astype(np.int64),prepend=0).astype(np.int32))))
-    ix,w=g('ix'),g('w');w8=np.round(w*255).astype(np.int32);w8[:,0]+=255-w8.sum(1);ix=np.where(w8>0,ix,0).astype(np.uint8);put('ix',ix.T);put('w',np.clip(w8,0,255).astype(np.uint8)[:,1:].T);m=g('m').astype(np.uint8) if 'm' in d else np.zeros(len(X),np.uint8);put('m',m)
+    ix,w=g('ix'),g('w');M['nw']=ix.shape[1];w8=np.round(w*255).astype(np.int32);w8[:,0]+=255-w8.sum(1);ix=np.where(w8>0,ix,0).astype(np.uint8);put('ix',ix.T);put('w',np.clip(w8,0,255).astype(np.uint8)[:,1:].T);m=g('m').astype(np.uint8) if 'm' in d else np.zeros(len(X),np.uint8);put('m',m)
     if 'loose' in d:put('loose',np.round(g('loose')*255).astype(np.uint8))
     if 'tint' in d:put('tint',g('tint').astype(np.uint8))
     a=np.isin(m,st);M['nst']=int(a.sum())
@@ -26,9 +26,9 @@ def fold(d,name,out,meta,st):
 def pack(b,f):
     out={};meta={}
     for k,d in b.items():
-        fold(d,k,out,meta,[2,3] if k not in('hand','boot') else [])
-        if k=='hand':meta[k]['joints']={a:[list(map(float,v[0])),list(map(float,v[1])),float(v[2])] for a,v in d['joints'].items()}
-        elif k!='boot':meta[k].update(J={a:list(map(float,v)) for a,v in d['J'].items()},k=float(d['k']),fine=int(d['fine']),eye=list(map(float,d['eye'])),eyr=float(d['eyr']),open=list(map(float,d['open'])),mouth=list(map(float,d['mouth'])),parts=d['parts'])
+        fold(d,k,out,meta,[2,3] if k!='boot' else [])
+        if k=='mitten':meta[k]['joints']={a:[list(map(float,v[0])),list(map(float,v[1])),float(v[2])] for a,v in d['joints'].items()}
+        elif k!='boot' and k[:4]!='cage':meta[k].update(J={a:list(map(float,v)) for a,v in d['J'].items()},k=float(d['k']),fine=int(d['fine']),eye=list(map(float,d['eye'])),eyr=float(d['eyr']),open=list(map(float,d['open'])),mouth=list(map(float,d['mouth'])),parts=d['parts'])
         meta[k]['fine']=int(d['fine'])
     out['meta']=np.frombuffer(json.dumps(meta).encode(),np.uint8);np.savez(f,**out);import os;print(f,round(os.path.getsize(f)/1e6,2),'MB');return meta
 def load(f):
@@ -39,7 +39,7 @@ def load(f):
         e=uz(wide('I',4,M['t']*3,np.uint32).ravel());
         # every number is told by how far it lies below the largest so far
         new=e==0;hi=np.cumsum(new)-1;R=np.where(new,hi,hi+1-e);d['I']=R.reshape(-1,3).astype(np.uint32);d['far']=np.cumsum(uz(wide('far',4,M['f']*3,np.uint32).ravel())).reshape(-1,3).astype(np.uint32)
-        d['ix']=g('ix',np.uint8,(4,n)).T.astype(np.int64);w=g('w',np.uint8,(3,n)).T.astype(np.float32)/255;d['w']=np.c_[1-w.sum(1),w].astype(np.float32);d['m']=g('m',np.uint8,(n,))
+        d['ix']=g('ix',np.uint8,(M['nw'],n)).T.astype(np.int64);w=g('w',np.uint8,(M['nw']-1,n)).T.astype(np.float32)/255;d['w']=np.c_[1-w.sum(1),w].astype(np.float32);d['m']=g('m',np.uint8,(n,))
         for a in('loose','tint'):
             if k+'_'+a in z:d[a]=g(a,np.uint8,(n,)).astype(np.float32)/(255 if a=='loose' else 1)
         d['s'],d['t']=d['X'][:,0]+d['X'][:,2],d['X'][:,1].copy()

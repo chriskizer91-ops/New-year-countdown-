@@ -53,6 +53,8 @@ New parts: one folder each (`part1/`, `part2/`, `part3/`) with its own `show.py`
 - The truck's spray becoming lanterns that rise into the sky.
 - Numbers must form **slowly**.
 - Not about the truck. Lanterns, night sky, whale, birds, water.
+- **No faces.** The family is seen only from behind or as silhouettes, small; the sky and the lights are the stars. The faces are saved in `models/family` for another film.
+- The violet and rose 2027 of `film/show4.py` (not all gold): "I do like the new violet and rose 2027".
 - Only the grand finale needs 4K.
 - The picture landing on the beat is what he is chasing.
 - He makes the music in Suno and picks the songs. You write prompts (`SONGS.md`).

@@ -1,0 +1,42 @@
+A lantern that is round for the eye, so that hands before its paper stay in front of it.  Only for moments with round=1. ; without it every picture stays the same dot for dot.
+In the folder New-year-countdown-:   patch -p1 < models/family/painter2.patch   and then   sh nightshow/engine/build.sh   (makes p.so again)
+
+--- a/nightshow/engine/comp.cpp
++++ b/nightshow/engine/comp.cpp
+@@ -16,13 +16,15 @@
+ static void disc(const float*s,float*o,int w,int h,float r){int R=(int)ceilf(r+.5f);vector<float>k((2*R+1)*(2*R+1));float t=0;for(int j=-R;j<=R;j++)for(int i=-R;i<=R;i++){float d=sqrtf(i*i+j*j),a=atan2f(j,i),e=r*(1-.025f*(1+cosf(9*a)));float v=cl(e+.5f-d,0,1)*(1+.35f*powf(cl(d/fmaxf(r,.01f),0,1),4));k[(j+R)*(2*R+1)+i+R]=v;t+=v;}
+   for(auto&v:k)v/=t;
+   for(int y=0;y<h;y++){float*q=o+y*w*4;memset(q,0,w*16);for(int j=-R;j<=R;j++){int y2=y+j;if(y2<0||y2>=h)continue;for(int i=-R;i<=R;i++){float v=k[(j+R)*(2*R+1)+i+R];if(v<=0)continue;int a=max(0,-i),b=min(w,w-i);const float*p=s+(y2*w+a+i)*4;float*e=q+a*4;int n=(b-a)*4;for(int m=0;m<n;m++)e[m]+=p[m]*v;}}}}
++// a lantern is round: on demand its paper bulges towards the eye dot by dot, so that hands at the rim and arms before it stay in front (lantern_round(1), scenes with round=1)
++static float RDON=0,RDx,RDy,RDr,RDv,RDf=0;extern "C"{void lantern_round(float on){RDON=on;}}
+ // sprite over the picture.  x0 y0 where its corner lies, step its dot size
+ static void over(float*T,float*D,int W,int H,const float*s,int w,int h,float x0,float y0,float step,float dist,float gain){
+   int a=max(0,(int)floorf(x0)),b=min(W,(int)ceilf(x0+w*step)),c=max(0,(int)floorf(y0)),d=min(H,(int)ceilf(y0+h*step));
+   for(int y=c;y<d;y++)for(int x=a;x<b;x++){float v[4];
+     if(step==1.f){int i=x-(int)x0,j=y-(int)y0;if(i<0||j<0||i>=w||j>=h)continue;const float*p=s+(j*w+i)*4;v[0]=p[0];v[1]=p[1];v[2]=p[2];v[3]=p[3];}
+     else{float u=(x+.5f-x0)/step-.5f,q=(y+.5f-y0)/step-.5f;int i=(int)floorf(u),j=(int)floorf(q);float fu=u-i,fv=q-j;v[0]=v[1]=v[2]=v[3]=0;for(int e=0;e<4;e++){int ii=i+(e&1),jj=j+(e>>1);if(ii<0||jj<0||ii>=w||jj>=h)continue;float g=((e&1)?fu:1-fu)*((e>>1)?fv:1-fv);const float*p=s+(jj*w+ii)*4;for(int m=0;m<4;m++)v[m]+=p[m]*g;}}
+-    {uint32_t u[4];memcpy(u,v,16);bool bad=false;for(int m=0;m<4;m++)bad|=(u[m]&0x7f800000u)==0x7f800000u;if(bad)continue;}if(v[3]<=0&&v[0]<=0)continue;if(ZTEST&&ZTEST[y*W+x]<dist-.6f)continue;float*t=T+(y*W+x)*3;float k=1-cl(v[3],0,1);t[0]=t[0]*k+v[0]*gain;t[1]=t[1]*k+v[1]*gain;t[2]=t[2]*k+v[2]*gain;if(D&&v[3]>.35f)D[y*W+x]=dist;}}
++    {uint32_t u[4];memcpy(u,v,16);bool bad=false;for(int m=0;m<4;m++)bad|=(u[m]&0x7f800000u)==0x7f800000u;if(bad)continue;}if(v[3]<=0&&v[0]<=0)continue;if(ZTEST){float lim=dist-.6f;if(RDf>0){float ru=(x+.5f-RDx)/RDr,rv=(y+.5f-RDy)/RDv,rk=1-ru*ru-rv*rv;lim=dist-RDf*sqrtf(rk>0?rk:0)-.012f;}if(ZTEST[y*W+x]<lim)continue;}float*t=T+(y*W+x)*3;float k=1-cl(v[3],0,1);t[0]=t[0]*k+v[0]*gain;t[1]=t[1]*k+v[1]*gain;t[2]=t[2]*k+v[2]*gain;if(D&&v[3]>.35f)D[y*W+x]=dist;}}
+ struct Lens{float focus,K,maxc;};
+ static const float*ZT=nullptr;  // blur radius in dots = K*|1/z-1/focus|
+ extern "C"{
+@@ -34,7 +36,7 @@
+     if(w<=0||h<=0||(long)w*h>9000000)continue;SP.resize((size_t)w*h*4);int ns=step>1?2:(rad<14?4:rad<60?3:best);
+     ispc::lantern(SP.data(),w,h,x0,y0,step,ns,*c,l,paper,pn,(dec[i]>=0&&rad>3)?decals+(size_t)dec[i]*dn*dn:nullptr,dn);
+     {uint32_t*u=(uint32_t*)SP.data();for(size_t m=0,e=SP.size();m<e;m++)if((u[m]&0x7f800000u)==0x7f800000u)u[m]=0;}float dist=sqrtf((hx-c->px)*(hx-c->px)+(hy-c->py)*(hy-c->py)+(hz-c->pz)*(hz-c->pz));float r=co/step;const float*s=SP.data();if(r>.35f){SQ.resize(SP.size());disc(s,SQ.data(),w,h,r);s=SQ.data();}
+-    over(T,D,W,H,s,w,h,x0,y0,step,dist,1);}}
++    if(RDON>0){RDx=sx;RDy=sy;RDr=.365f*l.size*c->f/z;RDv=.53f*l.size*c->f/z;RDf=.36f*l.size;}over(T,D,W,H,s,w,h,x0,y0,step,dist,1);RDf=0;}}
+ // S: direction x y z, r g b, spread in dots.  hit by haze near the horizon
+ void stars(float*T,int W,int H,const Cam*c,const float*S,int n,int under,float gain){
+   for(int i=0;i<n;i++){const float*s=S+i*7;float y=under?-s[1]:s[1];float d=s[0]*c->fx+y*c->fy+s[2]*c->fz;if(d<.05f)continue;float sx=c->cx+c->f*(s[0]*c->rx+y*c->ry+s[2]*c->rz)/d,sy=c->cy-c->f*(s[0]*c->ux+y*c->uy+s[2]*c->uz)/d;float g=s[6];int R=(int)ceilf(g*3);if(sx<-R||sy<-R||sx>=W+R||sy>=H+R)continue;
+--- a/nightshow/engine/stage2.py
++++ b/nightshow/engine/stage2.py
+@@ -80,7 +80,7 @@
+             if T is not None and not own:
+                 pp,n=s.truck_parts(T);pr=props(T.get('lampsU',T.get('lamps',1.)) if un else T.get('lamps',1.),T.get('brake',0.));mud=np.array(T.get('mud',[.5,1.2]),np.float32);C.truck(P(X),P(Z),w,h,br(cc),pp,n,un,q.get('tss',2),P(pr),br(S),br(S2),br(S3),P(tl),len(tl),P(amb),.55,br(ln),T['x'],1.2,T['z'],P(mud))
+             C.ztest(P(Z))
+-            if len(L_):z=(L_[:,:3]-eye)@fw;o=np.argsort(-z,kind='stable');L2,d2=np.ascontiguousarray(L_[o]),np.ascontiguousarray(d[o]);C.lanterns(P(X),P(Z),w,h,br(cc),P(L2),P(d2),len(L2),br(ln),P(s.paper),s.paper.shape[0],P(s.dec),512,s.best)
++            if len(L_):z=(L_[:,:3]-eye)@fw;o=np.argsort(-z,kind='stable');L2,d2=np.ascontiguousarray(L_[o]),np.ascontiguousarray(d[o]);C.lantern_round(ct.c_float(q.get('round',0.)));C.lanterns(P(X),P(Z),w,h,br(cc),P(L2),P(d2),len(L2),br(ln),P(s.paper),s.paper.shape[0],P(s.dec),512,s.best);C.lantern_round(ct.c_float(0.))
+             if own:own(1,P(X),P(Z),w,h,br(cc),un,br(S),br(S2),br(S3),tl,amb,br(ln),t)
+             if len(BR):C.birds(P(X),w,h,br(cc),P(BR),len(BR),br(ln),un,P(kd))
+             if EV is not None and not env:
